@@ -487,24 +487,24 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 52px;
+  min-height: 56px;
   margin-bottom: 8px;
 }
 .marque {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
   color: #fff;
   font-family: var(--police-titre);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   text-decoration: none;
 }
 .marque-logo {
-  width: 20px;
-  height: 25px;
+  width: 30px;
+  height: 38px;
   fill: currentColor;
 }
 .bande-date {
@@ -881,7 +881,8 @@ button {
   width: 68px;
   height: 68px;
   border-radius: 22px;
-  background: var(--carte);
+  background: var(--cat, var(--carte));
+  color: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 18px -12px rgb(11 27 54 / 0.4);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -1177,8 +1178,8 @@ button {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: var(--tuile);
-  color: var(--nuit);
+  background: color-mix(in srgb, var(--cat, var(--nuit)) 13%, #fff);
+  color: var(--cat, var(--nuit));
 }
 .ligne-ic .ic {
   width: 1.4rem;
@@ -2160,9 +2161,13 @@ textarea {
 .pc-cat .ic {
   width: 1.1rem;
   height: 1.1rem;
+  color: var(--cat, currentColor);
 }
 .pc-cat[aria-pressed="true"] {
-  background: var(--nuit);
+  background: var(--cat, var(--nuit));
+  color: #fff;
+}
+.pc-cat[aria-pressed="true"] .ic {
   color: #fff;
 }
 /* Le lieu touché, dans le panneau */
@@ -2238,7 +2243,7 @@ textarea {
   height: 36px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: var(--nuit);
+  background: var(--cat, var(--nuit));
   color: #fff;
   box-shadow: 0 3px 10px -3px rgb(11 27 54 / 0.6);
   transition: transform 0.15s ease;
@@ -2262,9 +2267,11 @@ textarea {
   width: 1.1rem;
   height: 1.1rem;
 }
+/* Fermé : fond blanc, pictogramme de la couleur de la catégorie */
 .marqueur--ferme {
-  background: #d5dce8;
-  color: #3d4b63;
+  border-color: #d5dce8;
+  background: #fff;
+  color: var(--cat, #3d4b63);
 }
 .marqueur--protege {
   border-style: dashed;
@@ -2748,7 +2755,6 @@ body.en-guide .onglets,
     box-shadow: var(--ombre);
   }
   .tuile-ic {
-    background: var(--tuile);
     box-shadow: none;
   }
   .moment-piste {

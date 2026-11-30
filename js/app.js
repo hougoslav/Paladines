@@ -144,6 +144,16 @@
     return D.familles.find((f) => f.id === id);
   }
 
+  // Chaque grande catégorie a sa couleur : pictogramme de l'accueil, des listes, de la carte et repère
+  function couleurCat(catId) {
+    const f = D.familles.find((x) => x.cats.indexOf(catId) !== -1);
+    return f && f.couleur ? f.couleur : "";
+  }
+
+  function styleCouleur(c) {
+    return c ? ' style="--cat:' + c + '"' : "";
+  }
+
   function dansFamille(l, f) {
     return f.cats.some((c) => dansCat(l, c));
   }
@@ -1346,7 +1356,7 @@
       const r = resumeOuverts(D.lieux.filter((l) => dansFamille(l, f)), maintenant);
       return (
         '<li><a class="tuile" href="' + lienFamille(f) + '" aria-label="' + esc(nomFamille(f) + " : " + r.long) + '">' +
-        '<span class="tuile-ic">' + icone(f.icone) + "</span>" +
+        '<span class="tuile-ic"' + styleCouleur(f.couleur) + ">" + icone(f.icone) + "</span>" +
         '<span class="tuile-nom">' + esc(nomFamille(f)) + "</span>" +
         '<span class="tuile-nb tuile-nb--' + r.classe + '" aria-hidden="true">' + esc(r.court) + "</span></a></li>"
       );
@@ -1631,7 +1641,7 @@
     const f = avecFemmes ? pourFemmes(l) : null;
     return (
       '<li class="ligne"><a class="ligne-lien" href="#lieu-' + l.id + '">' +
-      '<span class="ligne-ic">' + icone(cat.icone) + "</span>" +
+      '<span class="ligne-ic"' + styleCouleur(couleurCat(l.cat)) + ">" + icone(cat.icone) + "</span>" +
       '<span class="ligne-corps">' +
       (avecCat ? '<span class="ligne-cat">' + esc(t("cat_" + l.cat)) + "</span>" : "") +
       '<span class="ligne-nom">' + esc(l.nom) + "</span>" + badgeFemmes(l) +
@@ -2136,7 +2146,7 @@
       const cat = categorie(p.l.cat);
       const ic = L.divIcon({
         className: "marqueur-boite",
-        html: '<span class="marqueur' + (p.s.ouvert === true ? "" : " marqueur--ferme") + (p.acces ? " marqueur--protege" : "") + (etat.ficheCarte === p.l.id ? " marqueur--choisi" : "") + '" data-id="' + p.l.id + '">' + icone(cat.icone) + "</span>",
+        html: '<span class="marqueur' + (p.s.ouvert === true ? "" : " marqueur--ferme") + (p.acces ? " marqueur--protege" : "") + (etat.ficheCarte === p.l.id ? " marqueur--choisi" : "") + '"' + styleCouleur(couleurCat(p.l.cat)) + ' data-id="' + p.l.id + '">' + icone(cat.icone) + "</span>",
         iconSize: [36, 36],
         iconAnchor: [18 - p.dx, 18 - p.dy]
       });
@@ -2204,7 +2214,7 @@
     const acces = l.adresseMasquee && l.acces ? lieu(l.acces) : null;
     const ici = acces || l;
     return (
-      '<div class="pl-tete"><span class="ligne-ic">' + icone(categorie(l.cat).icone) + "</span>" +
+      '<div class="pl-tete"><span class="ligne-ic"' + styleCouleur(couleurCat(l.cat)) + ">" + icone(categorie(l.cat).icone) + "</span>" +
       '<div class="pl-titre"><p class="ligne-cat">' + esc(t("cat_" + l.cat)) + "</p><h2>" + esc(l.nom) + "</h2></div>" +
       '<button type="button" class="pl-fermer" data-action="fermer-fiche-carte" aria-label="' + esc(t("fermer")) + '">' + SVG_FERMER + "</button></div>" +
       '<p class="statut statut--' + s.classe + '">' + esc(s.texte) + "</p>" +
@@ -2256,7 +2266,7 @@
       '<input id="q-carte" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="' + esc(t("carteChercher")) + '" value="' + esc(etat.carteTexte) + '"></div>' +
       '<div class="pc-cats" role="group" aria-label="' + esc(t("jeCherche")) + '">' +
       D.familles.map((f) =>
-        '<button type="button" class="pc-cat" data-action="carte-cat" data-valeur="' + f.id + '" aria-pressed="' + (etat.carteCat === f.id) + '">' + icone(f.icone) + "<span>" + esc(nomFamille(f)) + "</span></button>"
+        '<button type="button" class="pc-cat" data-action="carte-cat" data-valeur="' + f.id + '" aria-pressed="' + (etat.carteCat === f.id) + '"' + styleCouleur(f.couleur) + ">" + icone(f.icone) + "<span>" + esc(nomFamille(f)) + "</span></button>"
       ).join("") + "</div>";
   }
 
