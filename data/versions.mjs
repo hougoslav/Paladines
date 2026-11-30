@@ -8,6 +8,16 @@
  */
 export const VERSIONS = [
   {
+    v: 33,
+    date: "2026-11-30",
+    titre: "Une couleur par catégorie",
+    nouveautes: [
+      "Chaque grande catégorie a sa couleur (Dormir en indigo, Manger en ocre, Se laver en bleu canard…) : sur l'accueil, dans les listes, dans le panneau et sur les repères de la carte.",
+      "Sur la carte, un lieu ouvert a un repère plein de sa couleur ; un lieu fermé, un repère blanc avec le pictogramme en couleur.",
+      "Le logo et le nom « Paladines » sont plus grands en haut de l'écran."
+    ]
+  },
+  {
     v: 32,
     date: "2026-11-17",
     titre: "Plus lisible et plus facile à toucher",
