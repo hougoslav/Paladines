@@ -17,6 +17,7 @@ const r5 = (x) => Math.round(x * 1e5) / 1e5;
 
 function centre(el, noeuds) {
   if (el.type === "node") return [el.lat, el.lon];
+  if (!el.nodes) return null; // relation (ex. hôpital en plusieurs bâtiments) : ses voies sont lues à part
   const pts = el.nodes.map((n) => noeuds.get(n)).filter(Boolean);
   if (!pts.length) return null;
   return [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];

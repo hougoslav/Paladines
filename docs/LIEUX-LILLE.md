@@ -251,3 +251,36 @@ Sources rares, anciennes ou contradictoires. À confirmer par téléphone, sinon
 | l208 | Théâtre Moderne (Fives) – lieu culturel | 300 rue Pierre Legrand, 59800 Lille | Aucune source officielle trouvée pour un « Théâtre Moderne » au 300 rue Pierre Legrand : absent de l'annuaire de la Ville, de lille.fr ; theatremoderne.com est un organisme de formation sans lien avec Fives. Existence, a |
 | l209 | Tombée du Nid – soutien aux familles d'enfants handicapés | — | Association nationale, active dans le Nord ; pas d'adresse, de téléphone ni de site officiel joignable (tombeedunid.fr inaccessible). Pas de lieu physique à Lille : intérêt faible pour l'appli. « Gratuit » supposé (bénév |
 | l211 | CLCV du Nord – aide pour les litiges de logement et de consommation | 2 rue Claude Bernard, 59000 Lille | Contradiction d'adresse : la liste Soliguide donne 5 rue Jules de Vicq (MRES, Fives) alors que le site de la CLCV et la Ville (2020) donnent 2 rue Claude Bernard. Gardé l'adresse des sources officielles, peut-être ancien |
+
+## Roubaix et Tourcoing (ajoutés le 1er décembre 2026)
+
+16 lieux (`l214` à `l229`), relevés sur internet, **non appelés**. Les annuaires officiels en ligne de ces deux villes sont maigres : beaucoup de lieux n'ont pas d'horaires confirmés (« appelez avant »).
+
+| Lieu | Confiance | Source principale |
+| --- | --- | --- |
+| Maison des Femmes (CCAS de Roubaix), 231 rue Decrême | haute | [Ville de Roubaix](https://www.ville-roubaix.fr/services-infos-pratiques/social-solidarites/ou-se-renseigner/les-structures-daccueil-ccas/) |
+| Accueil Fraternel Roubaisien, 36 rue du Duc | basse (adresse et horaires mal rattachés sur la page de la Ville) | Ville de Roubaix |
+| Restaurant l'Univers, 93 rue de l'Épeule | basse (site tiers) | aide-sociale.fr |
+| Restos du Cœur, 18 rue d'Ypres (ouvert en 2025) | moyenne | RoubaixXL |
+| Hôpital de Roubaix (PASS à demander) | moyenne | annuaires hospitaliers |
+| CeGIDD de Roubaix, 16 bd du Général de Gaulle | moyenne | RoubaixXL |
+| Médiathèque La Grand-Plage | moyenne (horaires de 2022) | RoubaixXL |
+| SIAO Roubaix-Tourcoing (téléphone) | moyenne | Mission locale de Roubaix |
+| CCAS de Tourcoing, 26 rue de la Bienfaisance | haute | [tourcoing.fr](https://www.tourcoing.fr/solidarite-et-social/j-ai-besoin-d-aide/) |
+| CIDFF de Tourcoing, 81 rue de Lille | haute | tourcoing.fr |
+| Aide aux victimes, 7 rue Gabriel Péri | haute | tourcoing.fr |
+| Commissariat de Tourcoing, 6 rue de l'Industrie | haute | tourcoing.fr |
+| Hôpital de Tourcoing (PASS à demander) | moyenne | annuaires hospitaliers |
+| Planning familial, 124 bis rue de l'Épidème | basse (document de 2021) | préfecture du Nord |
+| Médiathèque André-Malraux, 26 rue Famelart | moyenne | acceslibre |
+| Relais Soleil Tourquennois, 27 rue de Roubaix | moyenne | livret FSL de la MEL |
+
+### Pistes à appeler
+
+| Piste | Pourquoi elle n'est pas dans l'appli |
+| --- | --- |
+| Bethel (Home des Flandres), 50 bis bd Gambetta, Tourcoing, 03 20 28 02 80 | Type d'accueil non décrit en ligne. |
+| Restos du Cœur de Tourcoing | Aucune adresse confirmée. |
+| Secours populaire et Secours catholique de Roubaix et Tourcoing | Pas d'adresse ni d'horaires trouvés. |
+| Amitié Partage, Roubaix (aide alimentaire) | Adresse et horaires illisibles sur la page de la Ville. |
+| Le guide « Info sans abris » de la MEL | Le PDF n'est plus en ligne (erreur 404). |

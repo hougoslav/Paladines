@@ -8,6 +8,19 @@
  */
 export const VERSIONS = [
   {
+    v: 34,
+    date: "2026-12-01",
+    titre: "Roubaix et Tourcoing, transports, onglet Femmes",
+    nouveautes: [
+      "Un onglet « Femmes » en couleur dans la barre du bas : les lieux pensés pour les femmes en un geste.",
+      "L'onglet « Infos » s'appelle maintenant « Infos pratiques ».",
+      "16 lieux de Roubaix et de Tourcoing (Maison des Femmes, accueils de jour, repas, santé, droits, écoute, médiathèques), relevés sur internet, à confirmer par téléphone.",
+      "Métro, tram et bus : sur chaque fiche, les arrêts les plus proches avec leurs lignes et le temps à pied ; sur la carte, un calque « Arrêts » et le guidage à pied jusqu'à l'arrêt.",
+      "Nouvelle page « Qui sommes-nous ? » avec le logo JUNIA, et une place pour les partenaires (data/partenaires.js).",
+      "Installer l'appli devient plus simple : le bouton direct quand le téléphone le permet, sinon une page pas à pas pour iPhone et Android, proposée dès l'accueil."
+    ]
+  },
+  {
     v: 33,
     date: "2026-11-30",
     titre: "Une couleur par catégorie",

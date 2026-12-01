@@ -24,6 +24,7 @@
   --gris-plein: rgb(118 118 128 / 0.12);
   --tuile: #eef2f9;
   --vert: #248a3d;
+  --femmes: #a21f6b; /* onglet et page « Femmes » : magenta, contraste AA avec le blanc */
   --vert-texte: #1e7a35;
   --rouge: #d70015;
   --rouge-texte: #c40013;
@@ -1844,11 +1845,26 @@ textarea {
   text-decoration: none;
   transition: background-color 0.2s ease, transform 0.12s ease;
 }
+/* Cinq onglets : le nom peut tenir sur deux lignes (« Infos pratiques ») */
 .onglets a span {
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* L'onglet « Femmes » : en couleur, toujours */
+.onglets .onglet-femmes {
+  background: var(--femmes);
+  color: #fff;
+}
+.onglets .onglet-femmes[aria-current="page"] {
+  background: var(--femmes);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85), 0 0 0 2px var(--femmes);
 }
 .onglets .ic {
   width: 1.5rem;
@@ -2840,5 +2856,190 @@ body.en-guide .onglets,
   }
   .guide-haut {
     top: 84px;
+  }
+}
+
+/* ============ 18. v34 : transports, installation, qui sommes-nous ============ */
+/* Lignes de métro, tram et bus en pastilles (couleurs des lignes Ilévia pour le métro) */
+.lignes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: middle;
+}
+.ligne-tc {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #e6e7ee;
+  color: var(--nuit);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ligne-tc--m1 {
+  background: #f6c400;
+  color: #1c1c1e;
+}
+.ligne-tc--m2 {
+  background: #d4001c;
+  color: #fff;
+}
+.ligne-tc--tram {
+  background: #0b7a3e;
+  color: #fff;
+  border-radius: 11px;
+}
+.arrets h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arrets ul {
+  display: flex;
+  flex-direction: column;
+}
+.arrets li + li {
+  border-top: 0.5px solid var(--separateur);
+}
+.arrets li a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 52px;
+  padding: 10px 0;
+  color: var(--texte);
+  text-decoration: none;
+}
+.arret-nom {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-weight: 600;
+}
+.arret-min {
+  color: var(--texte-2);
+  font-size: 0.9375rem;
+}
+.marqueur-eq--arret {
+  color: var(--nuit);
+}
+/* Installation pas à pas */
+.etapes-install {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.etapes-install li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.etape-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nuit);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.etapes-install li > span:last-child {
+  padding-top: 4px;
+}
+.etapes-install .ic {
+  margin-inline-end: 6px;
+  color: var(--bleu);
+}
+/* Qui sommes-nous, JUNIA, partenaires */
+.junia-bandeau {
+  display: block;
+  width: 150px;
+  height: auto;
+  margin-top: 20px;
+}
+.qui p + p {
+  margin-top: 10px;
+}
+.valeurs {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 16px;
+}
+.valeurs li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 0.9375rem;
+}
+.valeurs li + li {
+  border-top: 0.5px solid var(--separateur);
+}
+.partenaires {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 10px;
+}
+.partenaires li > * {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 14px;
+  border-radius: var(--r);
+  background: var(--carte);
+  box-shadow: var(--ombre);
+  color: var(--texte);
+  text-decoration: none;
+}
+.partenaires img {
+  width: 100%;
+  height: 60px;
+  object-fit: contain;
+}
+.partenaires small {
+  color: var(--texte-2);
+  font-size: 0.8125rem;
+}
+.carte-junia {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  background: var(--nuit);
+  color: #fff;
+  text-decoration: none;
+}
+.carte-junia img {
+  flex: none;
+  width: 92px;
+  height: auto;
+}
+.carte-junia span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.carte-junia small {
+  color: var(--sur-nuit-2);
+  font-size: 0.9375rem;
+}
+.carte-junia .chevron {
+  opacity: 0.75;
+}
+@media (min-width: 1024px) {
+  .onglets a span {
+    display: inline;
+    white-space: nowrap;
   }
 }
