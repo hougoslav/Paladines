@@ -28,6 +28,7 @@
   <defs>
     <symbol id="i-lit" viewBox="0 0 24 24"><path d="M3 5v14M3 15h18M21 19v-6a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="2"/></symbol>
     <symbol id="i-bol" viewBox="0 0 24 24"><path d="M3 11h18a9 8 0 0 1-18 0Z"/><path d="M8 8c0-1.2 1.2-1.6 1.2-2.8M12 8c0-1.2 1.2-1.6 1.2-2.8M16 8c0-1.2 1.2-1.6 1.2-2.8"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18v2.5M16 18v2.5M8.5 14.5h.01M15.5 14.5h.01"/></symbol>
     <symbol id="i-wc" viewBox="0 0 24 24"><path d="M7 3.5v.01M17 3.5v.01M5 8h4l-.5 7h-3zM7 15v5M15 8h4l1.5 7h-7zM16 15v5M18 15v5"/></symbol>
     <symbol id="i-goutte" viewBox="0 0 24 24"><path d="M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
     <symbol id="i-croix" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6Z"/></symbol>
@@ -94,8 +95,9 @@
 <nav class="onglets" aria-label="Menu">
   <a href="#accueil" data-onglet="accueil"><svg class="ic" aria-hidden="true"><use href="#i-maison"></use></svg><span data-t="navAccueil">Accueil</span></a>
   <a href="#carte" data-onglet="carte"><svg class="ic" aria-hidden="true"><use href="#i-carte"></use></svg><span data-t="navCarte">Carte</span></a>
+  <a href="#pourvous" data-onglet="pourvous" class="onglet-femmes"><svg class="ic" aria-hidden="true"><use href="#i-coeur"></use></svg><span data-t="navFemmes">Femmes</span></a>
   <a href="#urgences" data-onglet="urgences" class="onglet-urg"><svg class="ic" aria-hidden="true"><use href="#i-tel"></use></svg><span data-t="navUrgences">Urgences</span></a>
-  <a href="#infos" data-onglet="infos"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><span data-t="navInfos">Infos</span></a>
+  <a href="#infos" data-onglet="infos"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><span data-t="navInfos">Infos pratiques</span></a>
   <button type="button" class="onglet-langue" data-action="menu-langue" aria-haspopup="true" aria-expanded="false" data-t-label="langue"><svg class="ic" aria-hidden="true"><use href="#i-globe"></use></svg><span class="code-langue">FR</span></button>
 </nav>
 <div id="menu-langue" class="menu-langue" role="menu" hidden></div>
@@ -107,6 +109,8 @@
 <script src="data/lieux.js"></script>
 <script src="data/coordonnees.js"></script>
 <script src="data/equipements.js"></script>
+<script src="data/arrets.js"></script>
+<script src="data/partenaires.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 </body>

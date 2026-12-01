@@ -82,7 +82,7 @@
     carteOuvert: false,
     carteFemmes: false,
     carteTexte: "",
-    carteEq: { t: false, e: false, s: false },
+    carteEq: { t: false, e: false, s: false, a: false },
     calquesOuverts: false,
     sourcesOuvertes: false, // d'où viennent les fonds de carte (bouton i)
     ficheCarte: null, // lieu ou équipement touché sur la carte
@@ -746,11 +746,13 @@
   /* ---------- Toilettes, eau potable, lieux sûrs (data/equipements.js, OpenStreetMap) ----------
    * Identifiants : « eqt3 » (toilettes n° 3), « eqe12 » (eau), « eqs0 » (lieu sûr). */
   const EQ = window.PALADINES_EQUIP || { t: [], e: [], s: [] };
-  const TYPES_EQ = { t: "toilettes", e: "eau" };
+  // Arrêts de métro, tram et bus (data/arrets.js) : « eqa12 », [lat, lng, nom, « M1 TR L5 »]
+  EQ.a = (window.PALADINES_ARRETS || { a: [] }).a;
+  const TYPES_EQ = { t: "toilettes", e: "eau", a: "arret" };
 
 
   function equip(id) {
-    const m = /^eq([tes])(\d+)$/.exec(id || "");
+    const m = /^eq([tesa])(\d+)$/.exec(id || "");
     if (!m) return null;
     const x = (EQ[m[1]] || [])[Number(m[2])];
     if (!x) return null;
@@ -761,14 +763,48 @@
       type: type,
       lat: x[0],
       lng: x[1],
-      nom: (m[1] === "s" && x[3]) || t("eq_" + type),
+      nom: (m[1] === "s" && x[3]) || (m[1] === "a" && x[2]) || t("eq_" + type),
+      lignes: m[1] === "a" ? String(x[3] || "").split(" ").filter(Boolean) : [],
       tel: m[1] === "s" ? x[4] || "" : "",
       payant: m[1] === "t" && /p/.test(x[2] || ""),
       fauteuil: m[1] === "t" && /f/.test(x[2] || "")
     };
   }
 
-  const ICONE_EQ = { toilettes: "i-wc", eau: "i-goutte", police: "i-bouclier", urgences: "i-croix" };
+  const ICONE_EQ = { toilettes: "i-wc", eau: "i-goutte", police: "i-bouclier", urgences: "i-croix", arret: "i-bus" };
+
+  // Les lignes d'un arrêt en pastilles : métro (M1, M2), tram (R, T), bus
+  function htmlLignes(lignes) {
+    return '<span class="lignes">' + lignes.map((l) => {
+      const metro = /^M\d$/.test(l), tram = /^T[A-Z]$/.test(l);
+      const mode = t(metro ? "modeMetro" : tram ? "modeTram" : "modeBus");
+      return '<span class="ligne-tc ligne-tc--' + (metro ? l.toLowerCase() : tram ? "tram" : "bus") + '" title="' + esc(mode + " " + (tram ? l.slice(1) : l)) + '">' +
+        '<span class="visuellement-cache">' + esc(mode) + " </span>" + esc(tram ? l.slice(1) : l) + "</span>";
+    }).join("") + "</span>";
+  }
+
+  // Les arrêts les plus proches d'un point (moins de 700 m), du plus proche au plus loin
+  function arretsProches(pt, n) {
+    return (EQ.a || []).map((x, i) => ({ i: i, d: distanceM(pt, { lat: x[0], lng: x[1] }) }))
+      .filter((y) => y.d <= 700).sort((a, b) => a.d - b.d).slice(0, n)
+      .map((y) => Object.assign(equip("eqa" + y.i), { d: y.d }));
+  }
+
+  // Sur la fiche d'un lieu : où descendre, et combien de minutes à pied jusqu'au lieu
+  function htmlArretsLieu(l) {
+    const pt = pointCarte(l);
+    const proches = pt ? arretsProches(pt, 3) : [];
+    if (!proches.length) return "";
+    return (
+      '<section class="carte bloc arrets"><h2>' + icone("i-bus") + esc(t("arretsTitre")) + '</h2><p class="aide">' + esc(t("arretsAide")) + "</p>" +
+      "<ul>" + proches.map((x) =>
+        '<li><a href="#guide-' + x.id + '">' + htmlLignes(x.lignes) +
+        '<span class="arret-nom">' + esc(x.nom) + "</span>" +
+        '<span class="arret-min">' + esc(t("arretMinutes", { m: Math.max(1, Math.round(x.d / 75)) })) + "</span></a></li>"
+      ).join("") + "</ul>" +
+      '<p class="aide">' + esc(t("arretsSource")) + "</p></section>"
+    );
+  }
 
   function listeEquip(groupe) {
     return (EQ[groupe] || []).map((_, i) => equip("eq" + groupe + i));
@@ -1375,6 +1411,8 @@
       '<ul class="grille">' + tuiles + "</ul>" +
       '<a class="lien-toutes" href="#rubrique-toutes">' + esc(t("fam_toutes")) + icone("i-chevron", "chevron") + "</a></section>" +
       "</div>" +
+      '<a class="carte-junia" href="#qui"><img src="img/junia-blanc.png" alt="' + esc(t("juniaAlt")) + '">' +
+      '<span><strong>' + esc(t("projetJunia")) + "</strong><small>" + esc(t("quiTitre")) + "</small></span>" + icone("i-chevron", "chevron") + "</a>" +
       '<p class="note-bas">' + esc(t("prototype")) + "<br>" + esc(t("donneesDu", { date: formatDate(D.majDonnees) })) + "</p>" +
       "</div>"
     );
@@ -1588,19 +1626,62 @@
   function htmlInstallation() {
     if (estInstallee()) return '<p class="ok">' + icone("i-check") + esc(t("installee")) + "</p>";
     if (etat.installation) return '<button type="button" class="bouton bouton--nuit" data-action="installer">' + icone("i-installer") + esc(t("installer")) + "</button>";
-    return '<p class="aide">' + esc(estIOS() ? t("installerIOS") : t("installerAutre")) + "</p>";
+    return '<a class="bouton bouton--nuit" href="#installer">' + icone("i-installer") + esc(t("instVoir")) + "</a>";
+  }
+
+  function estAndroid() {
+    return /android/i.test(navigator.userAgent);
+  }
+
+  // Page « Installer l'appli » : le bouton direct si le navigateur le propose, sinon les étapes en images
+  function vueInstaller() {
+    const pas = (cles, icones) => '<ol class="etapes-install">' + cles.map((k, i) =>
+      "<li><span class=\"etape-n\">" + (i + 1) + "</span><span>" + (icones[i] ? icone(icones[i]) : "") + esc(t(k)) + "</span></li>").join("") + "</ol>";
+    const iphone = '<section class="carte bloc"><h2>' + esc(t("instIphone")) + "</h2>" + pas(["instIos1", "instIos2", "instIos3", "instIos4"], [null, "i-partager", "i-installer", "i-check"]) + "</section>";
+    const android = '<section class="carte bloc"><h2>' + esc(t("instAndroid")) + "</h2>" + pas(["instAnd1", "instAnd2", "instAnd3", "instAnd4"], [null, null, "i-installer", "i-check"]) + "</section>";
+    return (
+      bandeauPage({ titre: t("installerTitre"), icone: "i-installer", sous: t("instPourquoi") }) +
+      '<div class="feuille feuille--etroite">' +
+      (estInstallee() ? '<p class="carte texte ok">' + icone("i-check") + esc(t("installee")) + "</p>" : "") +
+      (!estInstallee() && etat.installation ? '<section class="carte bloc"><p>' + esc(t("instUnGeste")) + '</p><button type="button" class="bouton bouton--nuit bouton--large" data-action="installer">' + icone("i-installer") + esc(t("installerCourt")) + "</button></section>" : "") +
+      (estAndroid() ? android + iphone : iphone + android) +
+      "</div>"
+    );
+  }
+
+  /* ---------- Qui sommes-nous ? Le projet, JUNIA, les partenaires (data/partenaires.js) ---------- */
+  function vueQui() {
+    const partenaires = window.PALADINES_PARTENAIRES || [];
+    const unPartenaire = (p) => {
+      const dedans = (p.logo ? '<img src="' + esc(p.logo) + '" alt="" loading="lazy">' : "") + "<strong>" + esc(p.nom) + "</strong>" + (p.role ? "<small>" + esc(p.role) + "</small>" : "");
+      return "<li>" + (p.lien ? '<a href="' + esc(p.lien) + '" target="_blank" rel="noopener noreferrer">' + dedans + "</a>" : "<div>" + dedans + "</div>") + "</li>";
+    };
+    return (
+      bandeauPage({ titre: t("quiTitre"), sous: t("quiSous"), apres: '<img class="junia-bandeau" src="img/junia-blanc.png" alt="' + esc(t("juniaAlt")) + '">' }) +
+      '<div class="feuille feuille--etroite">' +
+      '<section class="carte texte qui"><p>' + esc(t("quiTexte1")) + "</p><p>" + esc(t("quiTexte2")) + "</p></section>" +
+      '<h2 class="titre-section">' + esc(t("quiValeursTitre")) + "</h2>" +
+      '<ul class="carte valeurs">' +
+      [["i-bouclier", "quiV1"], ["i-position", "quiV2"], ["i-check", "quiV3"]].map((v) => '<li><span class="ligne-ic">' + icone(v[0]) + "</span><span>" + esc(t(v[1])) + "</span></li>").join("") +
+      "</ul>" +
+      '<h2 class="titre-section">' + esc(t("partenairesTitre")) + "</h2>" +
+      (partenaires.length ? '<ul class="partenaires">' + partenaires.map(unPartenaire).join("") + "</ul>" : '<p class="carte texte">' + esc(t("partenairesVide")) + "</p>") +
+      '<a class="carte lien-ligne" href="#signaler">' + icone("i-drapeau") + "<span>" + esc(t("partenairesContact")) + "</span>" + icone("i-chevron", "chevron") + "</a>" +
+      "</div>"
+    );
   }
 
   function htmlBandeauInstallation() {
     if (estInstallee() || dansUnCadre() || stock.lire("installMasque", false)) return "";
-    if (!etat.installation && !estIOS()) return "";
+    // Sur téléphone, toujours proposé (bouton direct, sinon la page pas à pas)
+    if (!etat.installation && !estIOS() && !estAndroid()) return "";
     return (
       '<section class="carte installer" aria-labelledby="h-installer">' +
       '<p class="installer-titre" id="h-installer">' + icone("i-installer") + esc(t("installerTitre")) + "</p>" +
       "<p>" + esc(t("installerBandeau")) + "</p>" +
-      (etat.installation ? "" : '<p class="aide">' + esc(t("installerIOS")) + "</p>") +
       '<div class="boutons">' +
-      (etat.installation ? '<button type="button" class="bouton bouton--nuit" data-action="installer">' + esc(t("installerCourt")) + "</button>" : "") +
+      (etat.installation ? '<button type="button" class="bouton bouton--nuit" data-action="installer">' + esc(t("installerCourt")) + "</button>"
+        : '<a class="bouton bouton--nuit" href="#installer">' + icone("i-installer") + esc(t("instVoir")) + "</a>") +
       '<button type="button" class="bouton bouton--gris" data-action="installer-plus-tard">' + esc(t("installerPlusTard")) + "</button>" +
       "</div></section>"
     );
@@ -1823,6 +1904,7 @@
         '<section class="carte bloc"><h2>' + esc(t("horaires")) + "</h2>" + horaires + "</section>" +
         '<section class="carte bloc"><h2>' + esc(t("surPlace")) + '</h2><ul class="puces-txt">' + l.services.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></section>" +
         (l.conditions ? '<section class="carte bloc"><h2>' + esc(t("conditions")) + "</h2><p>" + esc(l.conditions) + "</p></section>" : "") +
+        htmlArretsLieu(l) +
         (criteres.length ? '<section class="carte bloc"><h2>' + esc(t("bonASavoir")) + '</h2><ul class="criteres">' + criteres.map((c) => "<li>" + icone("i-check") + esc(t("f_" + c)) + "</li>").join("") + "</ul></section>" : "") +
         (langues.length ? '<section class="carte bloc"><h2>' + esc(t("languesParlees")) + "</h2><p>" + esc(langues.join(", ")) + "</p></section>" : "") +
         htmlAvis(l) +
@@ -1941,9 +2023,10 @@
       return liens.length ? '<div class="boutons">' + liens.join("") + "</div>" : "";
     };
     const plus = [
+      ["#qui", "i-coeur", t("quiTitre")],
       ["#favoris", "i-etoile", t("favorisTitre")],
       ["#reglages", "i-globe", t("langue") + " · " + TR[etat.langue].nomLangue],
-      ["#reglages-installer", "i-installer", t("installerCourt")],
+      ["#installer", "i-installer", t("installerCourt")],
       ["#signaler", "i-drapeau", t("signalerProbleme")],
       ["#apropos", "i-info", t("apropos")]
     ];
@@ -2022,6 +2105,10 @@
     const carte = L.map("carte", { zoomControl: false, attributionControl: false }).setView([ref.lat, ref.lng], D.ville.zoom);
     L.control.zoom({ position: "bottomright" }).addTo(carte);
     ajouterFond(carte);
+    carte.on("moveend", () => {
+      if (etat.carteEq.a && !etat.guide) majEquip();
+      majMsgCarte();
+    });
     carte.on("click", () => {
       if (!etat.guide) fermerFicheCarte();
     });
@@ -2111,6 +2198,7 @@
     let txt = "";
     if (!D.lieux.some(aCoord)) txt = t("carteSansPositions");
     else if (etat.fondEnErreur) txt = t(dansUnCadre() ? "fondApercu" : "fondIndispo");
+    else if (etat.carteEq.a && etat.carte && etat.carte.getZoom() < 14 && !etat.guide) txt = t("zoomArrets");
     msg.textContent = txt;
     msg.hidden = !txt;
   }
@@ -2165,7 +2253,14 @@
       const x = equip(etat.guide.id);
       if (x) montrer.push(x);
     } else if (!etat.panneau) {
-      Object.keys(etat.carteEq).forEach((g) => { if (etat.carteEq[g]) montrer.push(...listeEquip(g)); });
+      Object.keys(etat.carteEq).forEach((g) => {
+        if (!etat.carteEq[g]) return;
+        if (g !== "a") return montrer.push(...listeEquip(g));
+        // Plus de 2 000 arrêts : seulement ceux qu'on voit, et pas en vue d'ensemble
+        if (!etat.carte || etat.carte.getZoom() < 14) return;
+        const b = etat.carte.getBounds().pad(0.2);
+        montrer.push(...listeEquip("a").filter((x) => b.contains([x.lat, x.lng])).slice(0, 400));
+      });
     }
     montrer.forEach((x) => {
       const ic = L.divIcon({
@@ -2198,7 +2293,7 @@
       '<button type="button" id="btn-localiser" class="rond-carte rond-carte--bleu" data-action="localiser" aria-label="' + esc(t("centrerSurMoi")) + '" title="' + esc(t("centrerSurMoi")) + '">' + icone("i-position") + "</button>" +
       '<button type="button" class="rond-carte" data-action="calques" aria-expanded="' + etat.calquesOuverts + '" aria-controls="menu-calques" aria-label="' + esc(t("calquesTitre")) + '" title="' + esc(t("calquesTitre")) + '">' + icone("i-calques") + "</button>" +
       '<div id="menu-calques" class="menu-calques"' + (etat.calquesOuverts ? "" : " hidden") + '><p class="menu-titre">' + esc(t("calquesTitre")) + "</p>" +
-      [["t", "i-wc", "eq_puceToilettes"], ["e", "i-goutte", "eq_puceEau"], ["s", "i-bouclier", "eq_puceSurs"]].map((x) =>
+      [["t", "i-wc", "eq_puceToilettes"], ["e", "i-goutte", "eq_puceEau"], ["s", "i-bouclier", "eq_puceSurs"], ["a", "i-bus", "calqueArrets"]].map((x) =>
         '<button type="button" class="calque" data-action="carte-eq" data-valeur="' + x[0] + '" aria-pressed="' + etat.carteEq[x[0]] + '">' + icone(x[1]) + "<span>" + esc(t(x[2])) + "</span>" + icone("i-check", "coche") + "</button>"
       ).join("") +
       "</div>" +
@@ -2240,8 +2335,9 @@
       '<button type="button" class="pl-fermer" data-action="fermer-fiche-carte" aria-label="' + esc(t("fermer")) + '">' + SVG_FERMER + "</button></div>" +
       (x.type === "urgences" ? '<p class="statut statut--ouvert">' + esc(t("h24")) + "</p>" : "") +
       (details.length ? '<p class="aide">' + esc(details.join(" · ")) + "</p>" : "") +
+      (x.lignes.length ? "<p>" + htmlLignes(x.lignes) + "</p>" : "") +
       (etat.position ? '<p class="aide">' + esc(formatDistance(distanceM(etat.position, x))) + "</p>" : "") +
-      '<p class="aide">' + esc(t("eq_source")) + "</p>" +
+      '<p class="aide">' + esc(t(x.groupe === "a" ? "arretsSource" : "eq_source")) + "</p>" +
       '<div class="pl-actions"><a class="bouton bouton--bleu" href="#guide-' + x.id + '">' + icone("i-itineraire") + esc(t("yAller")) + "</a>" +
       (x.tel ? '<a class="bouton bouton--vert" href="' + telLien(x.tel) + '">' + icone("i-tel") + esc(t("appeler")) + "</a>" : "") +
       "</div>"
@@ -2523,6 +2619,7 @@
         etat.carteEq[el.dataset.valeur] = !etat.carteEq[el.dataset.valeur];
         el.setAttribute("aria-pressed", String(etat.carteEq[el.dataset.valeur]));
         majEquip();
+        majMsgCarte();
         break;
       case "fermer-fiche-carte":
         fermerFicheCarte();
@@ -2700,10 +2797,11 @@
 
   function majNav(vue) {
     const correspond = {
-      accueil: "accueil", cat: "accueil", rubrique: "accueil", recherche: "accueil", proche: "accueil", pourvous: "accueil",
+      accueil: "accueil", cat: "accueil", rubrique: "accueil", recherche: "accueil", proche: "accueil",
+      pourvous: "pourvous",
       carte: "carte", guide: "carte",
       urgences: "urgences", aide: "urgences",
-      infos: "infos", favoris: "infos", reglages: "infos", signaler: "infos", apropos: "infos"
+      infos: "infos", favoris: "infos", reglages: "infos", signaler: "infos", apropos: "infos", qui: "infos", installer: "infos"
     };
     const actif = correspond[vue] || null;
     document.querySelectorAll(".onglets a").forEach((a) => {
@@ -2774,6 +2872,8 @@
       case "reglages": html = vueReglages(); break;
       case "signaler": html = vueSignaler(); break;
       case "apropos": html = vueApropos(); break;
+      case "qui": html = vueQui(); break;
+      case "installer": html = vueInstaller(); break;
       default: html = vueAccueil();
     }
     const afficher = () => {

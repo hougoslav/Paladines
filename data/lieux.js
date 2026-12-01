@@ -1,5 +1,6 @@
 /*
- * Données de l'application Paladines — LILLE.
+ * Données de l'application Paladines — LILLE, ROUBAIX, TOURCOING.
+ * Roubaix et Tourcoing (l214 à l229) : relevés sur internet le 1er décembre 2026, non confirmés par téléphone.
  *
  * Lieux relevés sur internet le 7 octobre 2026 (sources sur chaque lieu : surtout
  * l'annuaire officiel solidarites.lille.fr, le guide « Info sans abris » 2025 de la
@@ -13,7 +14,7 @@
 
 window.PALADINES_DATA = {
   // Date de dernière mise à jour des données (affichée dans l'appli)
-  majDonnees: "2026-10-07",
+  majDonnees: "2026-12-01",
 
   // Centre de la carte si la position est inconnue
   ville: { nom: "Lille", lat: 50.6330, lng: 3.0580, zoom: 13 },
@@ -10077,6 +10078,641 @@ window.PALADINES_DATA = {
       "sources": [
         "https://hdf.vrac-asso.org/commander-catalogue/",
         "https://hdf.vrac-asso.org/wp-content/uploads/sites/12/2026/06/lomme-10.pdf"
+      ]
+    },
+    {
+      "id": "l214",
+      "cat": "accueil",
+      "autresCats": [
+        "hygiene",
+        "ecoute"
+      ],
+      "nom": "Maison des Femmes (CCAS de Roubaix)",
+      "structure": "CCAS de Roubaix",
+      "adresse": "231 rue Decrême, 59100 Roubaix",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 73 08 95",
+      "horaires": {
+        "lun": [
+          [
+            "09:00",
+            "17:00"
+          ]
+        ],
+        "mar": [
+          [
+            "09:00",
+            "17:00"
+          ]
+        ],
+        "mer": [
+          [
+            "09:00",
+            "17:00"
+          ]
+        ],
+        "jeu": [
+          [
+            "09:00",
+            "17:00"
+          ]
+        ],
+        "ven": [
+          [
+            "09:00",
+            "17:00"
+          ]
+        ]
+      },
+      "horairesTexte": "Du lundi au vendredi, de 9 h à 17 h",
+      "services": [
+        "Accueil de jour pour toutes les femmes, avec ou sans enfants.",
+        "Douche, laverie, repas et kits d'hygiène.",
+        "Accompagnement social, psychologique et juridique, accès à la santé.",
+        "Médiation familiale, aide pour retrouver un emploi."
+      ],
+      "conditions": "Pour toutes les femmes, avec ou sans enfants.",
+      "criteres": {
+        "femmes": true,
+        "enfants": true
+      },
+      "femmes": {
+        "niveau": "reserve",
+        "texte": "Lieu réservé aux femmes, avec ou sans enfants."
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "haute",
+      "sources": [
+        "https://www.ville-roubaix.fr/services-infos-pratiques/social-solidarites/ou-se-renseigner/les-structures-daccueil-ccas/",
+        "http://www.mdaroubaix.org/medias/files/repertoire-solidarite-femmes-de-rbx.pdf"
+      ]
+    },
+    {
+      "id": "l215",
+      "cat": "accueil",
+      "autresCats": [
+        "hygiene",
+        "manger",
+        "droits"
+      ],
+      "nom": "Accueil Fraternel Roubaisien",
+      "structure": "Accueil Fraternel Roubaisien",
+      "adresse": "36 rue du Duc, 59100 Roubaix",
+      "lat": null,
+      "lng": null,
+      "tel": "",
+      "horaires": null,
+      "horairesTexte": "Selon la Ville : lundi, mardi, jeudi et vendredi de 8 h 30 à 12 h et de 13 h 30 à 17 h, mercredi de 9 h à 12 h (à confirmer)",
+      "services": [
+        "Petit-déjeuner et déjeuner (dans la limite des places).",
+        "Douches et laverie.",
+        "Recherche d'un hébergement d'urgence.",
+        "Accompagnement social et domiciliation (une adresse pour le courrier)."
+      ],
+      "conditions": "Horaires non confirmés : appelez avant de vous déplacer.",
+      "criteres": {},
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "basse",
+      "sources": [
+        "https://www.ville-roubaix.fr/services-infos-pratiques/social-solidarites/ou-se-renseigner/les-structures-daccueil-ccas/"
+      ]
+    },
+    {
+      "id": "l216",
+      "cat": "manger",
+      "autresCats": [
+        "hygiene",
+        "droits"
+      ],
+      "nom": "Restaurant l'Univers",
+      "structure": "Accueil de jour pour les personnes en précarité",
+      "adresse": "93 rue de l'Épeule, 59100 Roubaix",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 70 84 72",
+      "horaires": null,
+      "horairesTexte": "Du lundi au vendredi : petit-déjeuner de 10 h à 11 h, déjeuner de 12 h à 13 h 30 (à confirmer)",
+      "services": [
+        "Petit-déjeuner et déjeuner.",
+        "Douche et laverie.",
+        "Domiciliation (une adresse pour le courrier)."
+      ],
+      "conditions": "Horaires non confirmés : appelez avant de vous déplacer.",
+      "criteres": {},
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "basse",
+      "sources": [
+        "https://www.aide-sociale.fr/ccas-roubaix/"
+      ]
+    },
+    {
+      "id": "l217",
+      "cat": "manger",
+      "autresCats": [],
+      "nom": "Restos du Cœur de Roubaix",
+      "structure": "Les Restaurants du Cœur",
+      "adresse": "18 rue d'Ypres, 59100 Roubaix",
+      "lat": null,
+      "lng": null,
+      "tel": "09 74 30 15 18",
+      "horaires": null,
+      "horairesTexte": "Centre ouvert en septembre 2025. Jours de distribution : à demander",
+      "services": [
+        "Aide alimentaire."
+      ],
+      "conditions": "Il faut en général s'inscrire. Horaires non confirmés : appelez avant de vous déplacer.",
+      "criteres": {},
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://www.roubaixxl.fr/le-departement-le-secours-populaire-et-les-restos-du-coeur-a-lunisson"
+      ]
+    },
+    {
+      "id": "l218",
+      "cat": "sante",
+      "autresCats": [],
+      "nom": "Hôpital de Roubaix (Victor Provo) – demander la PASS",
+      "structure": "Centre hospitalier de Roubaix",
+      "adresse": "11 boulevard Lacordaire, 59100 Roubaix",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 99 31 31",
+      "horaires": null,
+      "horairesTexte": "Urgences 24 h/24. La PASS (soins sans couverture santé) : à demander à l'accueil",
+      "services": [
+        "Urgences de jour comme de nuit.",
+        "La PASS aide à se soigner sans carte Vitale ni mutuelle : demandez-la à l'accueil ou aux urgences."
+      ],
+      "conditions": "Pour les urgences : venez directement. Pour la PASS : demandez à l'accueil.",
+      "criteres": {
+        "inconditionnel": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://fr.mappy.com/poi/50b16bd884ae79bfdb406662",
+        "https://www.hopital.fr/ezpublish/index.php/annuaire-etablissement/centre-hospitalier-roubaix,11175"
+      ]
+    },
+    {
+      "id": "l219",
+      "cat": "sante",
+      "autresCats": [],
+      "nom": "CeGIDD de Roubaix (dépistage gratuit)",
+      "structure": "Centre hospitalier de Tourcoing",
+      "adresse": "16 boulevard du Général de Gaulle, 59100 Roubaix",
+      "lat": null,
+      "lng": null,
+      "tel": "",
+      "horaires": null,
+      "horairesTexte": "Ouvert depuis janvier 2025. Horaires : à demander",
+      "services": [
+        "Dépistage gratuit du VIH, des hépatites et des infections sexuelles.",
+        "Contraception d'urgence, conseils en santé sexuelle.",
+        "Gratuit, confidentiel, et anonyme si vous le souhaitez."
+      ],
+      "conditions": "Horaires non confirmés : appelez avant de vous déplacer.",
+      "criteres": {
+        "gratuit": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://roubaixxl.fr/?p=35126"
+      ]
+    },
+    {
+      "id": "l220",
+      "cat": "wifi",
+      "autresCats": [
+        "recharge"
+      ],
+      "nom": "Médiathèque La Grand-Plage",
+      "structure": "Ville de Roubaix",
+      "adresse": "2 rue Pierre Motte, 59100 Roubaix",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 66 45 00",
+      "horaires": {
+        "mar": [
+          [
+            "09:00",
+            "19:00"
+          ]
+        ],
+        "mer": [
+          [
+            "09:00",
+            "19:00"
+          ]
+        ],
+        "jeu": [
+          [
+            "09:00",
+            "19:00"
+          ]
+        ],
+        "ven": [
+          [
+            "09:00",
+            "19:00"
+          ]
+        ],
+        "sam": [
+          [
+            "09:00",
+            "19:00"
+          ]
+        ]
+      },
+      "horairesTexte": "Du mardi au samedi de 9 h à 19 h ; le dimanche de 14 h à 18 h hors vacances scolaires (horaires de 2022, à confirmer)",
+      "services": [
+        "Un endroit au chaud pour lire, se poser.",
+        "Wifi et prises (à confirmer sur place)."
+      ],
+      "conditions": "Entrée libre et gratuite.",
+      "criteres": {
+        "gratuit": true,
+        "sansRdv": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://www.roubaixxl.fr/nouveau-la-mediatheque-meme-le-dimanche"
+      ]
+    },
+    {
+      "id": "l221",
+      "cat": "dormir",
+      "autresCats": [],
+      "nom": "SIAO de Roubaix-Tourcoing (hébergement)",
+      "structure": "Service intégré d'accueil et d'orientation",
+      "adresse": "",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 26 53 14",
+      "horaires": {
+        "lun": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "mar": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "mer": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "jeu": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "ven": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "sam": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "dim": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ]
+      },
+      "horairesTexte": "Tous les jours, de 9 h à 23 h, par téléphone. La nuit : appelez le 115",
+      "services": [
+        "Une travailleuse ou un travailleur social cherche avec vous une place pour dormir.",
+        "Par téléphone, tous les jours de l'année."
+      ],
+      "conditions": "Appelez. La nuit, appelez le 115.",
+      "criteres": {
+        "gratuit": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://www.mlroubaix.com/l-hebergement-d-urgence"
+      ]
+    },
+    {
+      "id": "l222",
+      "cat": "droits",
+      "autresCats": [],
+      "nom": "CCAS de Tourcoing – accueil et domiciliation",
+      "structure": "Centre communal d'action sociale de Tourcoing",
+      "adresse": "26 rue de la Bienfaisance, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 11 34 34",
+      "horaires": {
+        "lun": [
+          [
+            "08:30",
+            "11:45"
+          ],
+          [
+            "13:30",
+            "17:00"
+          ]
+        ],
+        "mar": [
+          [
+            "08:30",
+            "11:45"
+          ],
+          [
+            "13:30",
+            "17:00"
+          ]
+        ],
+        "mer": [
+          [
+            "08:30",
+            "11:45"
+          ],
+          [
+            "13:30",
+            "17:00"
+          ]
+        ],
+        "jeu": [
+          [
+            "08:30",
+            "11:45"
+          ],
+          [
+            "13:30",
+            "17:00"
+          ]
+        ],
+        "ven": [
+          [
+            "08:30",
+            "11:45"
+          ],
+          [
+            "13:30",
+            "17:00"
+          ]
+        ]
+      },
+      "horairesTexte": "Du lundi au vendredi, de 8 h 30 à 11 h 45 et de 13 h 30 à 17 h",
+      "services": [
+        "Domiciliation : une adresse pour recevoir son courrier et faire valoir ses droits.",
+        "Rendez-vous avec une assistante sociale (au 03 20 11 34 72).",
+        "Aide au budget (Point Conseil Budget)."
+      ],
+      "conditions": "Pour les personnes de Tourcoing. Assistante sociale : sur rendez-vous par téléphone.",
+      "criteres": {},
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "haute",
+      "sources": [
+        "https://www.tourcoing.fr/solidarite-et-social/j-ai-besoin-d-aide/",
+        "https://www.tourcoing.fr/espace-seniors/le-ccas-centre-communal-d-action-sociale/"
+      ]
+    },
+    {
+      "id": "l223",
+      "cat": "ecoute",
+      "autresCats": [
+        "droits"
+      ],
+      "nom": "CIDFF de Tourcoing – droits des femmes",
+      "structure": "Centre d'information sur les droits des femmes et des familles",
+      "adresse": "81 rue de Lille, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 01 37 37",
+      "horaires": null,
+      "horairesTexte": "Horaires : à demander",
+      "services": [
+        "Informations gratuites sur vos droits : séparation, violences, logement, papiers.",
+        "Aide pour les femmes victimes de violences."
+      ],
+      "conditions": "Horaires non confirmés : appelez avant de vous déplacer.",
+      "criteres": {
+        "gratuit": true
+      },
+      "femmes": {
+        "niveau": "specialise",
+        "texte": "Spécialisé dans les droits des femmes et l'aide aux victimes de violences."
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "haute",
+      "sources": [
+        "https://www.tourcoing.fr/solidarite-et-social/j-ai-besoin-d-aide/"
+      ]
+    },
+    {
+      "id": "l224",
+      "cat": "ecoute",
+      "autresCats": [],
+      "nom": "Aide aux victimes de Tourcoing",
+      "structure": "Service d'aide aux victimes",
+      "adresse": "7 rue Gabriel Péri, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "03 59 69 71 80",
+      "horaires": null,
+      "horairesTexte": "Horaires : à demander",
+      "services": [
+        "Écoute et accompagnement des victimes, notamment de violences conjugales.",
+        "Aide pour porter plainte et dans les démarches."
+      ],
+      "conditions": "Horaires non confirmés : appelez avant de vous déplacer.",
+      "criteres": {
+        "gratuit": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "haute",
+      "sources": [
+        "https://www.tourcoing.fr/solidarite-et-social/j-ai-besoin-d-aide/"
+      ]
+    },
+    {
+      "id": "l225",
+      "cat": "ecoute",
+      "autresCats": [],
+      "nom": "Commissariat de Tourcoing – porter plainte",
+      "structure": "Police nationale",
+      "adresse": "6 rue de l'Industrie, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 69 27 27",
+      "horaires": null,
+      "horairesTexte": "En danger : appelez le 17 ou envoyez un SMS au 114",
+      "services": [
+        "Porter plainte, être protégée.",
+        "En danger immédiat : 17, ou SMS au 114."
+      ],
+      "conditions": "Vous pouvez venir accompagnée.",
+      "criteres": {
+        "gratuit": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "haute",
+      "sources": [
+        "https://www.tourcoing.fr/solidarite-et-social/j-ai-besoin-d-aide/"
+      ]
+    },
+    {
+      "id": "l226",
+      "cat": "sante",
+      "autresCats": [],
+      "nom": "Hôpital de Tourcoing (Guy Chatiliez) – demander la PASS",
+      "structure": "Centre hospitalier de Tourcoing",
+      "adresse": "155 rue du Président Coty, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "03 20 69 49 49",
+      "horaires": null,
+      "horairesTexte": "Urgences 24 h/24. La PASS (soins sans couverture santé) : à demander à l'accueil",
+      "services": [
+        "Urgences de jour comme de nuit.",
+        "La PASS aide à se soigner sans carte Vitale ni mutuelle : demandez-la à l'accueil ou aux urgences."
+      ],
+      "conditions": "Pour les urgences : venez directement. Pour la PASS : demandez à l'accueil.",
+      "criteres": {
+        "inconditionnel": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://www.hopital.fr/ezpublish/index.php/annuaire-etablissement/centre-hospitalier-de-tourcoing,5304"
+      ]
+    },
+    {
+      "id": "l227",
+      "cat": "sante",
+      "autresCats": [],
+      "nom": "Planning familial de Tourcoing",
+      "structure": "Planning familial du Nord",
+      "adresse": "124 bis rue de l'Épidème, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "",
+      "horaires": null,
+      "horairesTexte": "Horaires : à demander (adresse de 2021, à confirmer)",
+      "services": [
+        "Contraception, grossesse, IVG, santé sexuelle.",
+        "Écoute en cas de violences."
+      ],
+      "conditions": "Horaires non confirmés : appelez avant de vous déplacer.",
+      "criteres": {
+        "gratuit": true
+      },
+      "femmes": {
+        "niveau": "specialise",
+        "texte": "Santé des femmes : contraception, grossesse, IVG."
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "basse",
+      "sources": [
+        "https://www.nord.gouv.fr/contenu/telechargement/12646/76101/file/cpr_cpv_li_2021.pdf"
+      ]
+    },
+    {
+      "id": "l228",
+      "cat": "wifi",
+      "autresCats": [
+        "recharge"
+      ],
+      "nom": "Médiathèque André-Malraux",
+      "structure": "Ville de Tourcoing",
+      "adresse": "26 rue Famelart, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "",
+      "horaires": null,
+      "horairesTexte": "Horaires : à demander",
+      "services": [
+        "Un endroit au chaud pour lire, se poser.",
+        "Wifi et prises (à confirmer sur place)."
+      ],
+      "conditions": "Entrée libre et gratuite.",
+      "criteres": {
+        "gratuit": true,
+        "sansRdv": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://acceslibre.beta.gouv.fr/app/59-tourcoing/a/bibliotheque-mediatheque/erp/mediatheque-andre-malraux-9/"
+      ]
+    },
+    {
+      "id": "l229",
+      "cat": "droits",
+      "autresCats": [],
+      "nom": "Relais Soleil Tourquennois – aide au logement",
+      "structure": "Relais Soleil Tourquennois",
+      "adresse": "27 rue de Roubaix, 59200 Tourcoing",
+      "lat": null,
+      "lng": null,
+      "tel": "",
+      "horaires": null,
+      "horairesTexte": "Permanence sans rendez-vous le mardi après-midi",
+      "services": [
+        "Aide pour trouver ou garder un logement (Fonds de solidarité logement)."
+      ],
+      "conditions": "Sans rendez-vous le mardi après-midi.",
+      "criteres": {
+        "sansRdv": true
+      },
+      "langues": [],
+      "adresseMasquee": false,
+      "verifie": "2026-12-01",
+      "confiance": "moyenne",
+      "sources": [
+        "https://lillemetropole.fr/sites/default/files/2026-04/livret-FSL-grand-public-2026.pdf"
       ]
     }
   ],
