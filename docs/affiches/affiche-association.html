@@ -4,124 +4,40 @@
 <meta charset="utf-8">
 <title>Paladines · affiche pour les associations</title>
 <!--
-  Affiche A4 à imprimer et à poser dans une association, un accueil de jour, une permanence.
+  Affiche A4 à imprimer et à poser dans une association : un titre, le QR code, une phrase, les numéros.
   Le QR code mène à https://paladines.pages.dev/. Version prête à imprimer : affiche-association.pdf.
-  Couleurs et pictogrammes de l'appli (v34). Imprimer en A4, sans marges, avec les fonds.
 -->
 <style>
 @page { size: A4; margin: 0; }
-:root { --nuit: #0b1b36; --fond: #f2f2f7; --texte-2: #5d6472; --rouge: #c40013; --vert: #248a3d; --femmes: #a21f6b; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #d9dbe2; }
-body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--nuit); -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-svg.sprite { position: absolute; width: 0; height: 0; }
-.ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.page { position: relative; width: 210mm; height: 297mm; margin: 10mm auto; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0b1b36; -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; margin: 10mm auto; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 20mm 18mm 14mm; background: #0b1b36; color: #fff; text-align: center; }
 @media print { html, body { background: #fff; } .page { margin: 0; } }
-
-/* En-tête bleu nuit avec le plan de Lille, comme l'appli */
-.haut { position: relative; padding: 10mm 14mm 22mm; color: #fff;
-  background: linear-gradient(180deg, rgb(11 27 54 / .35), rgb(11 27 54 / .75)), radial-gradient(120% 80% at 100% 0%, rgb(37 86 196 / .55), transparent 60%), url("../../img/bandeau-lille.jpg") 40% 40% / cover, var(--nuit); }
-.marque { display: flex; align-items: center; gap: 4mm; font-size: 11mm; font-weight: 800; letter-spacing: -.03em; }
-.marque svg { width: 11mm; height: 14mm; fill: #fff; }
-.haut h1 { margin: 5mm 0 0; font-size: 12mm; font-weight: 800; line-height: 1.04; letter-spacing: -.03em; }
-.haut h1 span { color: #9fbcf3; }
-.haut p { margin: 4mm 0 0; font-size: 5.6mm; font-weight: 600; line-height: 1.3; color: rgb(255 255 255 / .9); }
-
-/* La feuille claire qui chevauche l'en-tête */
-.feuille { position: relative; flex: 1; margin-top: -14mm; padding: 7mm 14mm 0; border-radius: 9mm 9mm 0 0; background: var(--fond); display: flex; flex-direction: column; gap: 5mm; }
-.besoins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; }
-.besoin { display: flex; flex-direction: column; align-items: center; gap: 2mm; font-size: 3.9mm; font-weight: 700; text-align: center; }
-.besoin i { display: grid; place-items: center; width: 15mm; height: 15mm; border-radius: 5mm; color: #fff; font-size: 8.5mm; }
-
-.centre { display: grid; grid-template-columns: 66mm 1fr; gap: 9mm; align-items: center; }
-.qr { position: relative; padding: 4mm; border-radius: 7mm; background: #fff; box-shadow: 0 2mm 6mm rgb(11 27 54 / .15); }
+.marque { display: flex; align-items: center; gap: 3mm; font-size: 8mm; font-weight: 700; letter-spacing: -.02em; opacity: .9; }
+.marque svg { width: 7mm; height: 9mm; fill: #fff; }
+h1 { margin: 14mm 0 0; font-size: 17mm; font-weight: 800; line-height: 1.05; letter-spacing: -.035em; }
+.qr { margin-top: 14mm; width: 112mm; padding: 6mm; border-radius: 8mm; background: #fff; }
 .qr img { display: block; width: 100%; }
-.qr-legende { margin-top: 2.5mm; text-align: center; font-size: 4.1mm; font-weight: 800; }
-.adresse { margin-top: 1mm; text-align: center; font-size: 3.9mm; font-weight: 600; color: var(--texte-2); }
-.etapes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4mm; }
-.etapes li { display: grid; grid-template-columns: 11mm 1fr; gap: 4mm; align-items: start; }
-.etapes b { display: grid; place-items: center; width: 11mm; height: 11mm; border-radius: 50%; background: var(--nuit); color: #fff; font-size: 5.5mm; }
-.etapes strong { display: block; font-size: 6mm; line-height: 1.15; }
-.etapes span { display: block; margin-top: 1mm; font-size: 4.1mm; line-height: 1.3; color: var(--texte-2); }
-
-.puces { display: flex; flex-wrap: nowrap; gap: 2mm; justify-content: center; }
-.puces span { display: inline-flex; align-items: center; gap: 1.4mm; padding: 1.6mm 3mm; border-radius: 99mm; background: #fff; font-size: 3.7mm; white-space: nowrap; font-weight: 700; }
-.puces .ic { color: var(--vert); font-size: 4.6mm; }
-.puces .femmes { background: var(--femmes); color: #fff; }
-.puces .femmes .ic { color: #fff; }
-.langues { margin: -2mm 0 0; text-align: center; font-size: 4.1mm; font-weight: 600; color: var(--texte-2); }
-
-/* En bas : sans téléphone, les numéros */
-.urgences { margin: auto -14mm 0; padding: 4mm 14mm 5mm; background: #fff; border-top: .6mm solid #e3e3ea; }
-.urgences h2 { margin: 0 0 2.5mm; font-size: 4.6mm; font-weight: 800; }
-.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
-.num { display: flex; flex-direction: column; gap: .6mm; padding: 2.5mm 3.5mm; border-radius: 4mm; background: var(--fond); }
-.num b { font-size: 9mm; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.num.rouge b { color: var(--rouge); }
-.num span { font-size: 3.8mm; line-height: 1.3; color: #3c4350; }
-.pied { display: flex; align-items: center; justify-content: space-between; padding: 3mm 14mm; background: var(--nuit); color: rgb(255 255 255 / .85); font-size: 3.5mm; }
-.pied img { height: 9mm; }
+.phrase { margin: 10mm 0 0; font-size: 7.5mm; font-weight: 600; line-height: 1.3; color: rgb(255 255 255 / .9); }
+.nums { margin-top: auto; display: flex; gap: 6mm; justify-content: center; }
+.num { width: 54mm; padding: 4mm 3mm; border-radius: 5mm; background: rgb(255 255 255 / .1); }
+.num b { display: block; font-size: 13mm; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.num span { display: block; margin-top: 1.5mm; font-size: 4.4mm; line-height: 1.25; color: rgb(255 255 255 / .85); }
 </style>
 </head>
 <body>
-<svg class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
-    <symbol id="logo" viewBox="8 2 48 60"><path fill-rule="evenodd" d="M28 7A4 4 0 1 1 36 7A4 4 0 1 1 28 7ZM30.4 7A1.6 1.6 0 1 0 33.6 7A1.6 1.6 0 1 0 30.4 7ZM13.4 24A1.4 1.4 0 0 1 12 22.6L12 21.94A1.6 1.6 0 0 1 12.82 20.54L30.05 10.89A4 4 0 0 1 33.95 10.89L51.18 20.54A1.6 1.6 0 0 1 52 21.94L52 22.6A1.4 1.4 0 0 1 50.6 24ZM16.15 30.03A2.5 2.5 0 0 1 18.6 27L45.4 27A2.5 2.5 0 0 1 47.85 30.03L44.02 47.77A6 6 0 0 1 38.16 52.5L25.84 52.5A6 6 0 0 1 19.98 47.77ZM22 58A2.5 2.5 0 0 1 24.5 55.5L39.5 55.5A2.5 2.5 0 0 1 42 58A2.5 2.5 0 0 1 39.5 60.5L24.5 60.5A2.5 2.5 0 0 1 22 58ZM33.88 29.64C34.26 33.44 36.77 36.1 36.77 41.04C36.77 45.75 34.34 49.02 31.6 49.02C28.86 49.02 26.43 45.75 26.43 41.04C26.43 38 28.56 36.1 30.46 34.2C31.98 32.68 33.27 31.54 33.88 29.64Z"/></symbol>
-    <symbol id="i-lit" viewBox="0 0 24 24"><path d="M3 5v14M3 15h18M21 19v-6a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="2"/></symbol>
-    <symbol id="i-bol" viewBox="0 0 24 24"><path d="M3 11h18a9 8 0 0 1-18 0Z"/><path d="M8 8c0-1.2 1.2-1.6 1.2-2.8M12 8c0-1.2 1.2-1.6 1.2-2.8M16 8c0-1.2 1.2-1.6 1.2-2.8"/></symbol>
-    <symbol id="i-goutte" viewBox="0 0 24 24"><path d="M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
-    <symbol id="i-croix" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6Z"/></symbol>
-    <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
-    <symbol id="i-tasse" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M12 3.5v2.5"/></symbol>
-    <symbol id="i-position" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></symbol>
-    <symbol id="i-itineraire" viewBox="0 0 24 24"><path d="M3.5 11 20.5 3.5 13 20.5l-2-7.5Z"/></symbol>
-    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M13.5 13.5h3v3h-3ZM17.5 17.5h3v3h-3ZM13.5 20.5h.5M20.5 13.5h.5"/></symbol>
-    <symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.6 3.5h2.8l1.6 4.3-2.2 1.4a11.5 11.5 0 0 0 6 6l1.4-2.2 4.3 1.6v2.8a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></symbol>
-    <symbol id="i-sms" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></symbol>
-    <symbol id="i-coeur" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="8 2 48 60"><path fill-rule="evenodd" d="M28 7A4 4 0 1 1 36 7A4 4 0 1 1 28 7ZM30.4 7A1.6 1.6 0 1 0 33.6 7A1.6 1.6 0 1 0 30.4 7ZM13.4 24A1.4 1.4 0 0 1 12 22.6L12 21.94A1.6 1.6 0 0 1 12.82 20.54L30.05 10.89A4 4 0 0 1 33.95 10.89L51.18 20.54A1.6 1.6 0 0 1 52 21.94L52 22.6A1.4 1.4 0 0 1 50.6 24ZM16.15 30.03A2.5 2.5 0 0 1 18.6 27L45.4 27A2.5 2.5 0 0 1 47.85 30.03L44.02 47.77A6 6 0 0 1 38.16 52.5L25.84 52.5A6 6 0 0 1 19.98 47.77ZM22 58A2.5 2.5 0 0 1 24.5 55.5L39.5 55.5A2.5 2.5 0 0 1 42 58A2.5 2.5 0 0 1 39.5 60.5L24.5 60.5A2.5 2.5 0 0 1 22 58ZM33.88 29.64C34.26 33.44 36.77 36.1 36.77 41.04C36.77 45.75 34.34 49.02 31.6 49.02C28.86 49.02 26.43 45.75 26.43 41.04C26.43 38 28.56 36.1 30.46 34.2C31.98 32.68 33.27 31.54 33.88 29.64Z"/></symbol></defs></svg>
 <main class="page">
-  <header class="haut">
-    <div class="marque"><svg viewBox="8 2 48 60" aria-hidden="true"><use href="#logo"></use></svg>Paladines</div>
-    <h1>Vous êtes à la rue ?<br><span>Trouvez un lieu ouvert,<br>près de vous.</span></h1>
-    <p>Pour les femmes à Lille, Roubaix et Tourcoing.</p>
-  </header>
-  <section class="feuille">
-    <div class="besoins">
-      <div class="besoin"><i style="background:#4f46c8"><svg class="ic" aria-hidden="true"><use href="#i-lit"></use></svg></i>Dormir</div>
-      <div class="besoin"><i style="background:#946200"><svg class="ic" aria-hidden="true"><use href="#i-bol"></use></svg></i>Manger</div>
-      <div class="besoin"><i style="background:#0b7a85"><svg class="ic" aria-hidden="true"><use href="#i-goutte"></use></svg></i>Se laver</div>
-      <div class="besoin"><i style="background:#c0306a"><svg class="ic" aria-hidden="true"><use href="#i-croix"></use></svg></i>Se soigner</div>
-      <div class="besoin"><i style="background:#7b3fb0"><svg class="ic" aria-hidden="true"><use href="#i-bouclier"></use></svg></i>Être écoutée</div>
-      <div class="besoin"><i style="background:#8a4b2a"><svg class="ic" aria-hidden="true"><use href="#i-tasse"></use></svg></i>Se poser</div>
-    </div>
-    <div class="centre">
-      <div>
-        <div class="qr"><img src="qr.svg" alt="QR code vers paladines.pages.dev"></div>
-        <p class="qr-legende">Scannez avec l'appareil photo</p>
-        <p class="adresse">ou tapez paladines.pages.dev</p>
-      </div>
-      <ol class="etapes">
-        <li><b>1</b><div><strong>Scannez le code</strong><span>Avec l'appareil photo du téléphone. Rien à installer, aucun compte.</span></div></li>
-        <li><b>2</b><div><strong>Choisissez votre besoin</strong><span>Les lieux ouverts maintenant s'affichent, les plus proches d'abord.</span></div></li>
-        <li><b>3</b><div><strong>Allez-y, ou appelez</strong><span>L'appli vous guide à pied, même sans internet. Les numéros sont à un geste.</span></div></li>
-      </ol>
-    </div>
-    <div class="puces">
-      <span><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Gratuit</span><span><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Sans compte</span><span><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>Marche sans internet</span><span class="femmes"><svg class="ic" aria-hidden="true"><use href="#i-coeur"></use></svg>Lieux pour les femmes</span>
-    </div>
-    <p class="langues"><bdi>Français</bdi> · <bdi>English</bdi> · <bdi>العربية</bdi> · <bdi>Español</bdi> · <bdi>Română</bdi> · <bdi>Українська</bdi> · <bdi>دری</bdi> · <bdi>پښتو</bdi> · <bdi>ትግርኛ</bdi></p>
-    <div class="urgences">
-      <h2>Pas de téléphone ? Ces numéros sont gratuits, 24 h/24 :</h2>
-      <div class="nums">
-        <div class="num"><b>115</b><span>Une place pour dormir ce soir</span></div>
-        <div class="num rouge"><b>3919</b><span>Violences : écoute anonyme pour les femmes</span></div>
-        <div class="num rouge"><b>17</b><span>Danger immédiat. Sans pouvoir parler : SMS au <strong>114</strong></span></div>
-      </div>
-    </div>
-  </section>
-  <footer class="pied"><span>Paladines · un projet étudiant</span><img src="../../img/junia-blanc.png" alt="JUNIA"></footer>
+  <div class="marque"><svg viewBox="8 2 48 60" aria-hidden="true"><use href="#logo"></use></svg>Paladines</div>
+  <h1>Trouvez un lieu ouvert, près de vous</h1>
+  <div class="qr"><img src="qr.svg" alt="QR code vers paladines.pages.dev"></div>
+  <p class="phrase">Scannez avec l'appareil photo :<br>dormir, manger, se laver, se soigner, être écoutée.</p>
+  <div class="nums">
+    <div class="num"><b>115</b><span>Dormir ce soir</span></div>
+    <div class="num"><b>3919</b><span>Violences</span></div>
+    <div class="num"><b>17</b><span>Danger · SMS 114</span></div>
+  </div>
 </main>
 </body>
 </html>
