@@ -3180,3 +3180,27 @@ body.en-guide .onglets,
     transform: none;
   }
 }
+
+/* v41 : carte fluide. Pas de flou de verre au-dessus d'une carte qui se redessine à chaque image (très coûteux). */
+body.sur-carte .onglets,
+.panneau-carte,
+.puce-carte,
+.rond-carte,
+.menu-calques {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.sur-carte .onglets,
+.panneau-carte,
+.puce-carte:not([aria-pressed="true"]),
+.rond-carte:not([aria-expanded="true"]) {
+  background-color: rgb(255 255 255 / 0.96);
+}
+.marqueur {
+  box-shadow: 0 1px 4px rgb(11 27 54 / 0.35);
+}
+@media (min-width: 1024px) {
+  body.sur-carte .onglets {
+    background-color: rgb(11 27 54 / 0.94);
+  }
+}

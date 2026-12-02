@@ -8,6 +8,12 @@
  */
 export const VERSIONS = [
   {
+    v: 41,
+    date: "2026-12-02",
+    titre: "Carte plus fluide",
+    nouveautes: ["La carte suit le doigt plus vite, dessine moins de détails inutiles, et les boutons posés dessus ne floutent plus le fond (très coûteux pour le téléphone)."]
+  },
+  {
     v: 40,
     date: "2026-12-02",
     titre: "Une carte plus fluide",

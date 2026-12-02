@@ -659,6 +659,13 @@
         if (!L.maplibreGL) throw new Error("MapLibre absent");
         const couche = L.maplibreGL({
           style: STYLE_CARTE,
+          // Fluidité : suivi de la carte à chaque image, pas de fondu des étiquettes, résolution plafonnée
+          updateInterval: 16,
+          fadeDuration: 0,
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          antialias: false,
+          validateStyle: false,
+          refreshExpiredTiles: false,
           // mention affichée par l'extension Leaflet (sinon elle reprend celle du style)
           attributionControl: { customAttribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ' + ATTRIB_OSM }
         }).addTo(carte);
@@ -668,6 +675,8 @@
         let abandon = false;
         gl.on("load", () => {
           charge = true;
+          // Moins de couches à dessiner : sans bâtiments, points d'intérêt ni numéros de maison
+          (gl.getStyle().layers || []).forEach((c) => { if (/building|poi|housenumber|aeroway/.test(c.id)) gl.removeLayer(c.id); });
           suivi.ok();
         });
         gl.on("data", (e) => {
@@ -2318,7 +2327,7 @@
         // Plus de 2 000 arrêts : seulement ceux qu'on voit, et pas en vue d'ensemble
         if (!etat.carte || etat.carte.getZoom() < 14) return;
         const b = etat.carte.getBounds().pad(0.2);
-        montrer.push(...listeEquip("a").filter((x) => b.contains([x.lat, x.lng])).slice(0, 400));
+        montrer.push(...listeEquip("a").filter((x) => b.contains([x.lat, x.lng])).slice(0, 250));
       });
     }
     montrer.forEach((x) => {
