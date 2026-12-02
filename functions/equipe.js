@@ -432,7 +432,7 @@ function debut(titre, sous, pictogramme, classeIc) {
   return "<!doctype html><html lang=\"fr\" dir=\"ltr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">" +
     "<meta name=\"robots\" content=\"noindex\"><title>Paladines</title>" +
     '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">' +
-    '<meta name="apple-mobile-web-app-title" content="Équipe">' +
+    '<meta name="apple-mobile-web-app-title" content="Équipe"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
     '<meta name="theme-color" content="#0b1b36">' +
     '<link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/icon-180.png">' +
     '<link rel="stylesheet" href="/css/app.css"><style>' + CSS + "</style></head>" +
