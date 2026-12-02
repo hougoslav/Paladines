@@ -8,6 +8,14 @@
  */
 export const VERSIONS = [
   {
+    v: 39,
+    date: "2026-12-02",
+    titre: "Dans Safari, une zone de l'heure discrète",
+    nouveautes: [
+      "Dans Safari, la zone de l'heure prend la couleur de ce qu'il y a dessous : bleu nuit en haut des pages, gris clair quand on fait défiler, couleur du plan sur la carte."
+    ]
+  },
+  {
     v: 38,
     date: "2026-12-02",
     titre: "Retour à l'écran jusqu'en haut",

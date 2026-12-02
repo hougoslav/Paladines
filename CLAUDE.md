@@ -37,6 +37,8 @@ v36 : plus de voile en haut de l'écran dans l'appli installée.
 
 v38 : retour à `black-translucent` (la bande de la v37 était moins jolie) ; le flou d'iOS reste.
 
+v39 : Safari : la zone de l'heure (peinte par Safari avec la couleur de `.teinte-haut`) suit ce qu'il y a dessous : bleu nuit sur le bandeau, gris clair quand la feuille y arrive (`body.defile`), couleur du plan sur la carte. Safari ne laisse pas voir la page derrière l'heure.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.
