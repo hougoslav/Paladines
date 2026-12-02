@@ -8,11 +8,19 @@
  */
 export const VERSIONS = [
   {
+    v: 38,
+    date: "2026-12-02",
+    titre: "Retour à l'écran jusqu'en haut",
+    nouveautes: [
+      "L'appli installée va de nouveau jusqu'en haut, derrière l'heure, avec le léger flou qu'ajoute l'iPhone (la bande de la v37 était moins jolie). Pour en profiter, supprimez l'icône Paladines puis réinstallez-la une fois."
+    ]
+  },
+  {
     v: 37,
     date: "2026-12-02",
-    titre: "Plus de flou sous l'heure",
+    titre: "Essai : bande sous l'heure (annulé en v38)",
     nouveautes: [
-      "Dans l'appli installée sur iPhone, plus de flou sous l'heure et la batterie : la zone de l'heure prend la couleur de l'écran (bleu nuit, gris clair sur la carte). Pour en profiter, supprimez l'icône Paladines puis réinstallez-la une fois."
+      "Essai d'une bande de couleur sous l'heure à la place du flou de l'iPhone, retiré le jour même."
     ]
   },
   {
