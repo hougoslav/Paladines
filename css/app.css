@@ -3093,3 +3093,90 @@ body.en-guide .onglets,
     white-space: nowrap;
   }
 }
+
+/* ============ 19. v40 : la carte demande d'abord ce qu'on cherche ============ */
+.panneau-carte--choix {
+  max-height: calc(100dvh - var(--onglets-h) - var(--onglets-bas) - 90px);
+  overflow-y: auto;
+  padding: 14px;
+}
+.choix-titre {
+  margin: 2px 4px 0;
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.choix-cats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+/* En tapant une recherche, on n'a plus besoin des catégories */
+.panneau-carte--choix:has(#q-carte:not(:placeholder-shown)) .choix-cats,
+.panneau-carte--choix:has(#q-carte:not(:placeholder-shown)) .choix-autres {
+  display: none;
+}
+.choix-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 8px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--texte);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  transition: transform 0.12s ease;
+}
+.choix-cat:active {
+  transform: scale(0.95);
+}
+.choix-ic {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--cat, var(--nuit));
+  color: #fff;
+}
+.choix-ic .ic {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.choix-autres {
+  display: flex;
+  gap: 8px;
+}
+.choix-autres button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 22px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.choix-femmes {
+  background: var(--femmes);
+  color: #fff;
+}
+.choix-tout {
+  background: var(--gris-plein);
+  color: var(--nuit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .choix-cat:active {
+    transform: none;
+  }
+}

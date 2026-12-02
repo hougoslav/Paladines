@@ -8,6 +8,15 @@
  */
 export const VERSIONS = [
   {
+    v: 40,
+    date: "2026-12-02",
+    titre: "Une carte plus fluide",
+    nouveautes: [
+      "En ouvrant la carte, un menu demande d'abord « Que cherchez-vous ? » : Dormir, Manger, Se laver…, « Pour les femmes » ou « Tout voir ». La carte n'affiche que ces lieux : elle est bien plus fluide.",
+      "Retoucher la catégorie choisie ramène au menu ; on peut aussi chercher un lieu par son nom."
+    ]
+  },
+  {
     v: 39,
     date: "2026-12-02",
     titre: "Dans Safari, une zone de l'heure discrète",

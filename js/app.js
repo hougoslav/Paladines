@@ -78,7 +78,9 @@
     coucheEq: null,
     marqueurMoi: null,
     carteCadree: false,
-    carteCat: "toutes", // une grande catégorie (famille) ou « toutes »
+    // La catégorie montrée sur la carte : null = pas encore choisie (menu « Que cherchez-vous ? », aucun repère,
+    // pour une carte fluide), une grande catégorie (famille), « toutes », ou « aucune » (seulement toilettes, eau…)
+    carteCat: null,
     carteOuvert: false,
     carteFemmes: false,
     carteTexte: "",
@@ -2262,8 +2264,9 @@
   // Les lieux montrés : ceux de la liste (ordinateur), ou ceux qui passent les filtres de la carte
   function lieuxCarte() {
     if (etat.panneau) return D.lieux.filter((l) => etat.panneau.has(l.id));
+    if ((etat.carteCat === null || etat.carteCat === "aucune") && !etat.carteTexte.trim()) return [];
     const maintenant = new Date();
-    const f = etat.carteCat === "toutes" ? null : famille(etat.carteCat);
+    const f = etat.carteCat && etat.carteCat !== "toutes" && etat.carteCat !== "aucune" ? famille(etat.carteCat) : null;
     const texte = etat.carteTexte.trim() ? new Set(chercher(etat.carteTexte).map((l) => l.id)) : null;
     return D.lieux.filter((l) =>
       (!f || dansFamille(l, f)) &&
@@ -2407,8 +2410,25 @@
     const x = sel ? equip(sel) : null;
     const l = sel && !x ? lieu(sel) : null;
     p.classList.toggle("panneau-carte--lieu", !!(x || l));
+    p.classList.toggle("panneau-carte--choix", !(x || l) && etat.carteCat === null);
     if (x || l) {
       p.innerHTML = x ? htmlFicheEquip(x) : htmlFicheLieuCarte(l);
+      return;
+    }
+    // Pas encore de catégorie : on demande ce qu'elle cherche, et la carte n'affiche que cela
+    if (etat.carteCat === null) {
+      p.innerHTML =
+        '<h2 class="choix-titre">' + esc(t("carteChoixTitre")) + "</h2>" +
+        '<div class="pc-cherche">' + icone("i-loupe") +
+        '<label class="visuellement-cache" for="q-carte">' + esc(t("carteChercher")) + "</label>" +
+        '<input id="q-carte" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="' + esc(t("carteChercher")) + '" value="' + esc(etat.carteTexte) + '"></div>' +
+        '<div class="choix-cats" role="group" aria-label="' + esc(t("jeCherche")) + '">' +
+        D.familles.map((f) =>
+          '<button type="button" class="choix-cat" data-action="carte-cat" data-valeur="' + f.id + '"><span class="choix-ic"' + styleCouleur(f.couleur) + ">" + icone(f.icone) + "</span><span>" + esc(nomFamille(f)) + "</span></button>"
+        ).join("") + "</div>" +
+        '<div class="choix-autres">' +
+        '<button type="button" class="choix-femmes" data-action="carte-choix-femmes">' + icone("i-coeur") + esc(t("carteFemmes")) + "</button>" +
+        '<button type="button" class="choix-tout" data-action="carte-cat" data-valeur="toutes">' + esc(t("carteToutVoir")) + "</button></div>";
       return;
     }
     // Petit panneau : la recherche et une rangée de catégories ; les lieux se voient sur la carte
@@ -2424,7 +2444,7 @@
 
   // Après une catégorie ou une recherche : la carte se cadre sur les lieux trouvés
   function cadrerSurLieux() {
-    if (!etat.carte || (etat.carteCat === "toutes" && !etat.carteTexte.trim())) return;
+    if (!etat.carte || (((etat.carteCat === "toutes" && !etat.carteFemmes) || etat.carteCat === null) && !etat.carteTexte.trim())) return;
     const pts = lieuxCarte().map(pointCarte).filter(Boolean).map((pt) => [pt.lat, pt.lng]);
     if (!pts.length) return;
     if (pts.length === 1) return centrerSur(pts[0], 16);
@@ -2536,6 +2556,10 @@
 
   function surClic(e) {
     if (e.target.closest('[data-action="localiser"], a[href^="#guide-"]')) demarrerBoussole(true);
+    if (e.target.closest('.onglets a[data-onglet="carte"]')) {
+      etat.carteCat = null;
+      etat.carteFemmes = false;
+    }
     const el = e.target.closest("[data-action]");
     if (!el) return;
     const action = el.dataset.action;
@@ -2640,9 +2664,21 @@
         break;
       }
       // Carte
-      case "carte-cat":
-        etat.carteCat = etat.carteCat === el.dataset.valeur ? "toutes" : el.dataset.valeur;
-        document.querySelectorAll('#panneau-carte [data-action="carte-cat"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.valeur === etat.carteCat)));
+      case "carte-cat": {
+        // Retoucher la catégorie choisie : retour au menu « Que cherchez-vous ? »
+        const avant = etat.carteCat;
+        etat.carteCat = avant === el.dataset.valeur ? null : el.dataset.valeur;
+        if (avant === null || etat.carteCat === null) rendrePanneauCarte();
+        else document.querySelectorAll('#panneau-carte [data-action="carte-cat"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.valeur === etat.carteCat)));
+        majMarqueurs();
+        cadrerSurLieux();
+        break;
+      }
+      case "carte-choix-femmes":
+        etat.carteFemmes = true;
+        etat.carteCat = "toutes";
+        rendreHautCarte();
+        rendrePanneauCarte();
         majMarqueurs();
         cadrerSurLieux();
         break;
@@ -2901,6 +2937,7 @@
         // « #carte-toilettes » : la carte avec les toilettes et l'eau potable ; « #carte-surs » : les lieux sûrs
         if (h.param === "toilettes") etat.carteEq.t = etat.carteEq.e = true;
         if (h.param === "surs") etat.carteEq.s = true;
+        if ((h.param === "toilettes" || h.param === "surs") && etat.carteCat === null) etat.carteCat = "aucune";
       }
       afficherCarte();
       if (h.vue === "guide" && etat.carte) demarrerGuide(h.param);

@@ -7,6 +7,8 @@
 window.PALADINES_I18N = {
   fr: {
     nomLangue: "Français",
+    "carteToutVoir": "Tout voir",
+    "carteChoixTitre": "Que cherchez-vous ?",
     "zoomArrets": "Rapprochez la carte pour voir les arrêts.",
     "navFemmes": "Femmes",
     "quiTitre": "Qui sommes-nous ?",
@@ -492,6 +494,8 @@ window.PALADINES_I18N = {
 
   en: {
     nomLangue: "English",
+    "carteToutVoir": "Show all",
+    "carteChoixTitre": "What are you looking for?",
     "zoomArrets": "Zoom in on the map to see the stops.",
     "navFemmes": "Women",
     "quiTitre": "Who we are",
@@ -965,6 +969,8 @@ window.PALADINES_I18N = {
 
   ar: {
     nomLangue: "العربية",
+    "carteToutVoir": "عرض الكل",
+    "carteChoixTitre": "عمّ تبحثين؟",
     "zoomArrets": "قرّبي الخريطة لرؤية المحطات.",
     "navFemmes": "النساء",
     "quiTitre": "من نحن؟",
@@ -1437,6 +1443,8 @@ window.PALADINES_I18N = {
   },
   es: {
     "nomLangue": "Español",
+    "carteToutVoir": "Ver todo",
+    "carteChoixTitre": "¿Qué busca?",
     "zoomArrets": "Acerque el mapa para ver las paradas.",
     "navFemmes": "Mujeres",
     "quiTitre": "¿Quiénes somos?",
@@ -1953,6 +1961,8 @@ window.PALADINES_I18N = {
   },
   uk: {
     "nomLangue": "Українська",
+    "carteToutVoir": "Показати все",
+    "carteChoixTitre": "Що Ви шукаєте?",
     "zoomArrets": "Наблизьте карту, щоб побачити зупинки.",
     "navFemmes": "Жінкам",
     "quiTitre": "Хто ми?",
@@ -2469,6 +2479,8 @@ window.PALADINES_I18N = {
   },
   ro: {
     "nomLangue": "Română",
+    "carteToutVoir": "Vezi tot",
+    "carteChoixTitre": "Ce căutați?",
     "zoomArrets": "Apropiați harta ca să vedeți stațiile.",
     "navFemmes": "Femei",
     "quiTitre": "Cine suntem?",
@@ -2985,6 +2997,8 @@ window.PALADINES_I18N = {
   },
   fa: {
     "nomLangue": "دری",
+    "carteToutVoir": "همه را ببین",
+    "carteChoixTitre": "دنبال چه هستید؟",
     "zoomArrets": "نقشه را بزرگ‌تر کنید تا ایستگاه‌ها را ببینید.",
     "navFemmes": "خانم‌ها",
     "quiTitre": "ما کی هستیم؟",
@@ -3501,6 +3515,8 @@ window.PALADINES_I18N = {
   },
   ps: {
     "nomLangue": "پښتو",
+    "carteToutVoir": "ټول وګورئ",
+    "carteChoixTitre": "تاسو څه لټوئ؟",
     "zoomArrets": "نقشه نږدې کړئ چې تمځایونه ووینئ.",
     "navFemmes": "ښځې",
     "quiTitre": "موږ څوک یو؟",
@@ -4017,6 +4033,8 @@ window.PALADINES_I18N = {
   },
   ti: {
     "nomLangue": "ትግርኛ",
+    "carteToutVoir": "ኩሉ ርኣዪ",
+    "carteChoixTitre": "እንታይ ትደልዪ ኣለኺ?",
     "zoomArrets": "መዕረፊታት ንምርኣይ ነቲ ካርታ ኣቕርብዮ።",
     "navFemmes": "ደቂ ኣንስትዮ",
     "quiTitre": "መን ኢና?",
