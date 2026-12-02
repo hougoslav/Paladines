@@ -31,6 +31,8 @@ v33 : une couleur par catégorie (accueil, listes, carte) ; logo et nom plus gra
 
 v34 : onglet « Femmes » en couleur (`--femmes`, magenta), « Infos pratiques », page « Qui sommes-nous ? » (#qui) avec le logo JUNIA (`img/junia-blanc.png`) et les partenaires, page d'installation pas à pas (#installer) proposée dès l'accueil sur téléphone, arrêts de transport, 16 lieux à Roubaix et Tourcoing (textes « à Lille » devenus « dans la métropole lilloise »).
 
+v35 : boussole sur « vous êtes ici » (`demarrerBoussole`, `deviceorientationabsolute` sur Android, `webkitCompassHeading` sur iPhone avec accord demandé au toucher du bouton de position ou d'un lien `#guide-`, cap du GPS en marchant ; arrêtée en quittant la carte) ; changement d'écran : fondu de `#vue` seulement (`.vue.fondu`) au lieu de `startViewTransition`, qui figeait la barre d'onglets en image (sans flou, transparente, qui sautait). Ne pas remettre `startViewTransition` sur toute la page.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.

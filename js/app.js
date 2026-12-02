@@ -732,7 +732,7 @@
     const ll = [etat.position.lat, etat.position.lng];
     if (!etat.marqueurMoi) {
       etat.marqueurMoi = L.marker(ll, {
-        icon: L.divIcon({ className: "marqueur-boite", html: '<span class="moi"></span>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+        icon: L.divIcon({ className: "marqueur-boite", html: '<span class="moi"><span class="moi-cap"></span><svg class="moi-fleche" viewBox="0 0 14 11" aria-hidden="true"><path d="M7 0 14 11 7 8 0 11Z"/></svg></span>', iconSize: [22, 22], iconAnchor: [11, 11] }),
         title: t("vousEtesIci"),
         keyboard: false,
         zIndexOffset: 1000
@@ -741,6 +741,61 @@
       etat.marqueurMoi.setLatLng(ll);
     }
     if (centrer && !document.getElementById("vue-carte").hidden) etat.carte.setView(ll, Math.max(etat.carte.getZoom(), 15));
+    demarrerBoussole(false);
+    dessinerCap();
+  }
+
+  /* ---------- Boussole : sur « vous êtes ici », un faisceau montre où l'on regarde ----------
+   * Boussole du téléphone (deviceorientation) ; en marchant, à défaut, la direction donnée par le GPS.
+   * Sur iPhone il faut l'accord de la personne : demandé quand elle touche le bouton de position ou « Y aller ».
+   * La direction reste sur le téléphone, comme la position. */
+  let boussole = null; // nom de l'évènement écouté
+  let capCourant = null;
+  let capAffiche = null;
+  let capImage = 0;
+
+  function surOrientation(e) {
+    let cap = null;
+    if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) cap = e.webkitCompassHeading; // iPhone
+    else if (e.absolute && typeof e.alpha === "number") cap = 360 - e.alpha; // Android
+    if (cap === null) return;
+    const ecran = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    majCap((cap + ecran + 360) % 360);
+  }
+
+  function majCap(cap) {
+    capCourant = cap;
+    if (!capImage) capImage = requestAnimationFrame(() => { capImage = 0; dessinerCap(); });
+  }
+
+  function dessinerCap() {
+    const el = etat.marqueurMoi && etat.marqueurMoi.getElement();
+    const moi = el && el.querySelector(".moi");
+    if (!moi) return;
+    if (capCourant === null) return moi.classList.remove("moi--cap");
+    // Toujours tourner par le plus court chemin (pas de tour complet en passant par le nord)
+    capAffiche = capAffiche === null ? capCourant : capAffiche + (((capCourant - capAffiche) % 360) + 540) % 360 - 180;
+    moi.style.setProperty("--cap", capAffiche.toFixed(1) + "deg");
+    moi.classList.add("moi--cap");
+  }
+
+  function demarrerBoussole(depuisUnGeste) {
+    if (boussole || !("DeviceOrientationEvent" in window)) return;
+    const ecouter = () => {
+      if (boussole || !document.body.classList.contains("sur-carte")) return;
+      boussole = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
+      window.addEventListener(boussole, surOrientation);
+    };
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      if (depuisUnGeste) DeviceOrientationEvent.requestPermission().then((r) => { if (r === "granted") ecouter(); }).catch(() => {});
+    } else ecouter();
+  }
+
+  function arreterBoussole() {
+    if (boussole) window.removeEventListener(boussole, surOrientation);
+    boussole = null;
+    capCourant = null;
+    capAffiche = null;
   }
 
   /* ---------- Toilettes, eau potable, lieux sûrs (data/equipements.js, OpenStreetMap) ----------
@@ -970,6 +1025,7 @@
     const ici = { lat: pos.coords.latitude, lng: pos.coords.longitude, source: "gps" };
     const precision = pos.coords.accuracy || 20;
     etat.position = ici;
+    if (!boussole && typeof pos.coords.heading === "number" && !isNaN(pos.coords.heading) && pos.coords.speed > 0.6) majCap(pos.coords.heading);
     majMoiSurCarte(false);
     if (!g.trajet) {
       if (g.etat === "calcul") return;
@@ -2479,6 +2535,7 @@
   }
 
   function surClic(e) {
+    if (e.target.closest('[data-action="localiser"], a[href^="#guide-"]')) demarrerBoussole(true);
     const el = e.target.closest("[data-action]");
     if (!el) return;
     const action = el.dataset.action;
@@ -2850,6 +2907,7 @@
       return;
     }
     document.body.classList.remove("sur-carte");
+    arreterBoussole();
     arreterGuide();
     fermerFicheCarte();
     rangerCarte();
@@ -2906,11 +2964,14 @@
         }
       }
     };
-    // Changement d'écran en fondu court (navigateurs récents), sauf si le téléphone demande moins d'animations
-    const fondu = !opts.rafraichir && etat.navInterne && document.startViewTransition &&
-      !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if (fondu) document.startViewTransition(afficher);
-    else afficher();
+    afficher();
+    // Changement d'écran : un fondu court du contenu seulement. (Avant, startViewTransition photographiait
+    // toute la page : la barre d'onglets perdait son flou, devenait transparente et sautait.)
+    if (!opts.rafraichir && etat.navInterne) {
+      main.classList.remove("fondu");
+      void main.offsetWidth;
+      main.classList.add("fondu");
+    }
   }
 
   // Re-dessine l'écran sans remonter en haut (après un réglage, la position…)
