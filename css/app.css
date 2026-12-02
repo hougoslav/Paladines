@@ -82,8 +82,7 @@ body {
  * opaque, collé en haut, de 6 px au moins (celui-ci : 12 px, car env(safe-area-inset-top) vaut 0 dans
  * Safari), sinon celle du fond de la page. Safari le lit même transparent (opacity: 0) : il ne se
  * voit donc pas, le plan du bandeau monte jusqu'en haut de la page, sans bande.
- * Appli installée sur iPhone : la page passe sous l'heure (écrite en blanc) ; la zone ne devient bleu
- * nuit que quand la feuille claire y arrive (body.defile), et sur la carte une ombre légère. */
+ * Appli installée sur iPhone : la page passe sous l'heure (écrite en blanc), sans aucun voile (voir plus bas). */
 .teinte-haut {
   position: fixed;
   z-index: 60;
@@ -96,16 +95,18 @@ body {
   pointer-events: none;
   transition: opacity 0.2s ease;
 }
+/* Appli installée : l'écran va jusqu'en haut, derrière l'heure, sans aucun voile (ni bande en défilant,
+ * ni dégradé sur la carte, ni fondu en haut du bandeau). Demandé par l'équipe en v36. */
 @media (display-mode: standalone) {
-  @supports (-webkit-touch-callout: none) {
-    body.defile .teinte-haut {
-      opacity: 1;
-    }
-    body.sur-carte .teinte-haut {
-      height: calc(env(safe-area-inset-top, 0px) + 16px);
-      background: linear-gradient(180deg, rgb(11 27 54 / 0.5), rgb(11 27 54 / 0));
-      opacity: 1;
-    }
+  .teinte-haut {
+    display: none;
+  }
+  html .bande {
+    background:
+      radial-gradient(120% 70% at 100% 0%, rgb(37 86 196 / 0.55), rgb(37 86 196 / 0) 60%),
+      linear-gradient(180deg, rgb(11 27 54 / 0.25), rgb(11 27 54 / 0.6)),
+      url("../img/bandeau-lille.jpg") 42% 40% / max(100%, 46rem) auto no-repeat,
+      var(--nuit);
   }
 }
 /* Le bas de l'écran, autour de la barre de Safari : gris clair, couleur du plan sur la carte (avec le

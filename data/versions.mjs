@@ -8,6 +8,14 @@
  */
 export const VERSIONS = [
   {
+    v: 36,
+    date: "2026-12-02",
+    titre: "Plus de voile en haut de l'écran",
+    nouveautes: [
+      "Dans l'appli installée, l'écran va jusqu'en haut, derrière l'heure : plus de bande bleue en faisant défiler, plus d'ombre en haut de la carte."
+    ]
+  },
+  {
     v: 35,
     date: "2026-12-02",
     titre: "Une flèche sur votre position, des onglets qui ne sautent plus",
