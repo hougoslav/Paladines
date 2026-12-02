@@ -2880,6 +2880,12 @@
     majPanneau();
   }
 
+  // La zone de l'heure de l'appli installée prend cette couleur : bleu nuit comme le bandeau, gris clair comme le plan
+  function couleurHaut(carte) {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", carte ? "#f2f3f0" : "#0b1b36");
+  }
+
   /* ---------- Routeur ---------- */
   function vueCourante() {
     const h = decodeURIComponent(location.hash.replace(/^#/, "")) || "accueil";
@@ -2896,6 +2902,7 @@
 
     if (h.vue === "carte" || h.vue === "guide") {
       document.body.classList.add("sur-carte");
+      couleurHaut(true);
       if (h.vue === "carte") {
         arreterGuide();
         // « #carte-toilettes » : la carte avec les toilettes et l'eau potable ; « #carte-surs » : les lieux sûrs
@@ -2907,6 +2914,7 @@
       return;
     }
     document.body.classList.remove("sur-carte");
+    couleurHaut(false);
     arreterBoussole();
     arreterGuide();
     fermerFicheCarte();
