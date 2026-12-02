@@ -2297,6 +2297,7 @@ textarea {
   box-shadow: 0 0 0 3px var(--bleu), 0 6px 14px -4px rgb(11 27 54 / 0.6);
 }
 .moi {
+  position: relative;
   display: block;
   width: 22px;
   height: 22px;
@@ -2304,6 +2305,45 @@ textarea {
   border-radius: 50%;
   background: #0a84ff;
   box-shadow: 0 0 0 8px rgb(10 132 255 / 0.22), 0 1px 4px rgb(0 0 0 / 0.3);
+}
+/* Faisceau de la boussole : là où l'on regarde (comme dans Plans) */
+.moi-cap {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  background: conic-gradient(from -32deg, rgb(10 132 255 / 0.55) 0deg 64deg, transparent 64deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, rgb(0 0 0 / 0.6) 42%, transparent 70%);
+  mask: radial-gradient(circle, #000 18%, rgb(0 0 0 / 0.6) 42%, transparent 70%);
+  opacity: 0;
+  transform: rotate(var(--cap, 0deg));
+  transition: transform 0.15s linear, opacity 0.3s ease;
+}
+.moi--cap .moi-cap {
+  opacity: 1;
+}
+/* Une flèche au bord du point bleu, dans le sens du regard */
+.moi-fleche {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 11px;
+  margin: -5.5px 0 0 -7px;
+  fill: #0a84ff;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: rotate(var(--cap, 0deg)) translateY(-20px);
+  transition: transform 0.15s linear, opacity 0.3s ease;
+}
+.moi--cap .moi-fleche {
+  opacity: 1;
 }
 .marqueur-eq {
   display: grid;
@@ -2559,10 +2599,14 @@ body.en-guide .onglets,
 .moment-lien {
   transition: transform 0.15s ease;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.18s;
-  animation-timing-function: ease-out;
+/* Changement d'écran : fondu du contenu seulement (la barre d'onglets ne bouge pas) */
+.vue.fondu {
+  animation: fondu-page 0.18s ease-out;
+}
+@keyframes fondu-page {
+  from {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -2576,10 +2620,8 @@ body.en-guide .onglets,
   .moment-barres {
     display: none;
   }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  .vue.fondu {
+    animation: none;
   }
   /* Pas de rétrécissement au toucher : le fond qui change suffit */
   .puce:active,

@@ -8,6 +8,16 @@
  */
 export const VERSIONS = [
   {
+    v: 35,
+    date: "2026-12-02",
+    titre: "Une flèche sur votre position, des onglets qui ne sautent plus",
+    nouveautes: [
+      "Sur la carte, une flèche et un faisceau bleu sur « vous êtes ici » montrent dans quelle direction vous regardez (boussole du téléphone ; sur iPhone, l'appli la demande quand vous touchez le bouton de position ou « Y aller »).",
+      "En marchant, si la boussole ne répond pas, la flèche suit la direction donnée par le GPS.",
+      "La barre d'onglets en bas ne saute plus et ne devient plus transparente quand on change de page : seul le contenu fait un fondu."
+    ]
+  },
+  {
     v: 34,
     date: "2026-12-01",
     titre: "Roubaix et Tourcoing, transports, onglet Femmes",
