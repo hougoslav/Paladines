@@ -13,7 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paladines">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Pas de « apple-mobile-web-app-status-bar-style » : avec « black-translucent », iOS 26.1+ floute le haut de l'appli installée
+     (impossible à retirer). Sans lui, l'appli commence sous l'heure, qui prend la couleur de la page (theme-color). -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/app.css">
 </head>

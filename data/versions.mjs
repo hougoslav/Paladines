@@ -8,6 +8,14 @@
  */
 export const VERSIONS = [
   {
+    v: 37,
+    date: "2026-12-02",
+    titre: "Plus de flou sous l'heure",
+    nouveautes: [
+      "Dans l'appli installée sur iPhone, plus de flou sous l'heure et la batterie : la zone de l'heure prend la couleur de l'écran (bleu nuit, gris clair sur la carte). Pour en profiter, supprimez l'icône Paladines puis réinstallez-la une fois."
+    ]
+  },
+  {
     v: 36,
     date: "2026-12-02",
     titre: "Plus de voile en haut de l'écran",

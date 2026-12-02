@@ -82,7 +82,8 @@ body {
  * opaque, collé en haut, de 6 px au moins (celui-ci : 12 px, car env(safe-area-inset-top) vaut 0 dans
  * Safari), sinon celle du fond de la page. Safari le lit même transparent (opacity: 0) : il ne se
  * voit donc pas, le plan du bandeau monte jusqu'en haut de la page, sans bande.
- * Appli installée sur iPhone : la page passe sous l'heure (écrite en blanc), sans aucun voile (voir plus bas). */
+ * Appli installée sur iPhone (v37) : plus de « black-translucent » (iOS 26.1+ y ajoute un flou impossible à retirer) ;
+ * l'appli commence sous l'heure, et la zone de l'heure prend la couleur de la page : bleu nuit, gris clair sur la carte. */
 .teinte-haut {
   position: fixed;
   z-index: 60;
@@ -100,6 +101,9 @@ body {
 @media (display-mode: standalone) {
   .teinte-haut {
     display: none;
+  }
+  html:has(body.sur-carte) {
+    background: #f2f3f0;
   }
   html .bande {
     background:
