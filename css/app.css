@@ -93,7 +93,14 @@ body {
   background: var(--nuit);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+}
+/* Safari : la zone de l'heure prend la couleur de ce qu'il y a dessous, pour qu'on ne la remarque pas
+ * (v39) : bleu nuit sur le bandeau, gris clair quand la feuille arrive en haut, couleur du plan sur la carte. */
+body.defile .teinte-haut {
+  background: var(--fond);
+}
+body.sur-carte .teinte-haut {
+  background: #f2f3f0;
 }
 /* Appli installée : l'écran va jusqu'en haut, derrière l'heure, sans aucun voile (ni bande en défilant,
  * ni dégradé sur la carte, ni fondu en haut du bandeau). Demandé par l'équipe en v36. */

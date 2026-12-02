@@ -2984,6 +2984,11 @@
   /* ---------- Démarrage ---------- */
   function demarrer() {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    // Safari : quand la feuille claire arrive sous l'heure, la zone de l'heure passe en gris clair (.teinte-haut)
+    window.addEventListener("scroll", () => {
+      const b = document.querySelector("#vue > .bande");
+      document.body.classList.toggle("defile", !!b && b.getBoundingClientRect().bottom < 24);
+    }, { passive: true });
     chargerMeteo();
     lirePositionQR();
     chargerCorrections();
