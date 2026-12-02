@@ -2984,11 +2984,6 @@
   /* ---------- Démarrage ---------- */
   function demarrer() {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    // Appli installée sur iPhone : la zone de l'heure devient bleu nuit quand la feuille claire passe dessous
-    window.addEventListener("scroll", () => {
-      const b = document.querySelector("#vue > .bande");
-      document.body.classList.toggle("defile", !!b && b.getBoundingClientRect().bottom < document.querySelector(".teinte-haut").offsetHeight + 8);
-    }, { passive: true });
     chargerMeteo();
     lirePositionQR();
     chargerCorrections();
