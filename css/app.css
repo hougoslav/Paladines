@@ -796,20 +796,6 @@ button {
 }
 
 /* ============ 6. Accueil ============ */
-.installer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  font-size: 0.9375rem;
-}
-.installer-titre {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
 .accueil-grille {
   display: flex;
   flex-direction: column;
@@ -2150,13 +2136,29 @@ textarea {
   box-shadow: 0 0 0 2px var(--bleu);
 }
 /* Les catégories : une rangée de capsules qu'on fait défiler */
+.pc-rang {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* De gauche à droite seulement. Les 3 px en haut et en bas : la zone à toucher des capsules, qui sinon défilait */
 .pc-cats {
   display: flex;
+  flex: 1;
   gap: 8px;
-  margin: 0 -10px;
-  padding: 0 10px 2px;
+  min-width: 0;
+  margin-inline-end: -10px;
+  padding: 3px 0;
+  padding-inline-end: 10px;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
   scrollbar-width: none;
+}
+/* Le petit panneau ne fait pas bouger la page derrière la carte */
+.panneau-carte:not(.panneau-carte--choix, .panneau-carte--lieu) {
+  touch-action: pan-x;
 }
 .pc-cats::-webkit-scrollbar {
   display: none;
@@ -2880,9 +2882,11 @@ body.en-guide .onglets,
     max-width: none;
     margin: 0;
   }
-  body.sur-carte .pc-cats {
+  body.sur-carte .pc-rang {
     flex-wrap: wrap;
-    overflow: visible;
+  }
+  body.sur-carte .pc-cats {
+    display: contents;
   }
   [dir="rtl"] body.sur-carte .panneau-carte {
     left: auto;
@@ -2986,7 +2990,7 @@ body.en-guide .onglets,
 }
 .etapes-install li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
 }
 .etape-n {
@@ -3001,12 +3005,22 @@ body.en-guide .onglets,
   font-size: 0.9375rem;
   font-weight: 700;
 }
-.etapes-install li > span:last-child {
-  padding-top: 4px;
-}
-.etapes-install .ic {
-  margin-inline-end: 6px;
+
+/* Le dessin du bouton à toucher, comme sur le téléphone */
+.etape-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-inline-start: auto;
+  border-radius: 12px;
+  background: var(--gris-plein);
   color: var(--bleu);
+}
+.etape-ic .ic {
+  width: 1.4rem;
+  height: 1.4rem;
 }
 /* Qui sommes-nous, JUNIA, partenaires */
 .junia-bandeau {
@@ -3207,5 +3221,94 @@ body.sur-carte .onglets,
 @media (min-width: 1024px) {
   body.sur-carte .onglets {
     background-color: rgb(11 27 54 / 0.94);
+  }
+}
+
+/* ============ 20. v42 : installer l'appli, bien visible ============ */
+.installer-haut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffcf3f;
+  color: var(--nuit);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: start;
+}
+.installer-haut span {
+  flex: 1;
+}
+.installer-haut:active {
+  transform: scale(0.98);
+}
+/* La notification : au-dessus des onglets, qui restent utilisables */
+.avis-installer {
+  position: fixed;
+  z-index: 45;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--onglets-bas) + var(--onglets-h) + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 30rem;
+  max-height: calc(100dvh - var(--onglets-h) - var(--onglets-bas) - 80px);
+  margin-inline: auto;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 18px 50px -8px rgb(11 27 54 / 0.6);
+  font-size: 0.9375rem;
+  animation: avis-arrive 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.avis-installer[hidden] {
+  display: none;
+}
+.avis-tete {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.avis-tete img {
+  flex: none;
+  border-radius: 11px;
+}
+.avis-tete div {
+  flex: 1;
+  min-width: 0;
+}
+.avis-tete h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.avis-tete p {
+  margin-top: 2px;
+  color: var(--texte-2);
+}
+.avis-installer .etapes-install {
+  gap: 8px;
+}
+@keyframes avis-arrive {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avis-installer {
+    animation: none;
+  }
+  .installer-haut:active {
+    transform: none;
   }
 }

@@ -43,6 +43,8 @@ v40 : la carte s'ouvre sur un menu « Que cherchez-vous ? » (`etat.carteCat ===
 
 v41 : carte fluide. Pas de `backdrop-filter` au-dessus de la carte (recalculé à chaque image), MapLibre allégé (sans bâtiments ni points d'intérêt, résolution plafonnée à 2), zoom par quarts (`zoomSnap`), lieux proches regroupés en un rond numéroté sous le zoom 16 (`grouper()`), arrêts redessinés seulement en sortant de la zone déjà remplie. Ne pas remettre de flou de verre sur la carte.
 
+v42 : installation bien visible : bandeau jaune en haut de l'accueil (`.installer-haut`) et notification avec le mode d'emploi (`#avis-installer`, sur téléphone dans le navigateur seulement, 7 jours de silence après « fermer ») ; étapes selon le téléphone (`etapesInstallation()` : Safari 26 range « Partager » derrière les trois points) ; carte : « Tout voir » fixe à côté des catégories (`carte-tout`), rangée qui ne glisse que de côté.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.
