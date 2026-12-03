@@ -8,6 +8,15 @@
  */
 export const VERSIONS = [
   {
+    v: 46,
+    date: "2026-12-03",
+    titre: "Retour à la mise en page précédente",
+    nouveautes: [
+      "La mise en page de la v45 est retirée, à la demande de l'équipe.",
+      "Barre du bas : cinq onglets de même largeur, « Femmes » bien au centre."
+    ]
+  },
+  {
     v: 45,
     date: "2026-12-03",
     titre: "Plus simple et plus aéré",

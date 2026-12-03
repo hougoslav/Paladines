@@ -300,7 +300,9 @@ button {
   height: 0.95rem;
 }
 /* Pas d'espacement entre les lettres en arabe, dari et pachto (l'écriture serait coupée) */
-[dir="rtl"] .etiquette {
+[dir="rtl"] .etiquette,
+[dir="rtl"] .moment-eti,
+[dir="rtl"] .bande-date {
   letter-spacing: 0;
 }
 
@@ -523,7 +525,13 @@ button {
   height: 38px;
   fill: currentColor;
 }
-
+.bande-date {
+  color: var(--sur-nuit-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .bande-titre {
   margin: 4px 0 20px;
   font-family: var(--police-titre);
@@ -796,6 +804,66 @@ button {
   color: var(--rouge-texte);
 }
 
+/* ============ 6. Accueil ============ */
+.accueil-grille {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+/* « Pour les femmes » : la grande carte bleu nuit */
+.carte-femmes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgb(37 86 196 / 0.95), rgb(37 86 196 / 0) 70%),
+    var(--nuit);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 14px 30px -18px rgb(11 27 54 / 0.85);
+  transition: transform 0.15s ease;
+}
+.carte-femmes:active {
+  transform: scale(0.985);
+}
+.carte-femmes-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--nuit);
+}
+.carte-femmes-ic .ic {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.carte-femmes-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.carte-femmes-txt .etiquette {
+  color: var(--sur-nuit-2);
+}
+.carte-femmes-txt strong {
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.carte-femmes-txt small {
+  color: var(--sur-nuit-2);
+  font-size: 0.9375rem;
+}
+.carte-femmes .chevron {
+  opacity: 0.7;
+}
 /* Les besoins : des icônes, comme sur l'écran d'accueil de l'iPhone */
 .grille {
   display: grid;
@@ -865,8 +933,201 @@ button {
 .lien-toutes .chevron {
   opacity: 1;
 }
+.section-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 4px 0;
+}
+.section-tete h2 {
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
 
-/* « En ce moment » : des cartes qui défilent ;
+/* « En ce moment » : des cartes qui défilent ; une barre se remplit sous la carte en cours */
+.moment {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.moment-pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gris-plein);
+  color: var(--nuit);
+}
+.moment-pause .ic {
+  width: 1rem;
+  height: 1rem;
+}
+.moment-piste {
+  display: flex;
+  gap: 12px;
+  margin-inline: calc(var(--gouttiere) * -1);
+  padding: 4px var(--gouttiere) 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gouttiere);
+  scrollbar-width: none;
+}
+.moment-piste::-webkit-scrollbar {
+  display: none;
+}
+.moment-carte {
+  flex: none;
+  width: min(86%, 22rem);
+  scroll-snap-align: start;
+}
+.moment-lien {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 170px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+  background: var(--nuit);
+  box-shadow: 0 16px 30px -20px rgb(11 27 54 / 0.9);
+}
+/* Chaque sorte d'info a sa lueur, sur le même bleu nuit (assez légère pour garder le texte blanc lisible, AA) */
+.moment-lien::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(110% 90% at 100% 0%, var(--lueur, rgb(37 86 196 / 0.9)), transparent 68%);
+}
+.moment--froid,
+.moment--hiver {
+  --lueur: rgb(90 170 255 / 0.5);
+}
+.moment--chaleur {
+  --lueur: rgb(255 149 0 / 0.5);
+}
+.moment--pluie,
+.moment--meteo {
+  --lueur: rgb(62 140 230 / 0.55);
+}
+.moment--dormir,
+.moment--nuit {
+  --lueur: rgb(122 92 230 / 0.7);
+}
+.moment--manger {
+  --lueur: rgb(52 199 89 / 0.45);
+}
+.moment--laver {
+  --lueur: rgb(48 176 199 / 0.5);
+}
+.moment--femmes {
+  --lueur: rgb(37 86 196 / 0.95);
+}
+.moment--rouvre {
+  --lueur: rgb(52 199 89 / 0.45);
+}
+.moment-haut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.moment-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+.moment-ic .ic {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.moment-eti {
+  color: var(--sur-nuit-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.moment-txt {
+  flex: 1;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.moment-action {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.moment-action--appel {
+  background: var(--vert);
+  box-shadow: none;
+}
+.moment-action .chevron {
+  opacity: 0.8;
+}
+.moment-barres {
+  display: flex;
+  gap: 6px;
+  padding-inline: 4px;
+}
+.moment-barres span {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(11 27 54 / 0.12);
+}
+.moment-barres i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--nuit);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+[dir="rtl"] .moment-barres i {
+  transform-origin: 100% 50%;
+}
+.moment-barres .passe i {
+  transform: none;
+}
+.moment-barres .actif i {
+  animation: remplir 6s linear forwards;
+}
+.moment.en-pause .moment-barres .actif i {
+  animation-play-state: paused;
+}
+@keyframes remplir {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
 
 /* ============ 7. Listes ============ */
 .filtres-plus {
@@ -997,6 +1258,28 @@ button {
   color: var(--nuit);
   font-size: 0.8125rem;
   font-weight: 700;
+}
+/* Appeler depuis la liste : un rond vert */
+.ligne-appel {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: stretch;
+  width: 60px;
+  color: #fff;
+}
+.ligne-appel .ic {
+  box-sizing: content-box;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--vert);
+}
+@media (hover: hover) {
+  .ligne-appel:hover .ic {
+    filter: brightness(1.1);
+  }
 }
 
 /* ============ 8. Fiche d'un lieu ============ */
@@ -1411,12 +1694,22 @@ textarea {
 .fiche > summary::-webkit-details-marker {
   display: none;
 }
-
+.fiche-tete {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
 .fiche-titre {
   font-weight: 600;
   line-height: 1.3;
 }
-
+.fiche-resume {
+  color: var(--texte-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
 .fiche > summary .chevron {
   transition: transform 0.2s ease;
 }
@@ -2318,8 +2611,10 @@ body.en-guide .onglets,
 .rond-verre,
 .rond-carte,
 .rond-action,
+.moment-pause,
 .bouton-mini,
-.pl-fermer {
+.pl-fermer,
+.ligne-appel .ic {
   transition: transform 0.12s ease;
 }
 .puce:active,
@@ -2328,12 +2623,17 @@ body.en-guide .onglets,
 .rond-verre:active,
 .rond-carte:active,
 .rond-action:active,
+.moment-pause:active,
 .bouton-mini:active,
 .pl-fermer:active,
-.onglets a:active {
+.onglets a:active,
+.ligne-appel:active .ic,
+.moment-lien:active {
   transform: scale(0.95);
 }
-
+.moment-lien {
+  transition: transform 0.15s ease;
+}
 /* Changement d'écran : fondu du contenu seulement (la barre d'onglets ne bouge pas) */
 .vue.fondu {
   animation: fondu-page 0.18s ease-out;
@@ -2352,7 +2652,9 @@ body.en-guide .onglets,
   .guide-attente {
     animation-duration: 2s;
   }
-
+  .moment-barres {
+    display: none;
+  }
   .vue.fondu {
     animation: none;
   }
@@ -2363,11 +2665,15 @@ body.en-guide .onglets,
   .rond-verre:active,
   .rond-carte:active,
   .rond-action:active,
+  .moment-pause:active,
   .bouton-mini:active,
   .pl-fermer:active,
   .onglets a:active,
+  .ligne-appel:active .ic,
+  .moment-lien:active,
   .bouton:active,
   .proche:active,
+  .carte-femmes:active,
   .tuile:active .tuile-ic {
     transform: none;
   }
@@ -2519,11 +2825,39 @@ body.en-guide .onglets,
     width: 100%;
     max-width: 46rem;
   }
-
+  /* Accueil : « Pour les femmes » et les besoins côte à côte */
+  .accueil-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 16px;
+  }
+  .carte-femmes {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+  }
+  .carte-femmes-txt strong {
+    font-size: 1.75rem;
+  }
+  .besoins {
+    padding: 18px 12px 6px;
+    border-radius: var(--r);
+    background: var(--carte);
+    box-shadow: var(--ombre);
+  }
   .tuile-ic {
     box-shadow: none;
   }
-
+  .moment-piste {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  .moment-carte {
+    width: calc((100% - 24px) / 3);
+  }
   /* Listes et fiches : la liste à gauche, la carte de ses lieux à droite */
   .colonnes {
     display: grid;
@@ -3072,242 +3406,21 @@ body.sur-carte .fond-page {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-
-/* Onglets : largeur selon le nom, pour que « Infos pratiques » tienne sur une ligne */
-@media (max-width: 1023px) {
-  .onglets a {
-    flex: 1 1 auto;
-    min-width: 44px;
-  }
+/* « En ce moment » : le texte posé en bas de la carte, l'ombre plus coupée */
+.moment-piste {
+  margin-bottom: -18px;
+  padding-bottom: 32px;
 }
-.etapes-install small {
-  display: block;
-  margin-top: 2px;
-  color: var(--texte-2);
-  font-size: 0.8125rem;
+.moment-txt {
+  flex: none;
+  margin-top: auto;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
 }
 #resultats {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-/* ============ 22. v45 : plus simple, plus grand, plus aéré ============ */
-.feuille {
-  gap: 24px;
-}
-.titre-section {
-  font-size: 1.25rem;
-}
-.bande-titre {
-  margin-top: 10px;
-}
-/* Accueil : une question, dix grandes réponses */
-.grille {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.tuile {
-  align-items: flex-start;
-  gap: 4px;
-  height: 100%;
-  min-height: 132px;
-  padding: 16px;
-  border-radius: 24px;
-  background: var(--carte);
-  box-shadow: var(--ombre);
-  text-align: start;
-  transition: transform 0.12s ease;
-}
-.tuile:active {
-  transform: scale(0.97);
-}
-.tuile .tuile-ic {
-  width: 52px;
-  height: 52px;
-  margin-bottom: auto;
-  border-radius: 16px;
-  box-shadow: none;
-}
-.tuile .tuile-nom {
-  margin-top: 10px;
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-.tuile .tuile-nb {
-  margin: 0;
-  font-size: 0.9375rem;
-}
-.aide-vite {
-  display: grid;
-  gap: 12px;
-}
-.aide-vite .bouton {
-  justify-content: flex-start;
-  gap: 14px;
-  min-height: 68px;
-  padding: 10px 20px;
-  border-radius: 24px;
-  font-size: 1.0625rem;
-  line-height: 1.25;
-  text-align: start;
-}
-.aide-vite .ic {
-  width: 1.6rem;
-  height: 1.6rem;
-}
-.aide-vite small {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-.feuille .recherche {
-  box-shadow: var(--ombre);
-}
-.moment {
-  display: grid;
-  gap: 12px;
-}
-.moment-ligne {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  color: var(--texte);
-  line-height: 1.35;
-  text-decoration: none;
-}
-.moment-ligne > span:nth-child(2) {
-  flex: 1;
-}
-/* Listes : une carte par lieu, et des boutons avec leur nom écrit */
-.liste {
-  display: grid;
-  gap: 14px;
-  overflow: visible;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.liste .ligne {
-  flex-direction: column;
-  align-items: stretch;
-  overflow: hidden;
-  border-radius: 24px;
-  background: var(--carte);
-  box-shadow: var(--ombre);
-}
-.liste .ligne::before {
-  display: none;
-}
-.liste .ligne-lien {
-  padding: 18px 16px 16px;
-}
-.liste .ligne-nom {
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-.liste .ligne-corps {
-  gap: 5px;
-}
-.ligne-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 0 16px 16px;
-}
-.ligne-actions .bouton {
-  flex: 1 1 8rem;
-  padding: 0 12px;
-  white-space: nowrap;
-}
-.vue:not(.entiere):is([data-vue="rubrique"], [data-vue="cat"], [data-vue="proche"], [data-vue="recherche"]) .ligne {
-  contain-intrinsic-size: auto 190px;
-}
-/* Fiche d'un lieu : d'abord les heures d'aujourd'hui */
-.heures-auj {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-.heures-auj span::first-letter {
-  text-transform: uppercase;
-}
-.heures-auj strong {
-  font-size: 1.25rem;
-  text-align: end;
-}
-.semaine summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  color: var(--bleu-texte);
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.semaine summary::-webkit-details-marker {
-  display: none;
-}
-.semaine summary .chevron {
-  transform: rotate(90deg);
-}
-.semaine[open] summary .chevron {
-  transform: rotate(-90deg);
-}
-/* Urgences : les trois grands numéros d'abord */
-.urgence--grande {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 18px 16px 16px;
-}
-.urgence--grande .urgence-num {
-  align-self: flex-start;
-  min-height: 0;
-  color: var(--rouge-texte);
-  font-size: 2.125rem;
-}
-.urgence--grande .urgence-txt {
-  font-size: 1.0625rem;
-}
-.urgence--grande .urgence-actions {
-  margin-top: 6px;
-}
-.fiche-titre {
-  flex: 1;
-  font-size: 1.0625rem;
-}
-.fiche > summary {
-  min-height: 72px;
-}
-.fiches,
-.urgences {
-  gap: 12px;
-}
-@media (min-width: 380px) and (max-width: 1023px) {
-  .onglets {
-    width: min(100% - 16px, 28rem);
-    padding: 5px;
-  }
-  .onglets a {
-    padding-inline: 4px;
-    font-size: 0.8125rem;
-    letter-spacing: -0.02em;
-  }
-}
-@media (min-width: 700px) {
-  .grille {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .aide-vite {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tuile:active {
-    transform: none;
-  }
 }
