@@ -8,6 +8,17 @@
  */
 export const VERSIONS = [
   {
+    v: 45,
+    date: "2026-12-03",
+    titre: "Plus simple et plus aéré",
+    nouveautes: [
+      "Accueil : une question et dix grandes cases, puis l'aide d'urgence en deux gros boutons.",
+      "Listes : une carte par lieu, avec « Appeler » et « Y aller » écrits en toutes lettres.",
+      "Fiches : les heures d'aujourd'hui d'abord. Urgences : les trois numéros les plus utiles en grand.",
+      "iPhone : l'étape des trois barres revient dans le mode d'emploi pour installer l'appli."
+    ]
+  },
+  {
     v: 44,
     date: "2026-12-03",
     titre: "Finitions et fluidité",
