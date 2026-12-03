@@ -1830,7 +1830,7 @@
       (f && f.texte ? '<span class="ligne-femmes">' + esc(f.texte) + "</span>" : "") +
       '<span class="ligne-meta"><span class="statut statut--' + x.s.classe + '">' + esc(x.s.texte) + "</span>" +
       (x.d !== null ? '<span class="ligne-dist" dir="ltr">' + esc(distanceCourte(x.d)) + "</span>" : "") +
-      "</span></span>" + (l.tel ? "" : icone("i-chevron", "chevron")) + "</a>" +
+      "</span></span>" + icone("i-chevron", "chevron") + "</a>" +
       (l.tel ? '<a class="ligne-appel" href="' + telLien(l.tel) + '" aria-label="' + esc(t("appeler") + " " + l.nom) + '">' + icone("i-tel") + "</a>" : "") +
       "</li>"
     );

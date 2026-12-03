@@ -8,6 +8,14 @@
  */
 export const VERSIONS = [
   {
+    v: 47,
+    date: "2026-12-03",
+    titre: "Apparence d'avant",
+    nouveautes: [
+      "L'accueil et les listes retrouvent l'apparence d'avant les essais de mise en page. Les corrections de bugs restent."
+    ]
+  },
+  {
     v: 46,
     date: "2026-12-03",
     titre: "Retour à la mise en page précédente",
