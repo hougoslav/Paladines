@@ -45,6 +45,8 @@ v41 : carte fluide. Pas de `backdrop-filter` au-dessus de la carte (recalculé �
 
 v42 : installation bien visible : bandeau jaune en haut de l'accueil (`.installer-haut`) et notification avec le mode d'emploi (`#avis-installer`, sur téléphone dans le navigateur seulement, 7 jours de silence après « fermer ») ; étapes selon le téléphone (`etapesInstallation()` : Safari 26 range « Partager » derrière les trois points) ; carte : « Tout voir » fixe à côté des catégories (`carte-tout`), rangée qui ne glisse que de côté.
 
+v43 : le message d'installation (`#avis-installer`) s'affiche avec le premier dessin de l'accueil, en grand, devant la page floutée et inactive (`inert`) ; « Plus tard », la croix, Échap ou toucher autour le ferment.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.
