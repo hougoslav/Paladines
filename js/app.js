@@ -93,7 +93,9 @@
     msgPartielVu: false,
     panneau: null, // ordinateur : les lieux de la liste, montrés sur la carte à côté
     panneauCle: "",
-    guide: null
+    guide: null,
+    momentPause: false,
+    momentIndex: 0 // la carte « En ce moment » en cours, gardée quand l'accueil se redessine
   };
 
   /* =====================================================================
@@ -1437,40 +1439,46 @@
   /* ---------- Accueil ---------- */
   function vueAccueil() {
     const maintenant = new Date();
+    let date = "";
+    try {
+      date = new Intl.DateTimeFormat(LOCALES[etat.langue], { weekday: "long", day: "numeric", month: "long" }).format(maintenant);
+    } catch (e) { /* pas de date, ce n'est pas grave */ }
     const nbLille = nbOuverts(D.lieux, maintenant);
 
     const haut =
       '<div class="bande-haut">' + marque() +
-      '<button type="button" class="puce" data-action="menu-langue" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t("langue") + " : " + TR[etat.langue].nomLangue) + '">' + icone("i-globe") + esc(TR[etat.langue].nomLangue) + "</button></div>" +
+      '<button type="button" class="rond-verre" data-action="menu-langue" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t("langue")) + '">' + icone("i-globe") + "</button></div>" +
       htmlBandeauInstallation() +
-      '<h1 class="bande-titre">' + esc(t("besoin")) + "</h1>" +
+      (date ? '<p class="bande-date">' + esc(date) + "</p>" : "") +
+      '<h1 class="bande-titre"><span>' + esc(t("bonjour")) + "</span> " + esc(t("besoin")) + "</h1>" +
+      htmlRecherche() +
       '<a class="proche" href="#proche"><span class="proche-ic">' + icone("i-position") + "</span>" +
       '<span class="proche-txt"><strong>' + esc(t("procheCta")) + "</strong><small>" + esc(t(nbLille === 0 ? "liveLille0" : nbLille === 1 ? "liveLille1" : "liveLilleN", { n: nbLille })) + "</small></span>" +
       icone("i-chevron", "chevron") + "</a>";
 
-    const tuile = (lien, nom, ic, couleur, lieux) => {
-      const r = resumeOuverts(lieux, maintenant);
+    const femmes = resumeOuverts(D.lieux.filter(pourFemmes), maintenant);
+    const tuiles = D.familles.map((f) => {
+      const r = resumeOuverts(D.lieux.filter((l) => dansFamille(l, f)), maintenant);
       return (
-        '<li><a class="tuile" href="' + lien + '" aria-label="' + esc(nom + " : " + r.long) + '">' +
-        '<span class="tuile-ic"' + styleCouleur(couleur) + ">" + icone(ic) + "</span>" +
-        '<span class="tuile-nom">' + esc(nom) + "</span>" +
+        '<li><a class="tuile" href="' + lienFamille(f) + '" aria-label="' + esc(nomFamille(f) + " : " + r.long) + '">' +
+        '<span class="tuile-ic"' + styleCouleur(f.couleur) + ">" + icone(f.icone) + "</span>" +
+        '<span class="tuile-nom">' + esc(nomFamille(f)) + "</span>" +
         '<span class="tuile-nb tuile-nb--' + r.classe + '" aria-hidden="true">' + esc(r.court) + "</span></a></li>"
       );
-    };
-    const tuiles =
-      D.familles.map((f) => tuile(lienFamille(f), nomFamille(f), f.icone, f.couleur, D.lieux.filter((l) => dansFamille(l, f)))).join("") +
-      tuile("#pourvous", t("femmesTitre"), "i-coeur", "var(--femmes)", D.lieux.filter(pourFemmes));
+    }).join("");
 
     return (
       bandeau(haut, "bande--accueil") +
       '<div class="feuille">' +
-      '<ul class="grille">' + tuiles + "</ul>" +
-      '<section class="groupe"><h2 class="titre-section">' + esc(t("aideVite")) + "</h2>" +
-      '<div class="aide-vite"><a class="bouton bouton--vert bouton--large" href="tel:115">' + icone("i-tel") + "<span>" + esc(t("appeler")) + ' <span dir="ltr">115</span><small>' + esc(t("dormirCeSoir")) + "</small></span></a>" +
-      '<a class="bouton bouton--rouge bouton--large" href="#aide">' + icone("i-bouclier") + "<span>" + esc(t("aideBouton")) + "</span></a></div></section>" +
-      '<section class="groupe"><h2 class="titre-section">' + esc(t("rechTitre")) + "</h2>" + htmlRecherche() +
-      '<a class="lien-toutes" href="#rubrique-toutes">' + esc(t("fam_toutes")) + icone("i-chevron", "chevron") + "</a></section>" +
       htmlMoment(maintenant) +
+      '<div class="accueil-grille">' +
+      '<a class="carte-femmes" href="#pourvous"><span class="carte-femmes-ic">' + icone("i-coeur") + "</span>" +
+      '<span class="carte-femmes-txt"><span class="etiquette">' + esc(t("femmesTitre")) + "</span><strong>" + esc(femmes.long) + "</strong><small>" + esc(t("femmesSous")) + "</small></span>" +
+      icone("i-chevron", "chevron") + "</a>" +
+      '<section class="besoins" aria-labelledby="h-besoins"><h2 id="h-besoins" class="visuellement-cache">' + esc(t("jeCherche")) + "</h2>" +
+      '<ul class="grille">' + tuiles + "</ul>" +
+      '<a class="lien-toutes" href="#rubrique-toutes">' + esc(t("fam_toutes")) + icone("i-chevron", "chevron") + "</a></section>" +
+      "</div>" +
       '<a class="carte-junia" href="#qui"><img src="img/junia-blanc.png" alt="' + esc(t("juniaAlt")) + '">' +
       '<span><strong>' + esc(t("projetJunia")) + "</strong><small>" + esc(t("quiTitre")) + "</small></span>" + icone("i-chevron", "chevron") + "</a>" +
       '<p class="note-bas">' + esc(t("prototype")) + "<br>" + esc(t("donneesDu", { date: formatDate(D.majDonnees) })) + "</p>" +
@@ -1478,10 +1486,11 @@
     );
   }
 
-  /* ---------- « En ce moment » : les infos utiles maintenant ----------
+  /* ---------- « En ce moment » : les infos utiles maintenant, en cartes qui défilent ----------
    * Météo de Lille (Open-Meteo, gardée 3 h), périodes de l'année (plan hiver…), lieux ouverts ou qui
    * ouvrent bientôt pour dormir, manger, se laver, lieux réservés aux femmes, réouvertures, la nuit.
-   * Les trois plus utiles, en lignes : rien ne bouge tout seul. */
+   * Les cartes défilent seules (une barre se remplit sous la carte en cours) ; un doigt, la souris
+   * ou le clavier les arrêtent ; on peut les faire glisser. Rien ne bouge si « réduire les animations ». */
   function infosDuMoment(maintenant) {
     const infos = [];
     const h = maintenant.getHours();
@@ -1589,17 +1598,96 @@
   }
 
   function htmlMoment(maintenant) {
-    const infos = infosDuMoment(maintenant).slice(0, 3);
+    const infos = infosDuMoment(maintenant);
     if (!infos.length) return "";
+    const n = infos.length;
+    const cartes = infos.map((x, i) => {
+      const dedans =
+        '<span class="moment-haut"><span class="moment-ic">' + icone(x.icone) + '</span><span class="moment-eti">' + esc(x.eti) + "</span></span>" +
+        '<span class="moment-txt">' + esc(x.texte) + "</span>" +
+        (x.lien ? (/^tel:/.test(x.lien)
+          ? '<span class="moment-action moment-action--appel">' + icone("i-tel") + esc(x.action) + "</span>" // « Appeler » toujours vert
+          : '<span class="moment-action">' + esc(x.action) + icone("i-chevron", "chevron") + "</span>") : "");
+      return (
+        '<li class="moment-carte moment--' + x.type + '" aria-roledescription="info" aria-label="' + esc(t("im_numero", { i: i + 1, n: n })) + '">' +
+        (x.lien ? '<a class="moment-lien" href="' + esc(x.lien) + '">' + dedans + "</a>" : '<div class="moment-lien">' + dedans + "</div>") +
+        "</li>"
+      );
+    }).join("");
     return (
-      '<section class="groupe"><h2 class="titre-section">' + esc(t("enCeMoment")) + '</h2><ul class="moment">' +
-      infos.map((x) => {
-        const appel = /^tel:/.test(x.lien || "");
-        const dedans = '<span class="ligne-ic">' + icone(x.icone) + "</span><span>" + esc(x.texte) + "</span>" +
-          (appel ? '<span class="rond-action">' + icone("i-tel") + "</span>" : x.lien ? icone("i-chevron", "chevron") : "");
-        return "<li>" + (x.lien ? '<a class="carte moment-ligne" href="' + esc(x.lien) + '"' + (appel ? ' aria-label="' + esc(x.texte + " " + x.action) + '"' : "") + ">" + dedans + "</a>" : '<div class="carte moment-ligne">' + dedans + "</div>") + "</li>";
-      }).join("") + "</ul></section>"
+      '<section class="moment" aria-roledescription="carrousel" aria-labelledby="h-moment">' +
+      '<div class="section-tete"><h2 id="h-moment">' + esc(t("enCeMoment")) + "</h2>" +
+      (n > 1 ? '<button type="button" class="moment-pause" data-action="moment-pause" aria-pressed="' + etat.momentPause + '" aria-label="' + esc(t(etat.momentPause ? "imReprendre" : "imPause")) + '">' + icone(etat.momentPause ? "i-lecture" : "i-pause") + "</button>" : "") +
+      "</div>" +
+      '<ul class="moment-piste">' + cartes + "</ul>" +
+      (n > 1 ? '<div class="moment-barres" aria-hidden="true">' + infos.map(() => "<span><i></i></span>").join("") + "</div>" : "") +
+      "</section>"
     );
+  }
+
+  // Défilement des cartes « En ce moment » : la barre de la carte en cours se remplit, puis carte suivante
+  function animerMoment() {
+    const boite = document.querySelector("#vue .moment");
+    if (!boite) return;
+    const piste = boite.querySelector(".moment-piste");
+    const cartes = Array.from(piste.children);
+    const barres = Array.from(boite.querySelectorAll(".moment-barres > span"));
+    if (cartes.length < 2) return;
+    const calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let courant = 0;
+    let retenu = false;
+    let attente = null;
+
+    const decalage = (carte) => {
+      const p = piste.getBoundingClientRect();
+      const r = carte.getBoundingClientRect();
+      const marge = parseFloat(getComputedStyle(piste).paddingInlineStart) || 0;
+      return getComputedStyle(piste).direction === "rtl" ? r.right - (p.right - marge) : r.left - (p.left + marge);
+    };
+    const montrer = (i) => {
+      courant = i;
+      etat.momentIndex = i;
+      barres.forEach((b, k) => {
+        b.className = k < i ? "passe" : k === i ? "actif" : "";
+        // relancer l'animation de la barre en cours
+        const trait = b.firstElementChild;
+        trait.style.animation = "none";
+        void trait.offsetWidth;
+        trait.style.animation = "";
+      });
+      boite.classList.toggle("en-pause", calme || retenu || etat.momentPause);
+    };
+    const aller = (i) => {
+      piste.scrollBy({ left: decalage(cartes[i]), behavior: calme ? "auto" : "smooth" });
+      montrer(i);
+    };
+    const retenir = (oui) => {
+      retenu = oui;
+      boite.classList.toggle("en-pause", calme || retenu || etat.momentPause);
+    };
+
+    // Quand la barre est pleine : carte suivante (la première après la dernière)
+    barres.forEach((b, k) => b.firstElementChild.addEventListener("animationend", () => {
+      if (k === courant && document.body.contains(piste)) aller((courant + 1) % cartes.length);
+    }));
+    // Glisser du doigt : la carte la plus proche du bord devient la carte en cours
+    piste.addEventListener("scroll", () => {
+      clearTimeout(attente);
+      attente = setTimeout(() => {
+        let mieux = 0;
+        cartes.forEach((c, k) => { if (Math.abs(decalage(c)) < Math.abs(decalage(cartes[mieux]))) mieux = k; });
+        if (mieux !== courant) montrer(mieux);
+      }, 120);
+    }, { passive: true });
+    piste.addEventListener("pointerdown", () => retenir(true));
+    piste.addEventListener("pointerup", () => setTimeout(() => retenir(false), 2500));
+    piste.addEventListener("mouseenter", () => retenir(true));
+    piste.addEventListener("mouseleave", () => retenir(false));
+    boite.addEventListener("focusin", () => retenir(true));
+    boite.addEventListener("focusout", () => retenir(false));
+    const depart = Math.min(etat.momentIndex, cartes.length - 1);
+    if (depart) piste.scrollBy({ left: decalage(cartes[depart]), behavior: "auto" });
+    montrer(depart);
   }
 
   /* ---------- Proposer d'installer l'appli ---------- */
@@ -1729,15 +1817,7 @@
     );
   }
 
-  // Où guider pour ce lieu : jamais à une adresse protégée (le lieu public d'accès à la place)
-  function cibleGuide(l) {
-    if (!l.adresseMasquee) return l.adresse || aCoord(l) ? l.id : null;
-    const acces = l.acces && lieu(l.acces);
-    return acces && aCoord(acces) ? acces.id : null;
-  }
-
   function htmlLigne(x, avecCat, avecFemmes) {
-    const aller = cibleGuide(x.l);
     const l = x.l;
     const cat = categorie(l.cat);
     const f = avecFemmes ? pourFemmes(l) : null;
@@ -1750,10 +1830,8 @@
       (f && f.texte ? '<span class="ligne-femmes">' + esc(f.texte) + "</span>" : "") +
       '<span class="ligne-meta"><span class="statut statut--' + x.s.classe + '">' + esc(x.s.texte) + "</span>" +
       (x.d !== null ? '<span class="ligne-dist" dir="ltr">' + esc(distanceCourte(x.d)) + "</span>" : "") +
-      "</span></span>" + icone("i-chevron", "chevron") + "</a>" +
-      (l.tel || aller ? '<div class="ligne-actions">' +
-        (l.tel ? '<a class="bouton bouton--vert" href="' + telLien(l.tel) + '" aria-label="' + esc(t("appeler") + " " + l.nom) + '">' + icone("i-tel") + esc(t("appeler")) + "</a>" : "") +
-        (aller ? '<a class="bouton bouton--bleu" href="#guide-' + aller + '" aria-label="' + esc(t("yAller") + " " + l.nom) + '">' + icone("i-itineraire") + esc(t("yAller")) + "</a>" : "") + "</div>" : "") +
+      "</span></span>" + (l.tel ? "" : icone("i-chevron", "chevron")) + "</a>" +
+      (l.tel ? '<a class="ligne-appel" href="' + telLien(l.tel) + '" aria-label="' + esc(t("appeler") + " " + l.nom) + '">' + icone("i-tel") + "</a>" : "") +
       "</li>"
     );
   }
@@ -1819,12 +1897,15 @@
     const niveaux = ["reserve", "creneau", "specialise"];
     const lieux = (niveau) => D.lieux.filter((l) => { const f = pourFemmes(l); return f && f.niveau === niveau; });
     const protections = D.lieux.filter((l) => l.protections);
+    const sommaire = '<nav class="puces puces--sous" aria-label="' + esc(t("pvTitre")) + '">' +
+      niveaux.filter((x) => lieux(x).length).map((x) => '<a class="puce" href="#pourvous-' + x + '">' + esc(t("pvCourt_" + x)) + " · " + lieux(x).length + "</a>").join("") +
+      '<a class="puce" href="#pourvous-protections">' + esc(t("pvCourt_protections")) + "</a></nav>";
     const groupes = niveaux.map((niveau) => {
       const l = lieux(niveau);
       return l.length ? '<section class="groupe" id="pv-' + niveau + '"><h2 class="titre-section">' + esc(t("pv_" + niveau)) + "</h2>" + htmlListe(preparer(l), true, true) + "</section>" : "";
     }).join("");
     return (
-      bandeauPage({ titre: t("pvTitre"), sous: t("pvSous"), icone: "i-coeur", iconeClasse: "page-ic--blanc", apres: htmlFiltres({ ouvert: false }) }) +
+      bandeauPage({ titre: t("pvTitre"), sous: t("pvSous"), icone: "i-coeur", iconeClasse: "page-ic--blanc", apres: sommaire + htmlFiltres({ ouvert: false }) }) +
       '<div class="feuille">' +
       colonnes(
         htmlFiltresPlus() + groupes +
@@ -1864,7 +1945,7 @@
     const aujourdhui = JOURS[maintenant.getDay()];
     const femmes = pourFemmes(l);
     const acces = l.adresseMasquee && l.acces ? lieu(l.acces) : null;
-    const allerA = cibleGuide(l);
+    const allerA = l.adresseMasquee ? (acces && aCoord(acces) ? acces.id : null) : l.adresse || aCoord(l) ? l.id : null;
     const distance = etat.position && aCoord(l) ? distanceM(etat.position, l) : null;
 
     let horaires;
@@ -1872,12 +1953,10 @@
     else if (!l.horaires) {
       horaires = "<p>" + esc(t("horairesInconnus")) + "</p>" + (l.horairesTexte ? '<p class="aide">' + esc(t("horairesSource")) + " : " + esc(l.horairesTexte) + "</p>" : "");
     } else {
-      const heures = (j) => (plages(l, j).length ? plages(l, j).map((x) => esc(formatHeure(x[0]) + " – " + formatHeure(x[1]))).join("<br>") : esc(t("ferme")));
-      horaires = '<p class="heures-auj"><span>' + esc(t("aujourdhui")) + "</span><strong>" + heures(aujourdhui) + "</strong></p>" +
-        '<details class="semaine"><summary>' + esc(t("semaineVoir")) + icone("i-chevron", "chevron") + '</summary><table class="horaires"><tbody>' + SEMAINE.map((j) =>
+      horaires = '<table class="horaires"><tbody>' + SEMAINE.map((j) =>
         "<tr" + (j === aujourdhui ? ' class="auj"' : "") + '><th scope="row">' + esc(t("jours")[j]) + (j === aujourdhui ? " · " + esc(t("aujourdhui")) : "") +
-        "</th><td>" + heures(j) + "</td></tr>"
-      ).join("") + "</tbody></table></details>";
+        "</th><td>" + (plages(l, j).length ? plages(l, j).map((x) => esc(formatHeure(x[0]) + " – " + formatHeure(x[1]))).join("<br>") : esc(t("ferme"))) + "</td></tr>"
+      ).join("") + "</tbody></table>";
     }
 
     const criteres = CRITERES.filter((c) => l.criteres && l.criteres[c]);
@@ -1982,18 +2061,14 @@
         apres: '<a class="bouton-securite" href="#aide">' + icone("i-bouclier") + "<span>" + esc(t("aideBouton")) + "</span>" + icone("i-chevron", "chevron") + "</a>"
       }) +
       '<div class="feuille feuille--etroite">' +
-      '<ul class="urgences">' + D.urgences.map((u, i) => {
-        const grand = i < 3;
-        return (
-          '<li class="carte urgence' + (grand ? " urgence--grande" : "") + '">' +
-          '<span class="urgence-num" dir="ltr">' + u.num + "</span>" +
-          '<p class="urgence-txt">' + esc(t("urg_" + u.id)) + "</p>" +
-          '<span class="urgence-actions">' +
-          (u.sms ? '<a class="rond-action rond-action--gris" href="sms:' + u.num + '" aria-label="' + esc(t("envoyerSms") + " " + u.num) + '">' + icone("i-sms") + "</a>" : "") +
-          (grand ? '<a class="bouton bouton--vert bouton--large" href="' + telLien(u.num) + '">' + icone("i-tel") + esc(t("appeler")) + ' <span dir="ltr">' + u.num + "</span></a>"
-            : '<a class="rond-action" href="' + telLien(u.num) + '" aria-label="' + esc(t("appeler") + " " + u.num) + '">' + icone("i-tel") + "</a>") + "</span></li>"
-        );
-      }).join("") + "</ul>" +
+      '<ul class="urgences">' + D.urgences.map((u) =>
+        '<li class="carte urgence' + (u.couleur === "urgent" ? " urgence--forte" : "") + '">' +
+        '<a class="urgence-num" dir="ltr" href="' + telLien(u.num) + '">' + u.num + "</a>" +
+        '<p class="urgence-txt">' + esc(t("urg_" + u.id)) + "</p>" +
+        '<span class="urgence-actions">' +
+        (u.sms ? '<a class="rond-action rond-action--gris" href="sms:' + u.num + '" aria-label="' + esc(t("envoyerSms") + " " + u.num) + '">' + icone("i-sms") + "</a>" : "") +
+        '<a class="rond-action" href="' + telLien(u.num) + '" aria-label="' + esc(t("appeler") + " " + u.num) + '">' + icone("i-tel") + "</a></span></li>"
+      ).join("") + "</ul>" +
       '<p class="carte rappel">' + icone("i-info") + "<span>" + esc(t("urgEnLigne")) + "</span></p>" +
       "</div>"
     );
@@ -2062,9 +2137,9 @@
       '<div class="fiches">' + t("fiches").map((f) =>
         '<details class="carte fiche" id="fiche-' + f.id + '"' + (f.id === ouvrir ? " open" : "") + ">" +
         '<summary><span class="ligne-ic">' + icone((FICHES[f.id] || {}).ic || "i-info") + "</span>" +
-        '<span class="fiche-titre">' + esc(f.titre) + "</span>" +
+        '<span class="fiche-tete"><span class="fiche-titre">' + esc(f.titre) + '</span><span class="fiche-resume">' + esc(f.points[0]) + "</span></span>" +
         icone("i-chevron", "chevron") + "</summary>" +
-        '<ul class="puces-txt">' + f.points.map((p) => "<li>" + esc(p) + "</li>").join("") + "</ul>" + actions(f) +
+        '<ul class="puces-txt">' + f.points.slice(1).map((p) => "<li>" + esc(p) + "</li>").join("") + "</ul>" + actions(f) +
         "</details>"
       ).join("") + "</div>" +
       '<h2 class="titre-section">' + esc(t("plus")) + "</h2>" +
@@ -2682,6 +2757,14 @@
         boite.querySelector(".ok").hidden = false;
         break;
       }
+      case "moment-pause": {
+        etat.momentPause = !etat.momentPause;
+        el.setAttribute("aria-pressed", String(etat.momentPause));
+        el.setAttribute("aria-label", t(etat.momentPause ? "imReprendre" : "imPause"));
+        el.innerHTML = icone(etat.momentPause ? "i-lecture" : "i-pause");
+        el.closest(".moment").classList.toggle("en-pause", etat.momentPause);
+        break;
+      }
       // Carte
       case "carte-cat": {
         // Retoucher la catégorie choisie : retour au menu « Que cherchez-vous ? »
@@ -3008,6 +3091,7 @@
       main.innerHTML = html;
       main.dataset.vue = h.vue;
       main.classList.toggle("entiere", !!opts.y);
+      if (h.vue === "accueil" || h.vue === "") animerMoment();
       if (h.vue === "reglages") dessinerQrSite();
       majPanneau();
       if (etat.focusRecherche) {
