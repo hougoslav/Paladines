@@ -8,6 +8,17 @@
  */
 export const VERSIONS = [
   {
+    v: 44,
+    date: "2026-12-03",
+    titre: "Finitions et fluidité",
+    nouveautes: [
+      "iPhone : le mode d'emploi pour installer l'appli commence par « Partager ».",
+      "Plus de rectangle bleu en bas de la carte, et le logo n'est plus coupé.",
+      "« Retour » ramène là où on en était dans la liste ; les longues listes s'ouvrent plus vite.",
+      "Listes, cartes « En ce moment », onglets et panneau de la carte plus soignés."
+    ]
+  },
+  {
     v: 43,
     date: "2026-12-03",
     titre: "Message d'installation en grand",
