@@ -1397,13 +1397,13 @@
 
   /* ---------- Morceaux communs ---------- */
 
-  // Le bandeau bleu nuit, avec le plan des rues de Lille en filigrane (img/bandeau-lille.jpg)
+  // Le bandeau bleu nuit, avec le plan des rues de Lille en filigrane (img/bandeau-lille.webp)
   function bandeau(contenu, classe) {
     return '<header class="bande ' + (classe || "") + '"><div class="bande-in">' + contenu + "</div></header>";
   }
 
   function marque() {
-    return '<a class="marque" href="#accueil"><svg class="marque-logo" viewBox="8 2 48 60" aria-hidden="true"><use href="#logo"></use></svg><span>Paladines</span></a>';
+    return '<a class="marque" href="#accueil"><svg class="marque-logo" viewBox="0 0 48 60" aria-hidden="true"><use href="#logo"></use></svg><span>Paladines</span></a>';
   }
 
   function retour(texte) {
@@ -1706,13 +1706,11 @@
     const ua = navigator.userAgent;
     const etapes = android
       ? [["instAnd2", "i-points-v"], ["instAnd3", "i-installer"], ["instAnd4", "i-check"]]
-      : [["instIos2", "i-partage-ios"], ["instIos3", "i-ajouter"], ["instIos4", "i-check"]];
-    // Safari 26 sur iPhone : « Partager » est rangé derrière les trois points
-    const safari = estIOS() && /Version\/(\d+)/.exec(ua);
-    if (!android && !(safari && (safari[1] < 26 || !/iphone/i.test(ua)))) etapes.unshift(["instIosPoints", "i-points"]);
+      : [["instIos2", "i-partage-ios", "instIosPoints"], ["instIos3", "i-ajouter"], ["instIos4", "i-check"]];
+    const safari = estIOS() && /Version\//.test(ua);
     if (android ? !estAndroid() || !/Chrome\//.test(ua) || /; wv\)|SamsungBrowser|EdgA|OPR\//.test(ua) : !safari) etapes.unshift([android ? "instAnd1" : "instIos1", null]);
     return '<ol class="etapes-install">' + etapes.map((x, i) =>
-      '<li><span class="etape-n">' + (i + 1) + "</span><span>" + esc(t(x[0])) + "</span>" + (x[1] ? '<span class="etape-ic">' + icone(x[1]) + "</span>" : "") + "</li>").join("") + "</ol>";
+      '<li><span class="etape-n">' + (i + 1) + "</span><span>" + esc(t(x[0])) + (x[2] ? "<small>" + esc(t(x[2])) + "</small>" : "") + "</span>" + (x[1] ? '<span class="etape-ic">' + icone(x[1]) + "</span>" : "") + "</li>").join("") + "</ol>";
   }
 
   // Page « Installer l'appli » : le bouton direct si le navigateur le propose, sinon les étapes en images
@@ -1830,7 +1828,7 @@
       (f && f.texte ? '<span class="ligne-femmes">' + esc(f.texte) + "</span>" : "") +
       '<span class="ligne-meta"><span class="statut statut--' + x.s.classe + '">' + esc(x.s.texte) + "</span>" +
       (x.d !== null ? '<span class="ligne-dist" dir="ltr">' + esc(distanceCourte(x.d)) + "</span>" : "") +
-      "</span></span>" + icone("i-chevron", "chevron") + "</a>" +
+      "</span></span>" + (l.tel ? "" : icone("i-chevron", "chevron")) + "</a>" +
       (l.tel ? '<a class="ligne-appel" href="' + telLien(l.tel) + '" aria-label="' + esc(t("appeler") + " " + l.nom) + '">' + icone("i-tel") + "</a>" : "") +
       "</li>"
     );
@@ -2353,7 +2351,7 @@
     const couleurs = new Set(g.map((p) => couleurCat(p.l.cat)));
     const zone = L.latLngBounds(g.map((p) => [p.lat, p.lng]));
     const nom = t("nbLieux", { n: g.length });
-    L.marker(zone.getCenter(), {
+    L.marker([g[0].lat, g[0].lng], {
       icon: L.divIcon({
         className: "marqueur-boite",
         html: '<span class="marqueur marqueur--groupe"' + (couleurs.size === 1 ? styleCouleur([...couleurs][0]) : "") + ">" + g.length + "</span>",
@@ -2783,7 +2781,7 @@
         etat.carteTexte = "";
         rendreHautCarte();
         rendrePanneauCarte();
-        document.querySelector(".pc-cat--tout").focus({ preventScroll: true });
+        if (e.detail === 0) document.querySelector(".pc-cat--tout").focus({ preventScroll: true }); // au clavier seulement
         majMarqueurs();
         cadrerSurLieux();
         break;
@@ -3090,6 +3088,7 @@
       rangerCarte();
       main.innerHTML = html;
       main.dataset.vue = h.vue;
+      main.classList.toggle("entiere", !!opts.y);
       if (h.vue === "accueil" || h.vue === "") animerMoment();
       if (h.vue === "reglages") dessinerQrSite();
       majPanneau();
@@ -3104,9 +3103,9 @@
       }
       if (opts.rafraichir) return;
       const ancre = !h.param ? null : h.vue === "pourvous" ? "pv-" + h.param : h.vue === "infos" ? "fiche-" + h.param : h.vue === "reglages" ? h.param : null;
-      const cible = ancre && document.getElementById(ancre);
+      const cible = !opts.y && ancre && document.getElementById(ancre);
       if (cible) cible.scrollIntoView();
-      else window.scrollTo(0, 0);
+      else window.scrollTo(0, opts.y || 0);
       if (etat.navInterne) {
         const titre = main.querySelector("h1");
         if (titre) {
@@ -3141,6 +3140,13 @@
       document.body.classList.toggle("defile", !!b && b.getBoundingClientRect().bottom < 24);
     }, { passive: true });
     chargerMeteo();
+    // Appli installée sur iPhone : au tout premier lancement, l'écran peut rester décalé jusqu'au premier défilement
+    if (navigator.standalone) {
+      window.addEventListener("load", () => setTimeout(() => {
+        window.scrollBy(0, 1);
+        window.scrollBy(0, -1);
+      }, 300));
+    }
     lirePositionQR();
     chargerCorrections();
     appliquerCoordonnees();
@@ -3149,9 +3155,23 @@
     etat.avisInstaller = Date.now() - stock.lire("avisInstallerLe", 0) > 7 * 864e5;
     route();
 
+    const defilements = {};
+    const lienVers = (hash) => '#vue a[href="' + CSS.escape(hash) + '"]';
+    let page = (history.state && history.state.page) || Date.now();
+    history.replaceState({ page: page }, "");
     window.addEventListener("hashchange", () => {
       etat.navInterne = true;
-      route();
+      // « Retour » : la page revient là où on l'avait laissée ; une page neuve s'ouvre en haut
+      const lien = document.querySelector(lienVers(location.hash));
+      defilements[page] = { y: window.scrollY, lien: location.hash, haut: lien && lien.getBoundingClientRect().top };
+      const connue = history.state && history.state.page;
+      if (!connue) history.replaceState({ page: Date.now() }, "");
+      page = history.state.page;
+      const avant = connue && defilements[page];
+      route({ y: avant ? avant.y : 0 });
+      // Le lien touché revient exactement où il était sous le doigt
+      const touche = avant && avant.haut !== null && document.querySelector(lienVers(avant.lien));
+      if (touche) window.scrollBy(0, touche.getBoundingClientRect().top - avant.haut);
     });
     document.addEventListener("click", surClic);
     // Sans écouteur de toucher, Safari (iPhone) n'applique pas :active : pas de retour quand on touche un bouton
