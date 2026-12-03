@@ -3248,66 +3248,73 @@ body.sur-carte .onglets,
 .installer-haut:active {
   transform: scale(0.98);
 }
-/* La notification : au-dessus des onglets, qui restent utilisables */
+/* Le message d'arrivée : seul, devant l'accueil flouté */
 .avis-installer {
   position: fixed;
-  z-index: 45;
-  left: 8px;
-  right: 8px;
-  bottom: calc(var(--onglets-bas) + var(--onglets-h) + 8px);
+  z-index: 55;
+  inset: 0;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 30rem;
-  max-height: calc(100dvh - var(--onglets-h) - var(--onglets-bas) - 80px);
-  margin-inline: auto;
-  padding: 16px;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 18px 50px -8px rgb(11 27 54 / 0.6);
-  font-size: 0.9375rem;
-  animation: avis-arrive 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  outline: none;
+  background: rgb(11 27 54 / 0.6);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .avis-installer[hidden] {
   display: none;
 }
-.avis-tete {
+html:has(.avis-installer:not([hidden])) {
+  overflow: hidden;
+}
+.avis-carte {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.avis-tete img {
-  flex: none;
-  border-radius: 11px;
-}
-.avis-tete div {
-  flex: 1;
-  min-width: 0;
-}
-.avis-tete h2 {
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 28rem;
+  margin: auto;
+  padding: 20px;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 24px 60px -10px rgb(0 0 0 / 0.6);
   font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
+  text-align: center;
 }
-.avis-tete p {
-  margin-top: 2px;
+.avis-carte > img {
+  align-self: center;
+  border-radius: 15px;
+}
+.avis-carte h2 {
+  font-family: var(--police-titre);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.avis-carte > p {
   color: var(--texte-2);
 }
-.avis-installer .etapes-install {
-  gap: 8px;
+.avis-carte .etapes-install {
+  gap: 10px;
+  margin: 10px 0;
+  text-align: start;
 }
-@keyframes avis-arrive {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
+.avis-carte .pl-fermer {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .avis-installer {
+    background: var(--nuit);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .avis-installer {
-    animation: none;
-  }
   .installer-haut:active {
     transform: none;
   }

@@ -8,6 +8,14 @@
  */
 export const VERSIONS = [
   {
+    v: 43,
+    date: "2026-12-03",
+    titre: "Message d'installation en grand",
+    nouveautes: [
+      "Le message qui explique comment installer l'appli s'affiche dès l'arrivée sur le site, en grand, devant l'accueil flouté."
+    ]
+  },
+  {
     v: 42,
     date: "2026-12-03",
     titre: "Installer l'appli, bien visible",

@@ -1766,14 +1766,19 @@
   function majAvisInstaller() {
     const a = document.getElementById("avis-installer");
     if (vueCourante().vue !== "accueil" || !installationUtile()) etat.avisInstaller = false;
+    const ouvrir = a.hidden && etat.avisInstaller;
     a.hidden = !etat.avisInstaller;
+    // Pendant le message, la page derrière est floue et ne répond plus
+    document.getElementById("vue").inert = document.querySelector(".onglets").inert = !a.hidden;
     a.innerHTML = a.hidden ? "" :
-      '<div class="avis-tete"><img src="icons/icon-180.png" alt="" width="44" height="44">' +
-      '<div><h2 id="h-avis-installer">' + esc(t("installerTitre")) + "</h2><p>" + esc(t("installerBandeau")) + "</p></div>" +
-      '<button type="button" class="pl-fermer" data-action="avis-fermer" aria-label="' + esc(t("fermer")) + '">' + SVG_FERMER + "</button></div>" +
+      '<div class="avis-carte"><button type="button" class="pl-fermer" data-action="avis-fermer" aria-label="' + esc(t("fermer")) + '">' + SVG_FERMER + "</button>" +
+      '<img src="icons/icon-180.png" alt="" width="64" height="64">' +
+      '<h2 id="h-avis-installer">' + esc(t("installerTitre")) + "</h2><p>" + esc(t("installerBandeau")) + "</p>" +
       (etat.installation
         ? '<button type="button" class="bouton bouton--nuit bouton--large" data-action="installer">' + icone("i-installer") + esc(t("installerCourt")) + "</button>"
-        : etapesInstallation(estAndroid()));
+        : etapesInstallation(estAndroid())) +
+      '<button type="button" class="bouton bouton--gris bouton--large" data-action="avis-fermer">' + esc(t("installerPlusTard")) + "</button></div>";
+    if (ouvrir) a.focus({ preventScroll: true });
   }
 
   // Fermée : elle ne revient pas toute seule avant 7 jours (le bandeau de l'accueil reste)
@@ -2731,7 +2736,8 @@
         majAvisInstaller();
         break;
       case "avis-fermer":
-        fermerAvisInstaller();
+        // Toucher autour du message le ferme aussi ; toucher le message lui-même, non
+        if (el.id !== "avis-installer" || e.target === el) fermerAvisInstaller();
         break;
       case "effacer":
         el.hidden = true;
@@ -3139,12 +3145,9 @@
     chargerCorrections();
     appliquerCoordonnees();
     appliquerReglages();
+    // Le message d'installation s'affiche en même temps que l'accueil, sans attendre
+    etat.avisInstaller = Date.now() - stock.lire("avisInstallerLe", 0) > 7 * 864e5;
     route();
-    setTimeout(() => {
-      if (Date.now() - stock.lire("avisInstallerLe", 0) < 7 * 864e5) return;
-      etat.avisInstaller = true;
-      majAvisInstaller();
-    }, 1200);
 
     window.addEventListener("hashchange", () => {
       etat.navInterne = true;
