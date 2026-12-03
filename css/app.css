@@ -2269,7 +2269,7 @@ textarea {
   border-radius: 50%;
   background: var(--cat, var(--nuit));
   color: #fff;
-  box-shadow: 0 3px 10px -3px rgb(11 27 54 / 0.6);
+  box-shadow: 0 1px 4px rgb(11 27 54 / 0.35);
   transition: transform 0.15s ease;
 }
 .marqueur,
@@ -3196,8 +3196,13 @@ body.sur-carte .onglets,
 .rond-carte:not([aria-expanded="true"]) {
   background-color: rgb(255 255 255 / 0.96);
 }
-.marqueur {
-  box-shadow: 0 1px 4px rgb(11 27 54 / 0.35);
+/* Plusieurs lieux proches, vus de loin : un rond avec leur nombre */
+.marqueur--groupe {
+  width: 42px;
+  height: 42px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 @media (min-width: 1024px) {
   body.sur-carte .onglets {

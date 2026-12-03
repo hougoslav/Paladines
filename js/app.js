@@ -2169,11 +2169,15 @@
   function creerCarte() {
     const ref = etat.position || D.ville;
     // Pas de bande de mentions en bas : elles sont derrière le bouton i (rendreHautCarte)
-    const carte = L.map("carte", { zoomControl: false, attributionControl: false }).setView([ref.lat, ref.lng], D.ville.zoom);
+    const carte = L.map("carte", { zoomControl: false, attributionControl: false, zoomSnap: 0.25 /* pas d'à-coup à la fin d'un pincement */ }).setView([ref.lat, ref.lng], D.ville.zoom);
     L.control.zoom({ position: "bottomright" }).addTo(carte);
     ajouterFond(carte);
+    carte.on("zoomend", () => {
+      if (!etat.guide && !etat.panneau) majMarqueurs();
+    });
     carte.on("moveend", () => {
-      if (etat.carteEq.a && !etat.guide) majEquip();
+      // Arrêts : redessinés seulement en sortant de la zone déjà remplie, ou en passant sous le zoom 14
+      if (etat.carteEq.a && !etat.guide && (carte.getZoom() < 14 || !etat.zoneArrets || !etat.zoneArrets.contains(carte.getBounds()))) majEquip();
       majMsgCarte();
     });
     carte.on("click", () => {
@@ -2242,6 +2246,11 @@
       etat.carteCadree = true;
       return;
     }
+    // Menu « Que cherchez-vous ? » ouvert : on reste sur Lille, le cadrage se fait après le choix
+    if (etat.carteCat === null && !etat.panneau) {
+      etat.carteCadree = true;
+      return;
+    }
     const pts = D.lieux.filter(aCoord).map((l) => [l.lat, l.lng]);
     if (pts.length >= 2) {
       const m = margesCarte();
@@ -2285,6 +2294,41 @@
     );
   }
 
+  // Vus de loin, les lieux à moins de 44 px les uns des autres ne font qu'un rond avec leur nombre :
+  // bien moins de repères à déplacer. De près (zoom 16), pendant le guidage et à côté d'une liste : tous séparés.
+  function grouper(points) {
+    const z = etat.carte.getZoom();
+    if (z >= 16 || etat.guide || etat.panneau || points.length < 12) return points.map((p) => [p]);
+    const groupes = [];
+    points.forEach((p) => {
+      const px = etat.carte.project([p.lat, p.lng], z);
+      const g = p.l.id === etat.ficheCarte ? null : groupes.find((x) => x.px && x.px.distanceTo(px) < 44);
+      if (g) return g.push(p);
+      const neuf = [p];
+      neuf.px = p.l.id === etat.ficheCarte ? null : px;
+      groupes.push(neuf);
+    });
+    return groupes;
+  }
+
+  function marqueurGroupe(g) {
+    const couleurs = new Set(g.map((p) => couleurCat(p.l.cat)));
+    const zone = L.latLngBounds(g.map((p) => [p.lat, p.lng]));
+    const nom = t("nbLieux", { n: g.length });
+    L.marker(zone.getCenter(), {
+      icon: L.divIcon({
+        className: "marqueur-boite",
+        html: '<span class="marqueur marqueur--groupe"' + (couleurs.size === 1 ? styleCouleur([...couleurs][0]) : "") + ">" + g.length + "</span>",
+        iconSize: [42, 42],
+        iconAnchor: [21, 21]
+      }),
+      title: nom,
+      alt: nom
+    })
+      .on("click", () => centrerSur(zone.getCenter(), Math.min(16, Math.max(etat.carte.getZoom() + 1, etat.carte.getBoundsZoom(zone.pad(0.5))))))
+      .addTo(etat.coucheLieux);
+  }
+
   function majMarqueurs() {
     if (!etat.coucheLieux) return;
     const maintenant = new Date();
@@ -2297,8 +2341,11 @@
       if (!pt || (etat.guide && pt.acces)) return;
       points.push({ l: l, s: statut(l, maintenant), acces: pt.acces, lat: pt.lat, lng: pt.lng, dx: 0, dy: 0 });
     });
-    ecarter(points);
-    points.forEach((p) => {
+    const groupes = grouper(points);
+    const seuls = groupes.filter((g) => g.length === 1).map((g) => g[0]);
+    groupes.filter((g) => g.length > 1).forEach(marqueurGroupe);
+    ecarter(seuls);
+    seuls.forEach((p) => {
       const cat = categorie(p.l.cat);
       const ic = L.divIcon({
         className: "marqueur-boite",
@@ -2316,6 +2363,7 @@
   function majEquip() {
     if (!etat.coucheEq) return;
     etat.coucheEq.clearLayers();
+    etat.zoneArrets = null;
     const montrer = [];
     if (etat.guide) {
       const x = equip(etat.guide.id);
@@ -2326,8 +2374,8 @@
         if (g !== "a") return montrer.push(...listeEquip(g));
         // Plus de 2 000 arrêts : seulement ceux qu'on voit, et pas en vue d'ensemble
         if (!etat.carte || etat.carte.getZoom() < 14) return;
-        const b = etat.carte.getBounds().pad(0.2);
-        montrer.push(...listeEquip("a").filter((x) => b.contains([x.lat, x.lng])).slice(0, 250));
+        const b = (etat.zoneArrets = etat.carte.getBounds().pad(0.3));
+        (EQ.a || []).forEach((x, i) => { if (b.contains([x[0], x[1]])) montrer.push(equip("eqa" + i)); });
       });
     }
     montrer.forEach((x) => {
@@ -2453,7 +2501,7 @@
 
   // Après une catégorie ou une recherche : la carte se cadre sur les lieux trouvés
   function cadrerSurLieux() {
-    if (!etat.carte || (((etat.carteCat === "toutes" && !etat.carteFemmes) || etat.carteCat === null) && !etat.carteTexte.trim())) return;
+    if (!etat.carte || (etat.carteCat === null && !etat.carteTexte.trim())) return;
     const pts = lieuxCarte().map(pointCarte).filter(Boolean).map((pt) => [pt.lat, pt.lng]);
     if (!pts.length) return;
     if (pts.length === 1) return centrerSur(pts[0], 16);
