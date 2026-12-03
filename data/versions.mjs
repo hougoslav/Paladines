@@ -8,6 +8,16 @@
  */
 export const VERSIONS = [
   {
+    v: 42,
+    date: "2026-12-03",
+    titre: "Installer l'appli, bien visible",
+    nouveautes: [
+      "Sur téléphone, un bandeau jaune en haut de l'accueil et une notification expliquent, étape par étape, comment ajouter Paladines à l'écran d'accueil.",
+      "Les étapes suivent le téléphone : iPhone récent, iPhone plus ancien ou Android.",
+      "Carte : un bouton « Tout voir » toujours présent à côté des catégories, qui ne glissent plus que de gauche à droite."
+    ]
+  },
+  {
     v: 41,
     date: "2026-12-02",
     titre: "Carte plus fluide",

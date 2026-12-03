@@ -80,6 +80,7 @@
     carteCadree: false,
     // La catégorie montrée sur la carte : null = pas encore choisie (menu « Que cherchez-vous ? », aucun repère,
     // pour une carte fluide), une grande catégorie (famille), « toutes », ou « aucune » (seulement toilettes, eau…)
+    avisInstaller: false,
     carteCat: null,
     carteOuvert: false,
     carteFemmes: false,
@@ -1447,6 +1448,7 @@
     const haut =
       '<div class="bande-haut">' + marque() +
       '<button type="button" class="rond-verre" data-action="menu-langue" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t("langue")) + '">' + icone("i-globe") + "</button></div>" +
+      htmlBandeauInstallation() +
       (date ? '<p class="bande-date">' + esc(date) + "</p>" : "") +
       '<h1 class="bande-titre"><span>' + esc(t("bonjour")) + "</span> " + esc(t("besoin")) + "</h1>" +
       htmlRecherche() +
@@ -1469,7 +1471,6 @@
       bandeau(haut, "bande--accueil") +
       '<div class="feuille">' +
       htmlMoment(maintenant) +
-      htmlBandeauInstallation() +
       '<div class="accueil-grille">' +
       '<a class="carte-femmes" href="#pourvous"><span class="carte-femmes-ic">' + icone("i-coeur") + "</span>" +
       '<span class="carte-femmes-txt"><span class="etiquette">' + esc(t("femmesTitre")) + "</span><strong>" + esc(femmes.long) + "</strong><small>" + esc(t("femmesSous")) + "</small></span>" +
@@ -1700,18 +1701,29 @@
     return /android/i.test(navigator.userAgent);
   }
 
+  // Les étapes dans l'ordre, avec le dessin du bouton à toucher. « Ouvrez dans Safari / Chrome » : seulement si on n'y est pas.
+  function etapesInstallation(android) {
+    const ua = navigator.userAgent;
+    const etapes = android
+      ? [["instAnd2", "i-points-v"], ["instAnd3", "i-installer"], ["instAnd4", "i-check"]]
+      : [["instIos2", "i-partage-ios"], ["instIos3", "i-ajouter"], ["instIos4", "i-check"]];
+    // Safari 26 sur iPhone : « Partager » est rangé derrière les trois points
+    const safari = estIOS() && /Version\/(\d+)/.exec(ua);
+    if (!android && !(safari && (safari[1] < 26 || !/iphone/i.test(ua)))) etapes.unshift(["instIosPoints", "i-points"]);
+    if (android ? !estAndroid() || !/Chrome\//.test(ua) || /; wv\)|SamsungBrowser|EdgA|OPR\//.test(ua) : !safari) etapes.unshift([android ? "instAnd1" : "instIos1", null]);
+    return '<ol class="etapes-install">' + etapes.map((x, i) =>
+      '<li><span class="etape-n">' + (i + 1) + "</span><span>" + esc(t(x[0])) + "</span>" + (x[1] ? '<span class="etape-ic">' + icone(x[1]) + "</span>" : "") + "</li>").join("") + "</ol>";
+  }
+
   // Page « Installer l'appli » : le bouton direct si le navigateur le propose, sinon les étapes en images
   function vueInstaller() {
-    const pas = (cles, icones) => '<ol class="etapes-install">' + cles.map((k, i) =>
-      "<li><span class=\"etape-n\">" + (i + 1) + "</span><span>" + (icones[i] ? icone(icones[i]) : "") + esc(t(k)) + "</span></li>").join("") + "</ol>";
-    const iphone = '<section class="carte bloc"><h2>' + esc(t("instIphone")) + "</h2>" + pas(["instIos1", "instIos2", "instIos3", "instIos4"], [null, "i-partager", "i-installer", "i-check"]) + "</section>";
-    const android = '<section class="carte bloc"><h2>' + esc(t("instAndroid")) + "</h2>" + pas(["instAnd1", "instAnd2", "instAnd3", "instAnd4"], [null, null, "i-installer", "i-check"]) + "</section>";
+    const bloc = (android) => '<section class="carte bloc"><h2>' + esc(t(android ? "instAndroid" : "instIphone")) + "</h2>" + etapesInstallation(android) + "</section>";
     return (
       bandeauPage({ titre: t("installerTitre"), icone: "i-installer", sous: t("instPourquoi") }) +
       '<div class="feuille feuille--etroite">' +
       (estInstallee() ? '<p class="carte texte ok">' + icone("i-check") + esc(t("installee")) + "</p>" : "") +
       (!estInstallee() && etat.installation ? '<section class="carte bloc"><p>' + esc(t("instUnGeste")) + '</p><button type="button" class="bouton bouton--nuit bouton--large" data-action="installer">' + icone("i-installer") + esc(t("installerCourt")) + "</button></section>" : "") +
-      (estAndroid() ? android + iphone : iphone + android) +
+      bloc(estAndroid()) + bloc(!estAndroid()) +
       "</div>"
     );
   }
@@ -1738,20 +1750,37 @@
     );
   }
 
+  // Sur téléphone, dans le navigateur seulement. Une fois installée (Android le dit), plus rien, sauf si le navigateur la repropose.
+  function installationUtile() {
+    return (estIOS() || estAndroid()) && !estInstallee() && !dansUnCadre() && (!!etat.installation || !stock.lire("appliInstallee", false));
+  }
+
+  // Tout en haut de l'accueil
   function htmlBandeauInstallation() {
-    if (estInstallee() || dansUnCadre() || stock.lire("installMasque", false)) return "";
-    // Sur téléphone, toujours proposé (bouton direct, sinon la page pas à pas)
-    if (!etat.installation && !estIOS() && !estAndroid()) return "";
-    return (
-      '<section class="carte installer" aria-labelledby="h-installer">' +
-      '<p class="installer-titre" id="h-installer">' + icone("i-installer") + esc(t("installerTitre")) + "</p>" +
-      "<p>" + esc(t("installerBandeau")) + "</p>" +
-      '<div class="boutons">' +
-      (etat.installation ? '<button type="button" class="bouton bouton--nuit" data-action="installer">' + esc(t("installerCourt")) + "</button>"
-        : '<a class="bouton bouton--nuit" href="#installer">' + icone("i-installer") + esc(t("instVoir")) + "</a>") +
-      '<button type="button" class="bouton bouton--gris" data-action="installer-plus-tard">' + esc(t("installerPlusTard")) + "</button>" +
-      "</div></section>"
-    );
+    if (!installationUtile()) return "";
+    return '<button type="button" class="installer-haut" data-action="' + (etat.installation ? "installer" : "avis-installer") + '">' +
+      icone("i-installer") + "<span>" + esc(t("installerTitre")) + "</span>" + icone("i-chevron", "chevron") + "</button>";
+  }
+
+  // La notification avec le mode d'emploi : à l'arrivée sur le site, ou en touchant le bandeau de l'accueil
+  function majAvisInstaller() {
+    const a = document.getElementById("avis-installer");
+    if (vueCourante().vue !== "accueil" || !installationUtile()) etat.avisInstaller = false;
+    a.hidden = !etat.avisInstaller;
+    a.innerHTML = a.hidden ? "" :
+      '<div class="avis-tete"><img src="icons/icon-180.png" alt="" width="44" height="44">' +
+      '<div><h2 id="h-avis-installer">' + esc(t("installerTitre")) + "</h2><p>" + esc(t("installerBandeau")) + "</p></div>" +
+      '<button type="button" class="pl-fermer" data-action="avis-fermer" aria-label="' + esc(t("fermer")) + '">' + SVG_FERMER + "</button></div>" +
+      (etat.installation
+        ? '<button type="button" class="bouton bouton--nuit bouton--large" data-action="installer">' + icone("i-installer") + esc(t("installerCourt")) + "</button>"
+        : etapesInstallation(estAndroid()));
+  }
+
+  // Fermée : elle ne revient pas toute seule avant 7 jours (le bandeau de l'accueil reste)
+  function fermerAvisInstaller() {
+    stock.ecrire("avisInstallerLe", Date.now());
+    etat.avisInstaller = false;
+    majAvisInstaller();
   }
 
   /* ---------- Listes de lieux ---------- */
@@ -2279,6 +2308,10 @@
     msg.hidden = !txt;
   }
 
+  function toutVisible() {
+    return etat.carteCat === "toutes" && !etat.carteOuvert && !etat.carteFemmes && !etat.carteTexte.trim();
+  }
+
   // Les lieux montrés : ceux de la liste (ordinateur), ou ceux qui passent les filtres de la carte
   function lieuxCarte() {
     if (etat.panneau) return D.lieux.filter((l) => etat.panneau.has(l.id));
@@ -2334,6 +2367,8 @@
     const maintenant = new Date();
     etat.coucheLieux.clearLayers();
     majMsgCarte();
+    const tout = document.querySelector(".pc-cat--tout");
+    if (tout) tout.setAttribute("aria-pressed", String(toutVisible()));
     const points = [];
     (etat.guide ? [lieu(etat.guide.id)].filter(Boolean) : lieuxCarte()).forEach((l) => {
       const pt = pointCarte(l);
@@ -2485,7 +2520,7 @@
         ).join("") + "</div>" +
         '<div class="choix-autres">' +
         '<button type="button" class="choix-femmes" data-action="carte-choix-femmes">' + icone("i-coeur") + esc(t("carteFemmes")) + "</button>" +
-        '<button type="button" class="choix-tout" data-action="carte-cat" data-valeur="toutes">' + esc(t("carteToutVoir")) + "</button></div>";
+        '<button type="button" class="choix-tout" data-action="carte-tout">' + esc(t("carteToutVoir")) + "</button></div>";
       return;
     }
     // Petit panneau : la recherche et une rangée de catégories ; les lieux se voient sur la carte
@@ -2493,10 +2528,11 @@
       '<div class="pc-cherche">' + icone("i-loupe") +
       '<label class="visuellement-cache" for="q-carte">' + esc(t("carteChercher")) + "</label>" +
       '<input id="q-carte" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="' + esc(t("carteChercher")) + '" value="' + esc(etat.carteTexte) + '"></div>' +
+      '<div class="pc-rang"><button type="button" class="pc-cat pc-cat--tout" data-action="carte-tout" aria-pressed="' + toutVisible() + '">' + esc(t("carteToutVoir")) + "</button>" +
       '<div class="pc-cats" role="group" aria-label="' + esc(t("jeCherche")) + '">' +
       D.familles.map((f) =>
         '<button type="button" class="pc-cat" data-action="carte-cat" data-valeur="' + f.id + '" aria-pressed="' + (etat.carteCat === f.id) + '"' + styleCouleur(f.couleur) + ">" + icone(f.icone) + "<span>" + esc(nomFamille(f)) + "</span></button>"
-      ).join("") + "</div>";
+      ).join("") + "</div></div>";
   }
 
   // Après une catégorie ou une recherche : la carte se cadre sur les lieux trouvés
@@ -2690,9 +2726,12 @@
           });
         }
         break;
-      case "installer-plus-tard":
-        stock.ecrire("installMasque", true);
-        el.closest(".installer").remove();
+      case "avis-installer":
+        etat.avisInstaller = true;
+        majAvisInstaller();
+        break;
+      case "avis-fermer":
+        fermerAvisInstaller();
         break;
       case "effacer":
         el.hidden = true;
@@ -2731,6 +2770,17 @@
         cadrerSurLieux();
         break;
       }
+      case "carte-tout":
+        // Toujours tous les lieux : sans catégorie, sans filtre, sans recherche
+        etat.carteCat = "toutes";
+        etat.carteOuvert = etat.carteFemmes = false;
+        etat.carteTexte = "";
+        rendreHautCarte();
+        rendrePanneauCarte();
+        document.querySelector(".pc-cat--tout").focus({ preventScroll: true });
+        majMarqueurs();
+        cadrerSurLieux();
+        break;
       case "carte-choix-femmes":
         etat.carteFemmes = true;
         etat.carteCat = "toutes";
@@ -2986,6 +3036,7 @@
     const main = document.getElementById("vue");
     majNav(h.vue);
     fermerMenus();
+    majAvisInstaller();
 
     if (h.vue === "carte" || h.vue === "guide") {
       document.body.classList.add("sur-carte");
@@ -3089,6 +3140,11 @@
     appliquerCoordonnees();
     appliquerReglages();
     route();
+    setTimeout(() => {
+      if (Date.now() - stock.lire("avisInstallerLe", 0) < 7 * 864e5) return;
+      etat.avisInstaller = true;
+      majAvisInstaller();
+    }, 1200);
 
     window.addEventListener("hashchange", () => {
       etat.navInterne = true;
@@ -3107,6 +3163,7 @@
       if (e.key !== "Escape") return;
       const menu = document.getElementById("menu-langue");
       if (!menu.hidden || etat.calquesOuverts || etat.sourcesOuvertes) return fermerMenus();
+      if (etat.avisInstaller) return fermerAvisInstaller();
       if (etat.ficheCarte && !document.getElementById("vue-carte").hidden) fermerFicheCarte();
     });
     if (BUREAU.addEventListener) BUREAU.addEventListener("change", () => route({ rafraichir: true }));
@@ -3130,7 +3187,8 @@
     });
     window.addEventListener("appinstalled", () => {
       etat.installation = null;
-      if (vueCourante().vue === "reglages") rafraichir();
+      stock.ecrire("appliInstallee", true);
+      if (["reglages", "accueil"].indexOf(vueCourante().vue) !== -1) rafraichir();
     });
 
     // « Ouvert », « ferme bientôt » : à jour chaque minute (l'accueil toutes les 5 minutes)
