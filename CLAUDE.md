@@ -51,6 +51,8 @@ v44 : finitions. Fond de page couleur du plan sur la carte (le bleu nuit de `htm
 
 v46 : la mise en page de la v45 (accueil en dix grandes cases blanches, une carte par lieu dans les listes) n'a pas plu à l'équipe et a été retirée : ne pas la remettre. Les cinq onglets du bas ont la même largeur, « Femmes » au centre.
 
+v47 : retour à l'apparence de la v43 (listes, « En ce moment », rond de langue), préférée par l'équipe à la v45 et à trois maquettes plus aérées. Ne pas relancer de refonte visuelle sans demande.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.
