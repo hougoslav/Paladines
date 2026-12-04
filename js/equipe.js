@@ -61,10 +61,15 @@
     const tel = "tel" in c ? c.tel : l.tel || "";
     const badges = (c.ferme ? '<span class="badge badge--ferme">Fermé</span>' : "") + (Object.keys(c).length ? '<span class="badge">Corrigé</span>' : "") +
       (l.ajoutEquipe ? '<span class="badge">Ajouté</span>' : "");
+    // À appeler : ni horaires, ni autre mode d'accès connu, et rien encore noté par l'équipe ; les besoins vitaux d'abord
+    const aAppeler = l.tel && !l.horaires && !l.entree && !l.ajoutEquipe && !Object.keys(c).length;
+    const rang = ["dormir", "manger", "hygiene", "sante", "ecoute", "accueil"].indexOf(l.cat);
     return (
-      '<li><details class="lieu-equipe" id="lieu-' + esc(l.id) + '"' + (donnees.ok === l.id || location.hash === "#lieu-" + l.id ? " open" : "") + ">" +
+      "<li" + (aAppeler ? ' data-appel style="--rang:' + (rang === -1 ? 9 : rang) + '"' : "") + '><details class="lieu-equipe" id="lieu-' + esc(l.id) + '"' + (donnees.ok === l.id || location.hash === "#lieu-" + l.id ? " open" : "") + ">" +
       '<summary class="lieu-titre">' + esc(l.nom) + '<span class="badges">' + badges + '</span><br><span class="discret">' + esc(nomCat(l.cat)) + (l.adresse ? " · " + esc(l.adresse) : "") + "</span></summary>" +
       (donnees.ok === l.id ? '<p class="ok-msg" role="status">Enregistré.</p>' : "") +
+      (aAppeler ? '<p><a class="bouton bouton--vert" href="tel:' + esc(l.tel.replace(/[^\d+]/g, "")) + '">Appeler le ' + esc(l.tel) + "</a></p>" +
+        '<p class="discret">À demander : les horaires de chaque jour, qui est accueilli, s\'il faut un rendez-vous, et s\'il y a des protections périodiques.' + (l.horairesTexte ? "<br>Déjà noté : " + esc(l.horairesTexte) : "") + "</p>" : "") +
       '<form method="post" class="form-lieu">' +
       '<input type="hidden" name="action" value="corriger"><input type="hidden" name="id" value="' + esc(l.id) + '">' +
       '<input type="hidden" name="horaires_origine" value="' + esc(JSON.stringify(l.horaires === undefined ? null : l.horaires)) + '">' +
@@ -109,16 +114,22 @@
     formAjout() +
     '<h2>Lieux (' + tous.length + ')</h2>' +
     '<input type="search" class="chercher" placeholder="Chercher un lieu" aria-label="Chercher un lieu">' +
+    '<label class="case"><input type="checkbox" class="filtre-appel"><span></span></label>' +
     '<ul class="cartes liste-lieux">' + tous.map(formLieu).join("") + "</ul>";
 
   const chercher = zone.querySelector(".chercher");
   const normal = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  chercher.addEventListener("input", () => {
+  const appel = zone.querySelector(".filtre-appel");
+  appel.nextElementSibling.textContent = "À appeler : horaires inconnus (" + zone.querySelectorAll("[data-appel]").length + ")";
+  const filtrer = () => {
     const q = normal(chercher.value.trim());
+    zone.querySelector(".liste-lieux").classList.toggle("par-rang", appel.checked);
     zone.querySelectorAll(".liste-lieux > li").forEach((li) => {
-      li.hidden = q && normal(li.textContent).indexOf(q) === -1;
+      li.hidden = (q && normal(li.textContent).indexOf(q) === -1) || (appel.checked && !("appel" in li.dataset));
     });
-  });
+  };
+  chercher.addEventListener("input", filtrer);
+  appel.addEventListener("change", filtrer);
   const cible = document.getElementById(location.hash.slice(1));
   if (cible) cible.scrollIntoView();
 })();

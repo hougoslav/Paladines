@@ -552,6 +552,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer}
 .case input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--nuit)}
 .jours{display:grid;grid-template-columns:3.2em 1fr;gap:6px 8px;align-items:center}.jours span{font-weight:600}
 .liste-lieux>li{padding-block:6px}
+.par-rang>li{order:var(--rang)}
 summary.lieu-titre{font-weight:600}
 .badges{display:inline-flex;flex-wrap:wrap;gap:4px;margin-inline-start:6px;vertical-align:middle}
 .badge{padding:1px 8px;border-radius:999px;background:var(--nuit);color:#fff;font-size:.8125rem;font-weight:700}

@@ -8,6 +8,16 @@
  */
 export const VERSIONS = [
   {
+    v: 49,
+    date: "2026-12-04",
+    titre: "Horaires complétés",
+    nouveautes: [
+      "25 lieux de plus ont leurs horaires, trouvés sur des sites publics et associatifs.",
+      "53 lieux sans heures d'ouverture disent comment y accéder : sur rendez-vous, par téléphone, sur orientation…",
+      "Page de l'équipe, onglet « Lieux » : une case « À appeler » montre les lieux dont les horaires restent inconnus, les plus importants d'abord."
+    ]
+  },
+  {
     v: 48,
     date: "2026-12-04",
     titre: "Notifications",

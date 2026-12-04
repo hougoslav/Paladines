@@ -14,7 +14,7 @@
 
 window.PALADINES_DATA = {
   // Date de dernière mise à jour des données (affichée dans l'appli)
-  majDonnees: "2026-12-01",
+  majDonnees: "2026-12-04",
 
   // Centre de la carte si la position est inconnue
   ville: { nom: "Lille", lat: 50.6330, lng: 3.0580, zoom: 13 },
@@ -416,7 +416,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 66 19 09 10",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Pas d'accueil direct : on entre seulement après une orientation (Sleep'in, Halte de nuit, 115 ou CAARUD partenaire). Selon la presse (2025), une équipe est présente 24h/24, 7j/7 pour les femmes hébergées.",
       "services": [
         "Une chambre à vous, dans une maison pour 10 femmes.",
@@ -455,7 +455,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 55 07 87",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Non précisé : l'accès se fait par le 115.",
       "services": [
         "Un hébergement d'urgence pour femmes seules.",
@@ -490,7 +490,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 55 07 87",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Non précisé : l'accès se fait par le SIAO / 115.",
       "services": [
         "Hébergement d'urgence pour parents avec enfants.",
@@ -522,7 +522,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 52 69 09",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "",
       "services": [
         "Hébergement (CHRS) pour personnes seules et familles.",
@@ -657,7 +657,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 19 52 08",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Chaque mardi à 12h30, toute l'année sauf pendant les vacances d'été.",
       "services": [
         "Repas fait maison, gratuit.",
@@ -689,7 +689,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 81 56 21 28",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Chaque dimanche après-midi. L'heure varie selon les sources : 15h (Ville de Lille), 14h30 (site de l'association), ou 12h-15h (annuaire).",
       "services": [
         "Fruits, légumes et pain gratuits.",
@@ -722,7 +722,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 54 70 43",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "En hiver seulement : du lundi au samedi, 18h30-20h (saison 2024-2025 : d'octobre à avril). Une autre source dit « tous les soirs, 18h30-20h ». Dates 2026-2027 non publiées.",
       "services": [
         "Soupe, pain et dessert le soir.",
@@ -755,7 +755,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 09 13 02",
-      "horaires": null,
+      "horaires": {"lun": [["09:00", "12:00"]], "mer": [["09:00", "12:00"]], "ven": [["09:00", "12:00"]], "sam": [["09:00", "12:00"]], "dim": [["09:00", "12:00"]]},
       "horairesTexte": "Lundi, mercredi, samedi et dimanche : 9h-12h (pour tout le monde). Vendredi 9h-12h : réservé aux femmes et aux enfants.",
       "services": [
         "Douche gratuite, avec serviette, savon et shampoing.",
@@ -777,7 +777,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-10-07",
+      "verifie": "2026-12-04",
       "confiance": "basse",
       "sources": [
         "https://solidarites.lille.fr/acteur/626/3-association-la-deule.htm",
@@ -1241,7 +1241,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 28 36 28 40",
-      "horaires": null,
+      "horaires": {"mar": [["13:30", "17:30"]], "mer": [["09:15", "12:30"], ["13:30", "17:30"]], "jeu": [["09:15", "12:30"], ["13:30", "15:00"]], "ven": [["13:30", "17:30"]]},
       "horairesTexte": "",
       "services": [
         "Matériel stérile (seringues, pipes...)",
@@ -1253,7 +1253,7 @@ window.PALADINES_DATA = {
       "criteres": {},
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-10-07",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.drogues-info-service.fr/Adresses-utiles/1738",
@@ -1272,7 +1272,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 59 09 04 28",
-      "horaires": null,
+      "horaires": null, "entree": "tel",
       "horairesTexte": "",
       "services": [
         "Équipe qui vient vers les personnes à la rue",
@@ -2303,8 +2303,8 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 19 52 08",
-      "horaires": null,
-      "horairesTexte": "Friperie et café solidaire : du lundi au samedi, 14h-19h (selon un article de presse, à confirmer).",
+      "horaires": {"lun": [["14:00", "19:00"]], "mar": [["14:00", "19:00"]], "mer": [["14:00", "19:00"]], "jeu": [["14:00", "19:00"]], "ven": [["14:00", "19:00"]], "sam": [["14:00", "19:00"]]},
+      "horairesTexte": "Du lundi au samedi, 14h-19h (Ville de Lille).",
       "services": [
         "Vêtements de 0,50 à 10 euros.",
         "Café solidaire.",
@@ -2314,10 +2314,9 @@ window.PALADINES_DATA = {
       "criteres": {},
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-10-07",
+      "verifie": "2026-12-04",
       "confiance": "basse",
-      "sources": [
-        "https://www.pariszigzag.fr/lille-actu/friperie-ephatha/",
+      "sources": ["https://solidarites.lille.fr/acteur/257/4812-ephatha.htm", "https://www.pariszigzag.fr/lille-actu/friperie-ephatha/",
         "https://www.findglocal.com/FR/Lille/1113407548707948/Caf%C3%A9-Solidaire-Ephatha"
       ]
     },
@@ -3645,7 +3644,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 64 01 34 67",
-      "horaires": null,
+      "horaires": null, "entree": "tel",
       "horairesTexte": "Pas de lieu d'accueil. Contact par téléphone ou par e-mail (lille@1cabaspour1etudiant.com).",
       "services": [
         "Si vous êtes étudiante et en difficulté, une marraine ou un parrain de Lille peut vous aider.",
@@ -3740,7 +3739,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "fiche",
       "horairesTexte": "Pas d'accueil du public : on y entre en contrat de travail, sur orientation.",
       "services": [
         "Un emploi salarié dans un chantier d'insertion, avec une formation.",
@@ -3855,7 +3854,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 59 61 62 59",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Sur rendez-vous. Conseillers au téléphone du lundi au vendredi, 8h30-12h30 et 13h30-17h30.",
       "services": [
         "Des juristes répondent à vos questions sur le logement : bail, loyer impayé, expulsion, logement insalubre.",
@@ -3983,7 +3982,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "fiche",
       "horairesTexte": "Pas de lieu d'accueil public connu.",
       "services": [
         "Pour les jeunes de milieux populaires, du lycée au premier emploi.",
@@ -4074,7 +4073,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 73 25 27",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Pas d'accueil sans rendez-vous.",
       "services": [
         "Un logement dans la métropole, à votre nom : vous le gardez à la fin du suivi.",
@@ -4159,7 +4158,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 72 83 79 55",
-      "horaires": null,
+      "horaires": null, "entree": "tel",
       "horairesTexte": "Pas de lieu à Lille : tout se fait par téléphone.",
       "services": [
         "Si vous entendez mal, l'association peut vous faire appareiller gratuitement.",
@@ -4190,7 +4189,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 64 02 02 39",
-      "horaires": null,
+      "horaires": null, "entree": "tel",
       "horairesTexte": "Pas d'horaires d'accueil publiés. Contact par téléphone ou par e-mail (contact.lille@benenova.fr).",
       "services": [
         "Vous pouvez aider une association quelques heures, quand vous le voulez.",
@@ -4250,7 +4249,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 57 26 77",
-      "horaires": null,
+      "horaires": null, "entree": "tel",
       "horairesTexte": "Accueil au téléphone du mardi au vendredi, 8h30-12h30. Ensuite, rendez-vous au centre.",
       "services": [
         "Écoute par un bénévole formé, si vous êtes ou avez été sous l'emprise d'un groupe ou d'une secte.",
@@ -4395,8 +4394,8 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 52 00 97",
-      "horaires": null,
-      "horairesTexte": "Ouvert en journée. Horaires précis non publiés : appelez avant.",
+      "horaires": {"lun": [["09:30", "12:00"], ["13:00", "17:00"]], "mar": [["09:30", "12:00"], ["13:00", "17:00"]], "ven": [["09:30", "12:00"], ["13:00", "17:00"]], "mer": [["09:30", "12:00"]], "jeu": [["13:00", "17:00"]]},
+      "horairesTexte": "",
       "services": [
         "Un lieu pour vous poser, vous reposer et prendre une collation.",
         "Douche, vêtements de dépannage et produits d'hygiène.",
@@ -4413,10 +4412,9 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "haute",
-      "sources": [
-        "https://www.lasauvegardedunord.fr/dispositifs-etablissements/caarud-ellipse/",
+      "sources": ["https://www.joueurs-info-service.fr/content/view/pdf/58633", "https://www.lasauvegardedunord.fr/dispositifs-etablissements/caarud-ellipse/",
         "https://solidarites.lille.fr/acteur/314/4812-la-sauvegarde-du-nord-caarud-ellipse.htm"
       ]
     },
@@ -4430,7 +4428,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 58 04 96",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Hébergement sur orientation, pas d'accueil direct.",
       "services": [
         "Foyer d'hébergement avec un accompagnement (45 places).",
@@ -4464,7 +4462,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 28 38 13 98",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Hébergement sur orientation, pas d'accueil direct.",
       "services": [
         "Foyer d'hébergement avec un accompagnement, réservé aux hommes seuls de 18 ans et plus.",
@@ -4606,7 +4604,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "07 60 85 29 52",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Distribution 2 samedis par mois, de 15h à 16h30, sur inscription. Les dates sont données lors de l'inscription en ligne.",
       "services": [
         "Panier gratuit de nourriture et de produits d'hygiène.",
@@ -4638,8 +4636,8 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "36 46",
-      "horaires": null,
-      "horairesTexte": "Horaires non vérifiés : appelez le 36 46 ou regardez sur ameli.fr avant de venir.",
+      "horaires": {"lun": [["07:45", "12:00"], ["13:00", "16:45"]], "mar": [["07:45", "12:00"], ["13:00", "16:45"]], "mer": [["07:45", "12:00"], ["13:00", "16:45"]], "jeu": [["07:45", "12:00"], ["13:00", "16:45"]], "ven": [["07:45", "12:00"], ["13:00", "16:45"]]},
+      "horairesTexte": "Selon l'annuaire officiel (mars 2024).",
       "services": [
         "Ouvrir vos droits à l'Assurance maladie pour être soignée.",
         "Demander la Complémentaire santé solidaire (mutuelle gratuite ou à petit prix).",
@@ -4652,10 +4650,9 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
-      "sources": [
-        "https://solidarites.lille.fr/acteur/5/4812-caisse-primaire-d-assurance-maladie-cpam.htm"
+      "sources": ["https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/8831b9b5-4d73-42f0-a0df-d7a0c7a84946", "https://solidarites.lille.fr/acteur/5/4812-caisse-primaire-d-assurance-maladie-cpam.htm"
       ]
     },
     {
@@ -4670,7 +4667,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 44 76 10 88",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Horaires non publiés : appelez ou écrivez (lille@lacravatesolidaire.org) pour un rendez-vous.",
       "services": [
         "Une tenue professionnelle (femme ou homme) pour aller à un entretien d'embauche.",
@@ -4843,7 +4840,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 16 79 88 22",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Sur rendez-vous. Des réunions d'information ont lieu régulièrement.",
       "services": [
         "Un mentor bénévole de plus de 50 ans vous aide à chercher un emploi, pendant plusieurs mois.",
@@ -4987,7 +4984,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "07 49 86 52 29",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Sur rendez-vous, contactez l'agence par téléphone ou par mail (lille@ensemble2generations.fr).",
       "services": [
         "Une chambre meublée chez une personne âgée qui vit seule.",
@@ -5217,7 +5214,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "07 88 68 89 70",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5231,7 +5228,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5250,7 +5247,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 07 72 69",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5264,7 +5261,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5283,7 +5280,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 33 42 20",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5297,7 +5294,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5316,7 +5313,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 87 95 66",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5330,7 +5327,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5349,7 +5346,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 16 93 25",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5363,7 +5360,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5382,7 +5379,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 82 36 91 85",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5396,7 +5393,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5415,7 +5412,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 28 36 22 55",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5429,7 +5426,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5448,7 +5445,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 15 87 02",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5462,7 +5459,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5481,7 +5478,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 28 38 06 18",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5495,7 +5492,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5514,7 +5511,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 30 70 15",
-      "horaires": null,
+      "horaires": {"lun": [["13:30", "17:00"]], "mar": [["13:30", "17:00"]], "mer": [["13:30", "17:00"]], "jeu": [["13:30", "17:00"]], "ven": [["13:30", "17:00"]]},
       "horairesTexte": "Ouvert tous les jours de 13h30 à 17h, selon la Ville de Lille. Appelez avant de venir.",
       "services": [
         "Un lieu calme pour vous poser l'après-midi et rencontrer d'autres personnes.",
@@ -5528,7 +5525,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors",
@@ -5650,7 +5647,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 57 04 67",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Horaires non donnés. Contactez l'association par téléphone ou par mail (cohabitation@generationsetcultures.fr).",
       "services": [
         "Une chambre meublée chez une personne plus âgée, pour un petit loyer.",
@@ -5712,7 +5709,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 06 72 86",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Le site indique « du lundi au dimanche, 24h/24 » (résidence). La demande de logement se fait en ligne.",
       "services": [
         "Studios et petits appartements meublés (120 logements) pour les jeunes.",
@@ -5742,7 +5739,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 57 46 71",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Entrée par le 115 uniquement.",
       "services": [
         "Un lit pour la nuit et des repas pour les hommes sans logement.",
@@ -5772,7 +5769,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 53 81 47",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Sur orientation, pas d'accueil sans rendez-vous.",
       "services": [
         "Quelques places d'hébergement sûres pour les personnes en cours de transition de genre.",
@@ -5800,7 +5797,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 55 07 87",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Sur orientation du SIAO, pas d'accueil sur place.",
       "services": [
         "10 logements dans la métropole, du studio au 4 pièces, pour vivre de façon autonome.",
@@ -5835,7 +5832,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 36 62 91 08",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Sur rendez-vous. Permanence d'écoute le 1er jeudi du mois, 14h-17h, au Centre Ressources Autismes (Loos), sauf juillet et août.",
       "services": [
         "Une écoute, des conseils et une orientation si vous êtes autiste ou pensez l'être.",
@@ -5896,7 +5893,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 09 11 63 64",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Ateliers selon le programme du mois (du lundi au vendredi selon la fiche de la Ville). Au 2e étage, entrée par les grandes portes vitrées.",
       "services": [
         "Des ateliers de cuisine ouverts à toutes et tous, gratuits ou à prix libre.",
@@ -5926,7 +5923,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Réunions environ 2 fois par mois, dates sur le site (ex. jeudi 26 novembre 2026 14h-16h30 ; une réunion en décembre 2026, 10h-12h, à la Cuisine Commune de Chaud Bouillon).",
       "services": [
         "Des réunions entre mères pour parler d'allaitement, avant et après la naissance.",
@@ -5962,7 +5959,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "fiche",
       "horairesTexte": "Sur orientation (mission locale), pas d'accueil sans rendez-vous.",
       "services": [
         "Une chambre pour quelques mois, dans un lieu sûr, pour les jeunes femmes sans logement.",
@@ -6141,7 +6138,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 99 83 68 49",
-      "horaires": null,
+      "horaires": null, "entree": "tel",
       "horairesTexte": "Pas de lieu d'accueil : contact par téléphone ou par mail.",
       "services": [
         "Des bénévoles accompagnent les personnes aveugles ou malvoyantes.",
@@ -6269,9 +6266,9 @@ window.PALADINES_DATA = {
       "adresse": "72 avenue de la République, 59160 Lille-Lomme",
       "lat": null,
       "lng": null,
-      "tel": "",
-      "horaires": null,
-      "horairesTexte": "Horaires non trouvés.",
+      "tel": "03 20 22 76 11",
+      "horaires": {"lun": [["13:30", "17:30"]], "mar": [["08:30", "12:00"], ["13:30", "17:30"]], "mer": [["08:30", "12:00"], ["13:30", "17:30"]], "ven": [["08:30", "12:00"], ["13:30", "17:30"]], "jeu": [["08:30", "12:00"]]},
+      "horairesTexte": "Horaires du Point conseil budget du CCAS, à la même adresse.",
       "services": [
         "Un accueil pour parler de vos difficultés et de vos démarches.",
         "À cette adresse se trouve aussi le CCAS de Lomme (aides sociales de la commune)."
@@ -6280,9 +6277,9 @@ window.PALADINES_DATA = {
       "criteres": {},
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "basse",
-      "sources": []
+      "sources": ["https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/48747999-969a-4ec0-86fc-f6f75214a631", ]
     },
     {
       "id": "l129",
@@ -6490,13 +6487,13 @@ window.PALADINES_DATA = {
       "id": "l133",
       "cat": "manger",
       "autresCats": [],
-      "nom": "Linkee – colis alimentaires pour étudiantes (Bazaar St So)",
+      "nom": "Linkee – colis alimentaires pour étudiantes (Chaud Bouillon)",
       "structure": "Linkee",
-      "adresse": "292 rue Camille Guérin, 59800 Lille",
+      "adresse": "70 passage de l'Internationale, 59800 Lille",
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": {"mer": [["18:00", "19:30"]]},
       "horairesTexte": "",
       "services": [
         "Colis gratuits de fruits, légumes et produits secs, issus d'invendus.",
@@ -6509,7 +6506,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "basse",
       "sources": [
         "https://linkee.co/distribution-lille/",
@@ -6668,7 +6665,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 55 02 09",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Pas d'accueil sur place : les logements (22, dans la métropole) sont attribués par le SIAO.",
       "services": [
         "22 logements dans la métropole lilloise, du studio au T4, pour vivre de façon autonome.",
@@ -8022,8 +8019,8 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 59 73 96 60",
-      "horaires": null,
-      "horairesTexte": "Horaires non publiés : appelez avant.",
+      "horaires": {"lun": [["08:30", "12:30"], ["13:30", "17:30"]], "mar": [["08:30", "12:30"], ["13:30", "17:30"]], "mer": [["08:30", "12:30"], ["13:30", "17:30"]], "jeu": [["08:30", "12:30"], ["13:30", "17:30"]], "ven": [["08:30", "12:30"], ["13:30", "17:30"]]},
+      "horairesTexte": "Horaires de la PMI, à la même adresse.",
       "services": [
         "Des assistantes sociales vous aident pour vos droits (RSA, sécurité sociale, aides financières).",
         "Aide pour trouver ou garder un logement.",
@@ -8038,10 +8035,9 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
-      "sources": [
-        "https://acceslibre.beta.gouv.fr/app/59-lille/a/centre-social/erp/departement-du-nord-2/"
+      "sources": ["https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/d2204461-cb4e-4648-b8ab-e7bb96000848", "https://acceslibre.beta.gouv.fr/app/59-lille/a/centre-social/erp/departement-du-nord-2/"
       ]
     },
     {
@@ -8054,7 +8050,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "fiche",
       "horairesTexte": "Pas d'horaires publics : l'équipe passe dans les rues de Lille.",
       "services": [
         "Des bénévoles médecins et infirmiers viennent vers vous dans la rue, à pied.",
@@ -8088,7 +8084,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "07 66 89 78 25",
-      "horaires": null,
+      "horaires": null, "entree": "tel",
       "horairesTexte": "Appelez pour avoir la liste des commerçants et leurs horaires.",
       "services": [
         "Une centaine de commerçants solidaires à Lille et Roubaix (réseau « Le Carillon »).",
@@ -8623,7 +8619,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 62 26 08 32",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Sur rendez-vous ; jours non publiés. Rendez-vous à l'accueil de l'Espace citoyen (03 62 26 08 32) ou de la mairie (03 20 41 82 50).",
       "services": [
         "Une juriste du CIDFF vous informe gratuitement sur vos droits.",
@@ -8695,7 +8691,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 08 90 30",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Le jeudi, sur rendez-vous : 9h-12h selon le CIDFF, 14h-17h selon la Ville de Lomme. Maison du Citoyen ouverte mar. 9h-12h et 13h30-18h, mer. 9h-12h et 13h30-19h, jeu. et ven. 9h-12h et 13h30-18h, sam. 9h-13h.",
       "services": [
         "Une juriste du CIDFF vous informe gratuitement sur vos droits.",
@@ -8731,7 +8727,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 70 22 18",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Une fois par mois (date non publiée) : appelez le CIDFF.",
       "services": [
         "Une juriste du CIDFF est présente au tribunal une fois par mois.",
@@ -8879,7 +8875,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Le 3e dimanche du mois (selon la fiche de la Ville de 2020) ; heures non trouvées.",
       "services": [
         "Un repas offert à toute personne en situation de précarité.",
@@ -8912,8 +8908,8 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 62 26 08 32",
-      "horaires": null,
-      "horairesTexte": "Sur rendez-vous ; horaires d'ouverture non publiés.",
+      "horaires": {"lun": [["09:00", "12:00"], ["14:00", "17:00"]], "mar": [["09:00", "12:00"], ["14:00", "17:00"]], "mer": [["09:00", "12:00"], ["14:00", "17:00"]], "jeu": [["09:00", "12:00"], ["14:00", "17:00"]], "ven": [["09:00", "12:00"], ["14:00", "17:00"]]},
+      "horairesTexte": "Sur rendez-vous.",
       "services": [
         "Des consultations juridiques gratuites et confidentielles avec des professionnels.",
         "Avocate (environ 15 minutes), conciliateur de justice, Défenseur des droits, CIDFF, aide aux victimes de violences.",
@@ -8927,10 +8923,9 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
-      "sources": [
-        "https://www.hellemmes.fr/Hellemmes-solidaire/Proximite/Espace-citoyen",
+      "sources": ["https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/f1522975-53c0-474c-a761-914cc6f80554", "https://www.hellemmes.fr/Hellemmes-solidaire/Proximite/Espace-citoyen",
         "https://www.hellemmes.fr/Hellemmes-solidaire/Proximite/Espace-citoyen/Les-avocats-Espace-citoyen"
       ]
     },
@@ -9026,7 +9021,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 52 69 09",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Ce n'est pas un lieu d'accueil sans rendez-vous. Une équipe éducative est présente sur place en semaine.",
       "services": [
         "25 petits studios pour des hommes seuls et des femmes seules.",
@@ -9082,7 +9077,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 88 57 36 50",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Repas partagés le jeudi midi et certains dimanches (heures non publiées) : appelez avant.",
       "services": [
         "Vous pouvez partager un repas dans une ambiance conviviale.",
@@ -9111,7 +9106,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 57 17 11",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Pas d'accueil sans rendez-vous : demande de logement en ligne ou par téléphone.",
       "services": [
         "179 logements meublés : chambres en appartement partagé et studios, pour 2 mois à 2 ans.",
@@ -9139,7 +9134,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 57 17 11",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Pas d'accueil sans rendez-vous : demande de logement en ligne ou par téléphone.",
       "services": [
         "103 logements meublés, du studio au T3, pour des personnes seules ou des familles, pour 2 mois à 2 ans.",
@@ -9169,7 +9164,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 63 16 80",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Accueil et veille le soir, la nuit et le week-end pour les résidents. Demande de logement en ligne.",
       "services": [
         "128 chambres ou studios meublés pour les jeunes de 18 à 25 ans qui travaillent ou étudient.",
@@ -9198,7 +9193,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 49 55 27",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Pas d'accueil du public : appelez le CCAS.",
       "services": [
         "39 appartements à Lille-Centre.",
@@ -9227,7 +9222,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 49 55 27",
-      "horaires": null,
+      "horaires": null, "entree": "orientation",
       "horairesTexte": "Pas d'accueil du public : appelez le CCAS.",
       "services": [
         "116 appartements à Wazemmes.",
@@ -9655,7 +9650,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 91 34 66",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Accueil sur rendez-vous seulement. Accueil au téléphone le mardi de 9h30 à 12h et le jeudi de 14h à 16h30.",
       "services": [
         "Des bénévoles vous écoutent et vous aident à trouver des solutions.",
@@ -9686,7 +9681,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 55 62 33",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Accueil le lundi matin (selon une annonce de bénévolat). Horaires exacts à demander à la délégation.",
       "services": [
         "Lieu d'accueil, d'écoute et de convivialité.",
@@ -9835,7 +9830,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 74 95 02 00",
-      "horaires": null,
+      "horaires": null, "entree": "rdv",
       "horairesTexte": "Sur rendez-vous au 03 74 95 02 00, ou en vous présentant sur place (métro Marbrerie). Horaires non publiés.",
       "services": [
         "Un accompagnement pour accéder à un logement si vous êtes sans domicile, hébergée chez quelqu'un ou victime de violences.",
@@ -9890,7 +9885,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "fiche",
       "horairesTexte": "Pas de lieu d'accueil : aide par des bénévoles, mise en relation par l'application « Cœur du Nid ».",
       "services": [
         "Si votre enfant a un handicap, des bénévoles formés peuvent vous aider.",
@@ -9919,8 +9914,8 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 54 97 61",
-      "horaires": null,
-      "horairesTexte": "Horaires non publiés : appelez avant de venir.",
+      "horaires": {"lun": [["09:00", "12:30"], ["13:30", "17:00"]], "mar": [["09:00", "12:30"], ["13:30", "17:00"]], "mer": [["09:00", "12:30"], ["13:30", "17:00"]], "jeu": [["09:00", "12:30"], ["13:30", "17:00"]], "ven": [["09:00", "12:30"], ["13:30", "17:00"]]},
+      "horairesTexte": "",
       "services": [
         "On vous informe et on vous oriente pour votre vie de famille.",
         "L'équipe vous indique le bon service selon votre situation (enfants, budget, séparation, aides).",
@@ -9932,10 +9927,9 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
-      "sources": [
-        "https://www.lille.fr/lille-centre/Decouvrir-le-quartier/Senior-solidarite-et-sante/Point-Info-Famille",
+      "sources": ["https://lannuaire.service-public.gouv.fr/hauts-de-france/nord/386db354-06dc-4d05-92df-53a2bb03c50c", "https://www.lille.fr/lille-centre/Decouvrir-le-quartier/Senior-solidarite-et-sante/Point-Info-Famille",
         "https://solidarites.lille.fr/acteur/134/4812-union-departementale-des-associations-familiales-udaf-du-nord.htm"
       ]
     },
@@ -10027,7 +10021,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Accueil de jour itinérant plusieurs après-midi par semaine. Lieux et horaires non publiés.",
       "services": [
         "L'association aide les jeunes exilés à la rue, surtout ceux dont la minorité n'a pas été reconnue.",
@@ -10062,7 +10056,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "06 51 01 59 05",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Une épicerie par mois, le lundi de 15h30 à 18h30 (ex. lundi 7 décembre 2026), à la Maison des Solidarités du Marais. Commande deux semaines avant, en ligne, par téléphone ou à une permanence (15h30-17h).",
       "services": [
         "Des produits de qualité (bio, locaux) à prix réduits, en vrac.",
@@ -10164,7 +10158,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": {"lun": [["08:30", "12:00"], ["13:30", "17:00"]], "mar": [["08:30", "12:00"], ["13:30", "17:00"]], "jeu": [["08:30", "12:00"], ["13:30", "17:00"]], "ven": [["08:30", "12:00"], ["13:30", "17:00"]], "mer": [["09:00", "12:00"]]},
       "horairesTexte": "Selon la Ville : lundi, mardi, jeudi et vendredi de 8 h 30 à 12 h et de 13 h 30 à 17 h, mercredi de 9 h à 12 h (à confirmer)",
       "services": [
         "Petit-déjeuner et déjeuner (dans la limite des places).",
@@ -10176,7 +10170,7 @@ window.PALADINES_DATA = {
       "criteres": {},
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-12-01",
+      "verifie": "2026-12-04",
       "confiance": "basse",
       "sources": [
         "https://www.ville-roubaix.fr/services-infos-pratiques/social-solidarites/ou-se-renseigner/les-structures-daccueil-ccas/"
@@ -10195,7 +10189,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 70 84 72",
-      "horaires": null,
+      "horaires": {"lun": [["12:15", "13:30"]], "mar": [["12:15", "13:30"]], "mer": [["12:15", "13:30"]], "jeu": [["12:15", "13:30"]], "ven": [["12:15", "13:30"]]},
       "horairesTexte": "Du lundi au vendredi : petit-déjeuner de 10 h à 11 h, déjeuner de 12 h à 13 h 30 (à confirmer)",
       "services": [
         "Petit-déjeuner et déjeuner.",
@@ -10206,7 +10200,7 @@ window.PALADINES_DATA = {
       "criteres": {},
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-12-01",
+      "verifie": "2026-12-04",
       "confiance": "basse",
       "sources": [
         "https://www.aide-sociale.fr/ccas-roubaix/"
@@ -10247,19 +10241,19 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 99 31 31",
-      "horaires": null,
+      "horaires": "24/7",
       "horairesTexte": "Urgences 24 h/24. La PASS (soins sans couverture santé) : à demander à l'accueil",
       "services": [
         "Urgences de jour comme de nuit.",
         "La PASS aide à se soigner sans carte Vitale ni mutuelle : demandez-la à l'accueil ou aux urgences."
       ],
-      "conditions": "Pour les urgences : venez directement. Pour la PASS : demandez à l'accueil.",
+      "conditions": "Pour les urgences : venez directement, jour et nuit. Pour la PASS : venez en journée et demandez à l'accueil.",
       "criteres": {
         "inconditionnel": true
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-12-01",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://fr.mappy.com/poi/50b16bd884ae79bfdb406662",
@@ -10276,8 +10270,8 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
-      "horairesTexte": "Ouvert depuis janvier 2025. Horaires : à demander",
+      "horaires": {"lun": [["09:00", "16:30"]], "ven": [["09:00", "16:30"]], "mer": [["14:00", "16:30"]]},
+      "horairesTexte": "Selon un article de mars 2025.",
       "services": [
         "Dépistage gratuit du VIH, des hépatites et des infections sexuelles.",
         "Contraception d'urgence, conseils en santé sexuelle.",
@@ -10289,7 +10283,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-12-01",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://roubaixxl.fr/?p=35126"
@@ -10580,7 +10574,7 @@ window.PALADINES_DATA = {
       "lng": null,
       "tel": "03 20 69 27 27",
       "horaires": null,
-      "horairesTexte": "En danger : appelez le 17 ou envoyez un SMS au 114",
+      "horairesTexte": "Adresse à confirmer : l'annuaire officiel donne le 49 rue de la Fin-de-la-Guerre, 03 59 71 10 00, ouvert 24 h/24. Appelez avant d'y aller. En danger : appelez le 17 ou envoyez un SMS au 114",
       "services": [
         "Porter plainte, être protégée.",
         "En danger immédiat : 17, ou SMS au 114."
@@ -10607,19 +10601,19 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "03 20 69 49 49",
-      "horaires": null,
+      "horaires": "24/7",
       "horairesTexte": "Urgences 24 h/24. La PASS (soins sans couverture santé) : à demander à l'accueil",
       "services": [
         "Urgences de jour comme de nuit.",
         "La PASS aide à se soigner sans carte Vitale ni mutuelle : demandez-la à l'accueil ou aux urgences."
       ],
-      "conditions": "Pour les urgences : venez directement. Pour la PASS : demandez à l'accueil.",
+      "conditions": "Pour les urgences : venez directement, jour et nuit. Pour la PASS : venez en journée et demandez à l'accueil.",
       "criteres": {
         "inconditionnel": true
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-12-01",
+      "verifie": "2026-12-04",
       "confiance": "moyenne",
       "sources": [
         "https://www.hopital.fr/ezpublish/index.php/annuaire-etablissement/centre-hospitalier-de-tourcoing,5304"
@@ -10698,7 +10692,7 @@ window.PALADINES_DATA = {
       "lat": null,
       "lng": null,
       "tel": "",
-      "horaires": null,
+      "horaires": null, "entree": "jours",
       "horairesTexte": "Permanence sans rendez-vous le mardi après-midi",
       "services": [
         "Aide pour trouver ou garder un logement (Fonds de solidarité logement)."
