@@ -2126,6 +2126,7 @@
     const plus = [
       ["#qui", "i-coeur", t("quiTitre")],
       ["#favoris", "i-etoile", t("favorisTitre")],
+      ["#alertes", "i-cloche", t("alertesTitre")],
       ["#reglages", "i-globe", t("langue") + " · " + TR[etat.langue].nomLangue],
       ["#installer", "i-installer", t("installerCourt")],
       ["#signaler", "i-drapeau", t("signalerProbleme")],
@@ -2146,6 +2147,112 @@
       '<nav class="carte liens">' + plus.map((p) => '<a href="' + p[0] + '">' + icone(p[1]) + "<span>" + esc(p[2]) + "</span>" + icone("i-chevron", "chevron") + "</a>").join("") + "</nav>" +
       "</div>"
     );
+  }
+
+  /* ---------- Notifications ----------
+   * Coupées au départ. Le téléphone s'inscrit auprès de /api/alertes (functions/api/alertes.js) avec les sujets
+   * choisis. Les messages reçus sont gardés par le service worker : lisibles ici même sans internet. */
+  const SUJETS_ALERTES = [["meteo", "i-flocon"], ["hebergement", "i-lit"], ["lieux", "i-position"]];
+
+  function alertesPossibles() {
+    return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !dansUnCadre();
+  }
+
+  function vueAlertes() {
+    const choix = stock.lire("alertes", []);
+    const possible = alertesPossibles();
+    const aide = possible
+      ? (Notification.permission === "denied" ? t("alRefus") : "")
+      : estIOS() && !estInstallee() ? t("alInstaller") : t("alImpossible");
+    return (
+      bandeauPage({ titre: t("alertesTitre"), sous: t("alIntro"), icone: "i-cloche" }) +
+      '<div class="feuille feuille--etroite">' +
+      (possible ? '<div class="carte liens alertes">' + SUJETS_ALERTES.map((s) =>
+        '<button type="button" role="switch" data-action="alerte" data-valeur="' + s[0] + '" aria-checked="' + (choix.indexOf(s[0]) !== -1) + '">' + icone(s[1]) + "<span>" + esc(t("al_" + s[0])) + '</span><i class="inter" aria-hidden="true"></i></button>'
+      ).join("") + "</div>" : "") +
+      '<p id="alertes-msg" class="carte rappel" role="status"' + (aide ? "" : " hidden") + ">" + icone("i-info") + "<span>" + esc(aide) + "</span></p>" +
+      (!possible && estIOS() && !estInstallee() ? '<a class="bouton bouton--nuit" href="#installer">' + icone("i-installer") + esc(t("instVoir")) + "</a>" : "") +
+      '<section class="groupe"><h2 class="titre-section">' + esc(t("alRecus")) + '</h2><div id="alertes-recues"></div><p class="aide">' + esc(t("alReseau")) + "</p></section>" +
+      '<p class="carte rappel">' + icone("i-bouclier") + "<span>" + esc(t("alPrive")) + "</span></p></div>"
+    );
+  }
+
+  async function afficherAlertesRecues() {
+    let liste = [];
+    try {
+      const r = await (await caches.open("paladines-alertes")).match("messages");
+      if (r) liste = await r.json();
+    } catch (e) {
+      /* navigation privée : pas de messages gardés */
+    }
+    const zone = document.getElementById("alertes-recues");
+    if (!zone) return;
+    zone.innerHTML = liste.length ? liste.map((m) =>
+      '<article class="carte bloc"><p class="aide">' + esc(formatJour(new Date(m.date))) + "</p>" +
+      (m.detail ? '<p lang="fr" dir="auto">' + esc(m.detail) + "</p>" : "<p>" + esc(m.texte) + "</p>") +
+      (m.modele === "gel" ? '<a class="bouton bouton--vert" href="tel:115">' + icone("i-tel") + esc(t("appeler")) + ' <span dir="ltr">115</span></a>' : "") +
+      (m.modele === "chaleur" ? '<a class="bouton bouton--nuit" href="#cat-accueil">' + esc(t("voirLieux")) + "</a>" : "") + "</article>"
+    ).join("") : '<p class="vide">' + esc(t("alVide")) + "</p>";
+  }
+
+  // Envoie les choix au serveur ; aucun choix : le téléphone est effacé du serveur et désinscrit
+  async function inscrireAlertes(sujets) {
+    const reg = await navigator.serviceWorker.ready;
+    let abo = await reg.pushManager.getSubscription();
+    if (!sujets.length) {
+      // Coupé d'abord sur le téléphone, même sans réseau ; le serveur l'oublie tout de suite, ou au prochain envoi
+      stock.ecrire("alertes", []);
+      if (!abo) return;
+      const corps = JSON.stringify({ abo: abo.toJSON(), sujets: [] });
+      await abo.unsubscribe();
+      fetch("/api/alertes", { method: "POST", headers: { "Content-Type": "application/json" }, body: corps, referrerPolicy: "no-referrer" }).catch(() => {});
+      return;
+    }
+    if (!abo) {
+      const cle = (await (await fetch("/api/alertes", { cache: "no-store" })).json()).cle;
+      const b = atob(cle.replace(/-/g, "+").replace(/_/g, "/"));
+      abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, (c) => c.charCodeAt(0)) });
+    }
+    const rep = await fetch("/api/alertes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ abo: abo.toJSON(), sujets: sujets, langue: etat.langue }),
+      referrerPolicy: "no-referrer"
+    });
+    if (!rep.ok) throw new Error("inscription " + rep.status);
+    stock.ecrire("alertes", sujets);
+    stock.ecrire("alertesLe", Date.now());
+  }
+
+  async function basculerAlerte(el) {
+    const msg = document.getElementById("alertes-msg");
+    const dire = (cle) => {
+      msg.hidden = !cle;
+      msg.querySelector("span").textContent = cle ? t(cle) : "";
+    };
+    const avant = stock.lire("alertes", []);
+    const oui = avant.indexOf(el.dataset.valeur) === -1;
+    // L'accord du téléphone se demande tout de suite, pendant le toucher (Safari l'exige)
+    if (oui && (await Notification.requestPermission()) !== "granted") return dire("alRefus");
+    const boutons = document.querySelectorAll(".alertes button");
+    boutons.forEach((b) => { b.disabled = true; });
+    el.setAttribute("aria-checked", String(oui));
+    try {
+      await inscrireAlertes(oui ? avant.concat(el.dataset.valeur) : avant.filter((x) => x !== el.dataset.valeur));
+      dire("");
+    } catch (e) {
+      el.setAttribute("aria-checked", String(!oui));
+      dire("alErreur");
+    }
+    boutons.forEach((b) => { b.disabled = false; });
+  }
+
+  // Une fois par mois, ou si la langue change : sans cela, le serveur oublie le téléphone au bout de 180 jours
+  function rafraichirAlertes() {
+    const sujets = stock.lire("alertes", []);
+    if (!sujets.length || !alertesPossibles() || !navigator.onLine) return;
+    if (Notification.permission !== "granted") return stock.ecrire("alertes", []);
+    inscrireAlertes(sujets).catch(() => { /* on réessaiera à la prochaine ouverture */ });
   }
 
   /* ---------- Réglages ---------- */
@@ -2749,7 +2856,12 @@
         boite.querySelector('[data-action="effacer"]').hidden = false;
         break;
       }
+      case "alerte":
+        basculerAlerte(el);
+        break;
       case "effacer-oui": {
+        if (stock.lire("alertes", []).length) inscrireAlertes([]).catch(() => {});
+        if (window.caches) caches.delete("paladines-alertes");
         stock.toutEffacer();
         etat.favoris = [];
         const boite = el.closest(".effacer");
@@ -2935,6 +3047,7 @@
     if (LANGUES.indexOf(l) === -1) return;
     etat.langue = l;
     stock.ecrire("langue", l);
+    rafraichirAlertes();
     fermerMenus();
     appliquerReglages();
     rafraichir();
@@ -3007,7 +3120,7 @@
       pourvous: "pourvous",
       carte: "carte", guide: "carte",
       urgences: "urgences", aide: "urgences",
-      infos: "infos", favoris: "infos", reglages: "infos", signaler: "infos", apropos: "infos", qui: "infos", installer: "infos"
+      infos: "infos", favoris: "infos", reglages: "infos", alertes: "infos", signaler: "infos", apropos: "infos", qui: "infos", installer: "infos"
     };
     const actif = correspond[vue] || null;
     document.querySelectorAll(".onglets a").forEach((a) => {
@@ -3079,6 +3192,7 @@
       case "aide": html = vueAide(); break;
       case "infos": html = vueInfos(h.param); break;
       case "reglages": html = vueReglages(); break;
+      case "alertes": html = vueAlertes(); break;
       case "signaler": html = vueSignaler(); break;
       case "apropos": html = vueApropos(); break;
       case "qui": html = vueQui(); break;
@@ -3093,6 +3207,7 @@
       main.classList.toggle("entiere", !!opts.y);
       if (h.vue === "accueil" || h.vue === "") animerMoment();
       if (h.vue === "reglages") dessinerQrSite();
+      if (h.vue === "alertes") afficherAlertesRecues();
       majPanneau();
       if (etat.focusRecherche) {
         etat.focusRecherche = false;
@@ -3235,6 +3350,7 @@
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (dejaGardee && Date.now() - ouverture < 10000) location.reload();
       });
+      if (Date.now() - stock.lire("alertesLe", 0) > 30 * 864e5) rafraichirAlertes();
       navigator.serviceWorker.register("sw.js").catch(() => { /* pas de mode hors ligne, l'appli marche quand même */ });
     }
   }

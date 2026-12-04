@@ -8,7 +8,9 @@
  * Réponse publique (rien de personnel) : { corrections: { id: {...} }, ajouts: [...] }.
  * L'appli la garde sur le téléphone pour l'appliquer aussi sans internet.
  */
-export async function onRequestGet({ env }) {
+import { avancer } from "../_notifs.js";
+
+export async function onRequestGet({ env, waitUntil }) {
   const sortie = { corrections: {}, ajouts: [] };
   if (env.SIGNALEMENTS) {
     for (const prefixe of ["correction:", "ajout:"]) {
@@ -31,6 +33,8 @@ export async function onRequestGet({ env }) {
       }));
     }
   }
+  // L'appli demande cette adresse à chaque ouverture : l'occasion d'avancer les notifications, sans faire attendre
+  if (env.SIGNALEMENTS) waitUntil(avancer(env.SIGNALEMENTS, new Date()).catch(() => {}));
   return new Response(JSON.stringify(sortie), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
   });

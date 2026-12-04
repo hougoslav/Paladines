@@ -17,7 +17,7 @@ HTML, CSS et JavaScript simples, sans framework ni compilation. PWA (service wor
 - Aller droit au but : listes avec « Près de moi » (tri par distance, GPS seulement), « Ouvert maintenant » et le reste dans « Filtres ». Pas de repères « Je suis près de… » ni de position posée sur la carte.
 - Discrétion : le nom et le titre de l'onglet restent « Paladines », aucun mot sensible dans les adresses de pages. (Le bouton « Quitter », le carnet et la lecture facile ont été retirés en v31, à la demande de l'équipe.)
 - Ne jamais montrer l'adresse d'un lieu protégé (`adresseMasquee`) ni y guider (guidage vers le lieu public `acces`) ; ne jamais envoyer la position de la personne (le guidage est calculé sur le téléphone ; voix coupée par défaut).
-- Aucun compte, aucune statistique sur les personnes : seuls un compteur anonyme de visites par mois (un téléphone une fois par jour, sans identifiant) et les avis Oui/Non par lieu et par mois. Polices hébergées sur le site. Vouvoiement et langage respectueux.
+- Aucun compte, aucune statistique sur les personnes : seuls les inscriptions aux notifications (volontaires, voir v48), un compteur anonyme de visites par mois (un téléphone une fois par jour, sans identifiant) et les avis Oui/Non par lieu et par mois. Polices hébergées sur le site. Vouvoiement et langage respectueux.
 - Tout nouveau texte va dans `js/i18n.js` dans les 9 langues (sinon le français s'affiche) ; arabe, dari et pachto de droite à gauche (`DROITE_A_GAUCHE` dans app.js) ; numéros et adresses en `dir="ltr"`, chiffres latins. Le SMS du 114 (`aideSmsTexte`) reste en français dans toutes les langues.
 - Après toute modification d'un fichier mis en cache, changer `VERSION` dans `sw.js` (`paladines-v<version>.<révision>`, ex. `paladines-v21.0` : augmenter la révision, nom jamais utilisé avant) ; pour une nouvelle version, l'ajouter en haut de `data/versions.mjs` (titre et nouveautés en langage simple). Les versions v20 à v28 ont été réunies dans la v20.
 - Lisibilité : police système du téléphone (SF Pro sur iPhone, Roboto sur Android), échelle de tailles d'Apple (34/28/20/17/15/13/11), pictogrammes, cibles tactiles d'au moins 44 px, contraste AA même sur le verre. Même action = même apparence (« Appeler » toujours vert).
@@ -52,6 +52,8 @@ v44 : finitions. Fond de page couleur du plan sur la carte (le bleu nuit de `htm
 v46 : la mise en page de la v45 (accueil en dix grandes cases blanches, une carte par lieu dans les listes) n'a pas plu à l'équipe et a été retirée : ne pas la remettre. Les cinq onglets du bas ont la même largeur, « Femmes » au centre.
 
 v47 : retour à l'apparence de la v43 (listes, « En ce moment », rond de langue), préférée par l'équipe à la v45 et à trois maquettes plus aérées. Ne pas relancer de refonte visuelle sans demande.
+
+v48 : notifications (Web Push), coupées au départ, page `#alertes` (trois sujets) ; `functions/_notifs.js` (clés, chiffrement, envoi, alerte météo vérifiée quand un téléphone ouvre l'appli l'après-midi), `functions/api/alertes.js` (inscription), onglet « Alertes » de `/equipe`. Texte des notifications fixe et neutre, traduit dans `_notifs.js` ; le détail de l'équipe ne s'affiche que dans l'appli. Seule donnée gardée par téléphone : l'adresse technique d'envoi, les sujets et la langue (`abo:` dans le KV), effacés quand tout est coupé ou après 180 jours. Ne jamais y lier les lieux gardés.
 
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
