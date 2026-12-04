@@ -9,6 +9,7 @@
  *   à remettre à traiter ou à supprimer définitivement.
  * - Onglet « Lieux » : corriger un lieu sans toucher au code (fermeture temporaire, horaires,
  *   téléphone, message sur la fiche) et ajouter un lieu. Lu par l'appli via /api/corrections.
+ * - Onglet « Alertes » : écrire aux téléphones qui ont activé les notifications (functions/_notifs.js).
  * - Onglet « Statistiques » : version en ligne, avis « Ce lieu vous a aidée ? », versions, visites.
  * Les données sont dans l'espace KV « SIGNALEMENTS » : un signalement par clé (sa date),
  * un compteur par mois sous « visites:AAAA-MM » (voir api/visite.js), les avis sous
@@ -17,6 +18,7 @@
  * Les noms des lieux viennent de /data/lieux.js, lu dans le navigateur par /js/equipe.js.
  */
 import { VERSIONS } from "../data/versions.mjs";
+import { lireEtat, publier } from "./_notifs.js";
 
 const LIBELLES = {
   ferme: "Le lieu est fermé définitivement",
@@ -30,9 +32,9 @@ const LIBELLES = {
 };
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const NB_MOIS = 12;
-const ONGLETS = ["signalements", "historique", "lieux", "statistiques"];
+const ONGLETS = ["signalements", "historique", "lieux", "alertes", "statistiques"];
 const SEMAINE = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
-const PREFIXES = ["visites:", "avis:", "correction:", "ajout:"];
+const PREFIXES = ["visites:", "avis:", "correction:", "ajout:", "abo:", "notif:"];
 const CATEGORIES = ["dormir", "manger", "hygiene", "sante", "ecoute", "pause", "vetements", "bagagerie", "droits", "recharge", "wifi"];
 const DUREE_GARDE = 60 * 60 * 24 * 365; // comme api/signalement.js : un signalement s'efface un an après sa réception
 
@@ -47,6 +49,7 @@ export async function onRequestGet({ request, env }) {
   const traites = signalements.filter((x) => x.s.traite).sort((a, b) => (a.s.traite < b.s.traite ? 1 : -1));
   const corps = onglet === "statistiques" ? htmlStatistiques(visites, aTraiter.length, traites.length, avis)
     : onglet === "lieux" ? htmlLieux(corrections, ajouts, new URL(request.url).searchParams.get("ok"))
+    : onglet === "alertes" ? htmlAlertes(await lireEtat(env.SIGNALEMENTS), new URL(request.url).searchParams.get("ok"))
     : onglet === "historique" ? htmlHistorique(traites, signalements.length)
     : htmlSignalements(aTraiter);
   return reponse(page(onglet, aTraiter.length, corps), 200, "text/html; charset=utf-8");
@@ -81,6 +84,14 @@ export async function onRequestPost({ request, env }) {
     const id = f.get("id");
     if (typeof id === "string" && /^[a-z0-9]{1,20}$/.test(id)) await env.SIGNALEMENTS.delete((action === "supprimer-ajout" ? "ajout:" : "correction:") + id);
     return versEquipe(null, "lieux", id);
+  }
+
+  if (action === "alerter") {
+    const sujet = f.get("sujet");
+    const detail = String(f.get("detail") || "").trim().slice(0, 300);
+    if ((sujet !== "hebergement" && sujet !== "lieux") || !detail) return texte("Choisissez un sujet et écrivez le message. Revenez en arrière pour corriger.", 400);
+    await publier(env.SIGNALEMENTS, sujet, "info", detail);
+    return versEquipe(null, "alertes", "envoye");
   }
 
   const cle = f.get("cle");
@@ -120,7 +131,7 @@ async function toutLire(kv) {
   let curseur;
   do {
     const p = await kv.list({ cursor: curseur });
-    p.keys.forEach((k) => cles.push(k.name));
+    p.keys.forEach((k) => { if (!/^(abo|notif):/.test(k.name)) cles.push(k.name); });
     curseur = p.list_complete ? null : p.cursor;
   } while (curseur);
 
@@ -211,6 +222,26 @@ function nomMois(iso) {
   const [a, m] = moisParis(new Date(iso)).split("-").map(Number);
   const nom = MOIS[m - 1] + " " + a;
   return nom.charAt(0).toUpperCase() + nom.slice(1);
+}
+
+/* ---------- Onglet « Alertes » : notifications envoyées aux téléphones qui les ont activées ---------- */
+function htmlAlertes(etat, ok) {
+  const noms = { meteo: "Météo (envoyée toute seule)", hebergement: "Hébergement", lieux: "Lieux" };
+  return (
+    (ok ? '<div class="carte"><span class="statut">Message envoyé.</span></div>' : "") +
+    '<p class="discret">Sur le téléphone, la notification dit seulement « Nouvelle information. Ouvrez l\'appli pour la lire. » : n\'importe qui peut voir l\'écran. Votre texte ne se lit que dans l\'appli. Un ou deux messages par semaine au plus.</p>' +
+    '<form method="post" class="carte connexion" onsubmit="return confirm(\'Envoyer ce message à tous les téléphones inscrits ? Il ne pourra pas être repris.\')">' +
+    '<input type="hidden" name="action" value="alerter">' +
+    '<label class="case"><input type="radio" name="sujet" value="hebergement" required checked> Hébergement : plan hiver, places en plus</label>' +
+    '<label class="case"><input type="radio" name="sujet" value="lieux"> Lieux : fermeture, réouverture, nouveau lieu</label>' +
+    '<label for="detail">Le message, en une ou deux phrases simples</label>' +
+    '<textarea id="detail" name="detail" rows="4" maxlength="300" required></textarea>' +
+    '<button type="submit" class="bouton bouton--large">Envoyer</button></form>' +
+    "<h2>Derniers messages</h2>" +
+    (etat.messages.length ? '<ul class="cartes">' + etat.messages.map((m) =>
+      '<li><p class="discret">' + esc(noms[m.sujet]) + " · " + esc(dateHeure(m.date)) + "</p>" + (m.detail ? "<blockquote>" + esc(m.detail) + "</blockquote>" : "<p>" + (m.modele === "gel" ? "Grand froid" : "Forte chaleur") + "</p>") + "</li>"
+    ).join("") + "</ul>" : '<p class="vide">Aucun message pour l\'instant.</p>')
+  );
 }
 
 /* ---------- Onglet « Lieux » ----------
@@ -406,6 +437,7 @@ const RUBRIQUES = {
   signalements: { libelle: "À traiter", icone: "i-drapeau" },
   historique: { libelle: "Historique", icone: "i-horloge", sous: "Les signalements déjà traités" },
   lieux: { libelle: "Lieux", icone: "i-carte", sous: "Corriger un lieu ou en ajouter un" },
+  alertes: { libelle: "Alertes", icone: "i-cloche", sous: "Écrire aux téléphones qui ont activé les notifications" },
   statistiques: { libelle: "Statistiques", icone: "i-stats", sous: "Visites, avis et versions de l'appli" }
 };
 
@@ -468,6 +500,7 @@ const SPRITE = '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidd
   '<symbol id="i-drapeau" viewBox="0 0 24 24"><path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/></symbol>' +
   '<symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>' +
   '<symbol id="i-carte" viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5Z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>' +
+  '<symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15ZM10 21h4"/></symbol>' +
   '<symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-6"/></symbol>' +
   '<symbol id="i-sortie" viewBox="0 0 24 24"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15 8l4 4-4 4M19 12H9"/></symbol>' +
   "</defs></svg>";
@@ -506,7 +539,7 @@ a.kpi:active{transform:scale(.98)}
 .nouveautes{padding-inline-start:20px;list-style:disc}.nouveautes li{margin:4px 0}
 summary{min-height:44px;padding:10px 0;cursor:pointer}
 .equipe label{font-weight:600}
-.equipe input:not([type=checkbox]):not([type=hidden]),.equipe select{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:0;border-radius:var(--r-petit);background:var(--gris-plein);color:var(--texte);font:inherit;font-weight:400}
+.equipe input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.equipe select{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:0;border-radius:var(--r-petit);background:var(--gris-plein);color:var(--texte);font:inherit;font-weight:400}
 .connexion{display:grid;gap:12px;padding:20px}
 .erreur{color:var(--rouge-texte);font-weight:600}
 #lieux-equipe{display:flex;flex-direction:column;gap:12px}
@@ -515,8 +548,8 @@ summary{min-height:44px;padding:10px 0;cursor:pointer}
 .form-lieu legend{float:left;width:100%;padding:0;font-weight:700}
 .form-lieu label{display:grid;gap:4px;font-size:.9375rem}
 .equipe .form-lieu fieldset input:not([type=checkbox]){background:var(--carte)}
-.form-lieu .case{display:flex;align-items:center;gap:10px;min-height:44px}
-.form-lieu .case input{width:22px;height:22px;margin:0;accent-color:var(--nuit)}
+.case{display:flex;align-items:center;gap:10px;min-height:44px}
+.case input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--nuit)}
 .jours{display:grid;grid-template-columns:3.2em 1fr;gap:6px 8px;align-items:center}.jours span{font-weight:600}
 .liste-lieux>li{padding-block:6px}
 summary.lieu-titre{font-weight:600}

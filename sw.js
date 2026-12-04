@@ -13,13 +13,14 @@
  * on la recopie donc sans redirection avant de la garder, et /index.html partage
  * l'entrée de /.
  */
-const VERSION = "paladines-v47.0";
+const VERSION = "paladines-v48.0";
 const CACHE_TUILES = "paladines-tuiles-2"; // nouveau nom : efface les tuiles CARTO refusées gardées en cache
 const MAX_TUILES = 600;
 // Plan des rues pour le guidage (≈ 1 Mo) : gardé à part, pour ne pas le retélécharger à chaque
 // mise à jour de l'appli ; revérifié à chaque nouvelle version (sans le retélécharger s'il n'a pas changé).
 const CACHE_PLAN = "paladines-plan";
 const PLAN = "data/chemins.json";
+const CACHE_ALERTES = "paladines-alertes"; // les notifications reçues, relues par l'appli même sans internet
 
 const FICHIERS = [
   "./",
@@ -79,9 +80,44 @@ async function sansRedirection(rep) {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== VERSION && k !== CACHE_TUILES && k !== CACHE_PLAN).map((k) => caches.delete(k))))
+      .then((cles) => Promise.all(cles.filter((k) => k !== VERSION && k !== CACHE_TUILES && k !== CACHE_PLAN && k !== CACHE_ALERTES).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+/* Notification reçue (functions/_notifs.js) : gardée sur le téléphone, puis affichée avec un texte neutre */
+let enGarde = Promise.resolve();
+self.addEventListener("push", (e) => {
+  let m;
+  try {
+    m = e.data.json();
+  } catch (err) {
+    m = { id: "info", texte: "Paladines", date: new Date().toISOString() };
+  }
+  // Au retour du réseau, plusieurs messages arrivent ensemble : gardés l'un après l'autre, sinon l'un efface l'autre
+  enGarde = enGarde.then(() => garderAlerte(m)).catch(() => {});
+  e.waitUntil(enGarde.then(() => self.registration.showNotification("Paladines", {
+    body: m.texte,
+    lang: m.langue,
+    dir: "auto",
+    tag: m.id,
+    icon: "icons/icon-192.png"
+  })));
+});
+
+async function garderAlerte(m) {
+  const cache = await caches.open(CACHE_ALERTES);
+  const avant = await cache.match("messages");
+  const liste = (avant ? await avant.json() : []).filter((x) => x.id !== m.id);
+  await cache.put("messages", new Response(JSON.stringify([m].concat(liste).slice(0, 10))));
+}
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then((pages) => {
+    const p = pages.find((x) => new URL(x.url).pathname !== "/equipe");
+    return p ? p.focus().then((x) => x.navigate("./#alertes")) : self.clients.openWindow("./#alertes");
+  }));
 });
 
 self.addEventListener("fetch", (e) => {

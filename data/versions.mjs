@@ -8,6 +8,16 @@
  */
 export const VERSIONS = [
   {
+    v: 48,
+    date: "2026-12-04",
+    titre: "Notifications",
+    nouveautes: [
+      "Dans « Infos pratiques » : des notifications à activer ou couper, sur trois sujets (grand froid et canicule, hébergement, lieux qui ouvrent ou ferment). Coupées au départ.",
+      "Les messages reçus restent lisibles dans l'appli, même sans internet. L'écran verrouillé ne montre rien de sensible.",
+      "Page de l'équipe : un onglet « Alertes » pour écrire un message. L'alerte météo part toute seule."
+    ]
+  },
+  {
     v: 47,
     date: "2026-12-03",
     titre: "Apparence d'avant",
