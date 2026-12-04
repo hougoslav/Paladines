@@ -7,6 +7,11 @@
 window.PALADINES_I18N = {
   fr: {
     nomLangue: "Français",
+    "entree_rdv": "Sur rendez-vous",
+    "entree_orientation": "Pas d'accueil direct : appelez",
+    "entree_tel": "Par téléphone",
+    "entree_jours": "Certains jours : voir la fiche",
+    "entree_fiche": "Pas d'accueil direct : voir la fiche",
     "alertesTitre": "Notifications",
     "alIntro": "Choisissez ce que vous voulez recevoir.",
     "al_meteo": "Grand froid et canicule",
@@ -508,6 +513,11 @@ window.PALADINES_I18N = {
 
   en: {
     nomLangue: "English",
+    "entree_rdv": "By appointment",
+    "entree_orientation": "No walk-ins: call first",
+    "entree_tel": "By phone",
+    "entree_jours": "Some days: see details",
+    "entree_fiche": "No walk-ins: see details",
     "alertesTitre": "Notifications",
     "alIntro": "Choose what you want to receive.",
     "al_meteo": "Severe cold and heatwaves",
@@ -997,6 +1007,11 @@ window.PALADINES_I18N = {
 
   ar: {
     nomLangue: "العربية",
+    "entree_rdv": "بموعد مسبق",
+    "entree_orientation": "لا استقبال مباشر: اتصلي",
+    "entree_tel": "عبر الهاتف",
+    "entree_jours": "في أيام معينة: انظري التفاصيل",
+    "entree_fiche": "لا استقبال مباشر: انظري التفاصيل",
     "alertesTitre": "الإشعارات",
     "alIntro": "اختاري ما تريدين تلقيه.",
     "al_meteo": "البرد الشديد وموجات الحر",
@@ -1485,6 +1500,11 @@ window.PALADINES_I18N = {
   },
   es: {
     "nomLangue": "Español",
+    "entree_rdv": "Con cita previa",
+    "entree_orientation": "Sin acogida directa: llame",
+    "entree_tel": "Por teléfono",
+    "entree_jours": "Algunos días: ver la ficha",
+    "entree_fiche": "Sin acogida directa: ver la ficha",
     "alertesTitre": "Notificaciones",
     "alIntro": "Elija lo que quiere recibir.",
     "al_meteo": "Frío intenso y olas de calor",
@@ -2017,6 +2037,11 @@ window.PALADINES_I18N = {
   },
   uk: {
     "nomLangue": "Українська",
+    "entree_rdv": "За записом",
+    "entree_orientation": "Без прямого прийому: зателефонуйте",
+    "entree_tel": "Телефоном",
+    "entree_jours": "У певні дні: див. сторінку",
+    "entree_fiche": "Без прямого прийому: див. сторінку",
     "alertesTitre": "Сповіщення",
     "alIntro": "Оберіть, що Ви хочете отримувати.",
     "al_meteo": "Сильний мороз і спека",
@@ -2549,6 +2574,11 @@ window.PALADINES_I18N = {
   },
   ro: {
     "nomLangue": "Română",
+    "entree_rdv": "Cu programare",
+    "entree_orientation": "Fără primire directă: sunați",
+    "entree_tel": "Prin telefon",
+    "entree_jours": "În anumite zile: vedeți fișa",
+    "entree_fiche": "Fără primire directă: vedeți fișa",
     "alertesTitre": "Notificări",
     "alIntro": "Alegeți ce doriți să primiți.",
     "al_meteo": "Ger și caniculă",
@@ -3081,6 +3111,11 @@ window.PALADINES_I18N = {
   },
   fa: {
     "nomLangue": "دری",
+    "entree_rdv": "با وقت قبلی",
+    "entree_orientation": "پذیرش مستقیم نیست: زنگ بزنید",
+    "entree_tel": "از طریق تیلفون",
+    "entree_jours": "بعضی روزها: جزئیات را ببینید",
+    "entree_fiche": "پذیرش مستقیم نیست: جزئیات را ببینید",
     "alertesTitre": "اطلاعیه‌ها",
     "alIntro": "انتخاب کنید چه چیزی دریافت کنید.",
     "al_meteo": "سرمای شدید و گرمای شدید",
@@ -3613,6 +3648,11 @@ window.PALADINES_I18N = {
   },
   ps: {
     "nomLangue": "پښتو",
+    "entree_rdv": "د وخت په اخیستلو",
+    "entree_orientation": "مستقیم نه مني: زنګ ووهئ",
+    "entree_tel": "د تلیفون له لارې",
+    "entree_jours": "ځینې ورځې: تفصیل وګورئ",
+    "entree_fiche": "مستقیم نه مني: تفصیل وګورئ",
     "alertesTitre": "خبرتیاوې",
     "alIntro": "وټاکئ چې څه ترلاسه کول غواړئ.",
     "al_meteo": "سخته سړه او سخته ګرمي",
@@ -4145,6 +4185,11 @@ window.PALADINES_I18N = {
   },
   ti: {
     "nomLangue": "ትግርኛ",
+    "entree_rdv": "ብቖጸራ",
+    "entree_orientation": "ቀጥታዊ ምቕባል የለን፡ ደውሊ",
+    "entree_tel": "ብተሌፎን",
+    "entree_jours": "ገለ መዓልታት፡ ዝርዝር ርኣዪ",
+    "entree_fiche": "ቀጥታዊ ምቕባል የለን፡ ዝርዝር ርኣዪ",
     "alertesTitre": "መፍለጢታት",
     "alIntro": "እንታይ ክትቅበሊ ከም እትደልዪ ምረጺ።",
     "al_meteo": "ብርቱዕ ቁሪን ሙቐትን",

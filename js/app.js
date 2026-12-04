@@ -241,7 +241,7 @@
       return { ouvert: false, classe: "ferme", texte: t("fermeTemp") + (l.fermeTemp.jusqu ? " · " + t("jusquau", { date: formatDate(l.fermeTemp.jusqu) }) : "") };
     }
     if (l.horaires === "24/7") return { ouvert: true, classe: "ouvert", texte: t("h24") };
-    if (!l.horaires) return { ouvert: null, classe: "inconnu", texte: t("horairesInconnus") };
+    if (!l.horaires) return { ouvert: null, classe: "inconnu", texte: t(l.entree ? "entree_" + l.entree : "horairesInconnus") }; // sans heures d'ouverture : comment on y accède
 
     const jour = maintenant.getDay();
     const m = maintenant.getHours() * 60 + maintenant.getMinutes();
@@ -1951,7 +1951,7 @@
     let horaires;
     if (l.horaires === "24/7") horaires = "<p>" + esc(t("h24")) + "</p>";
     else if (!l.horaires) {
-      horaires = "<p>" + esc(t("horairesInconnus")) + "</p>" + (l.horairesTexte ? '<p class="aide">' + esc(t("horairesSource")) + " : " + esc(l.horairesTexte) + "</p>" : "");
+      horaires = "<p>" + esc(t(l.entree ? "entree_" + l.entree : "horairesInconnus")) + "</p>" + (l.horairesTexte ? '<p class="aide">' + esc(t("horairesSource")) + " : " + esc(l.horairesTexte) + "</p>" : "");
     } else {
       horaires = '<table class="horaires"><tbody>' + SEMAINE.map((j) =>
         "<tr" + (j === aujourdhui ? ' class="auj"' : "") + '><th scope="row">' + esc(t("jours")[j]) + (j === aujourdhui ? " · " + esc(t("aujourdhui")) : "") +

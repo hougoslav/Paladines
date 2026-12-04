@@ -55,6 +55,8 @@ v47 : retour à l'apparence de la v43 (listes, « En ce moment », rond de langu
 
 v48 : notifications (Web Push), coupées au départ, page `#alertes` (trois sujets) ; `functions/_notifs.js` (clés, chiffrement, envoi, alerte météo vérifiée quand un téléphone ouvre l'appli l'après-midi), `functions/api/alertes.js` (inscription), onglet « Alertes » de `/equipe`. Texte des notifications fixe et neutre, traduit dans `_notifs.js` ; le détail de l'équipe ne s'affiche que dans l'appli. Seule donnée gardée par téléphone : l'adresse technique d'envoi, les sujets et la langue (`abo:` dans le KV), effacés quand tout est coupé ou après 180 jours. Ne jamais y lier les lieux gardés.
 
+v49 : horaires complétés (annuaire service-public, sites officiels) ; champ `entree` des lieux sans heures d'ouverture (`rdv`, `orientation`, `tel`, `jours`, `fiche`) affiché à la place de « Horaires : appeler avant » ; filtre « À appeler » dans l'onglet « Lieux » de `/equipe`. L'annuaire de la Ville de Lille ne publie presque pas d'horaires : les lieux restants demandent un appel.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.
