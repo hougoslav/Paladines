@@ -94,6 +94,17 @@ export async function onRequestPost({ request, env }) {
     return versEquipe(null, "alertes", "envoye");
   }
 
+  // Onglet « Statistiques » : remettre tous les compteurs de visites à zéro
+  if (action === "remettre-visites") {
+    let curseur;
+    do {
+      const p = await env.SIGNALEMENTS.list({ prefix: "visites:", cursor: curseur });
+      await Promise.all(p.keys.map((k) => env.SIGNALEMENTS.delete(k.name)));
+      curseur = p.list_complete ? null : p.cursor;
+    } while (curseur);
+    return versEquipe(null, "statistiques");
+  }
+
   const cle = f.get("cle");
   if (typeof cle !== "string" || PREFIXES.some((x) => cle.indexOf(x) === 0)) return versEquipe();
   if (action === "supprimer") {
@@ -415,7 +426,8 @@ function htmlVisites(visites) {
       '<td><span class="barre-zone"><span class="barre" style="width:' + (x.n ? Math.max(1, Math.round((x.n / max) * 100)) : 0) + '%"></span></span>' +
       '<span class="nb">' + x.n.toLocaleString("fr-FR") + "</span></td></tr>"
     ).join("") +
-    "</tbody></table>"
+    "</tbody></table>" +
+    bouton("remettre-visites", "", "Remettre les visites à zéro", "danger", "Effacer le nombre de visites de tous les mois ? Les chiffres ne pourront pas être retrouvés.")
   );
 }
 
