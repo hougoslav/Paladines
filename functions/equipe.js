@@ -471,7 +471,9 @@ function page(onglet, nbSignalements, corps) {
   return debut(r.libelle, sous, icone(r.icone)) +
     '<main class="feuille feuille--etroite">' + corps +
     '<form method="post" class="sortie"><input type="hidden" name="action" value="deconnexion">' +
-    '<button type="submit" class="bouton bouton--gris">' + icone("i-sortie") + "Se déconnecter</button></form></main>" +
+    '<button type="submit" class="bouton bouton--gris">' + icone("i-sortie") + "Se déconnecter</button></form>" +
+    // Ouverte depuis l'appli installée (sans barre d'adresse) : de quoi y revenir
+    '<p class="sortie"><a class="bouton bouton--gris" href="/">Retour à l\'appli</a></p></main>' +
     '<nav class="onglets" aria-label="Rubriques">' + ONGLETS.map(lien).join("") + "</nav>" +
     // Noms des lieux et formulaires de l'onglet « Lieux » : dessinés dans le navigateur avec /data/lieux.js
     '<script src="/data/lieux.js"></script><script src="/js/i18n.js"></script><script src="/js/equipe.js"></script>' +
