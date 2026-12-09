@@ -47,7 +47,7 @@ export async function onRequestGet({ request, env }) {
   const { signalements, visites, avis, corrections, ajouts } = await toutLire(env.SIGNALEMENTS);
   const aTraiter = signalements.filter((x) => !x.s.traite);
   const traites = signalements.filter((x) => x.s.traite).sort((a, b) => (a.s.traite < b.s.traite ? 1 : -1));
-  const corps = onglet === "statistiques" ? htmlStatistiques(visites, aTraiter.length, traites.length, avis)
+  const corps = onglet === "statistiques" ? htmlStatistiques(visites, aTraiter.length, traites.length, avis, sansVisite(request))
     : onglet === "lieux" ? htmlLieux(corrections, ajouts, new URL(request.url).searchParams.get("ok"))
     : onglet === "alertes" ? htmlAlertes(await lireEtat(env.SIGNALEMENTS), new URL(request.url).searchParams.get("ok"))
     : onglet === "historique" ? htmlHistorique(traites, signalements.length)
@@ -94,6 +94,11 @@ export async function onRequestPost({ request, env }) {
     return versEquipe(null, "alertes", "envoye");
   }
 
+  // Onglet « Statistiques » : ce téléphone n'augmente plus le compteur (cookie lu par api/visite.js)
+  if (action === "bloquer-visites" || action === "compter-visites") {
+    const bloquer = action === "bloquer-visites";
+    return versEquipe(COOKIE_SANS_VISITE + "=" + (bloquer ? "1; Max-Age=31536000" : "; Max-Age=0") + "; Path=/; HttpOnly; Secure; SameSite=Lax", "statistiques");
+  }
   // Onglet « Statistiques » : remettre tous les compteurs de visites à zéro
   if (action === "remettre-visites") {
     let curseur;
@@ -347,14 +352,14 @@ function lireAjout(f) {
 }
 
 /* ---------- Onglet « Statistiques » ---------- */
-function htmlStatistiques(visites, nbATraiter, nbTraites, avis) {
+function htmlStatistiques(visites, nbATraiter, nbTraites, avis, bloque) {
   const actuelle = VERSIONS[0];
   return (
     htmlChiffresCles(visites, nbATraiter, nbTraites, actuelle) +
     "<h2>Ce lieu vous a aidée ?</h2>" + htmlAvis(avis) +
     "<h2>Ce que la v" + actuelle.v + " apporte</h2>" +
     '<div class="carte carte--actuelle">' + htmlVersion(actuelle, true) + "</div>" +
-    "<h2>Visites par mois</h2>" + htmlVisites(visites) +
+    "<h2>Visites par mois</h2>" + htmlVisites(visites, bloque) +
     "<h2>Versions précédentes</h2>" +
     '<ul class="cartes">' + VERSIONS.slice(1).map((v) => "<li><details><summary>" + resumeVersion(v) + "</summary>" + listeNouveautes(v) + "</details></li>").join("") + "</ul>"
   );
@@ -404,7 +409,7 @@ function listeNouveautes(v) {
   return "<ul class=\"nouveautes\">" + v.nouveautes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>";
 }
 
-function htmlVisites(visites) {
+function htmlVisites(visites, bloque) {
   // Les 12 derniers mois, du plus récent au plus ancien, mois sans visite compris
   const [a, m] = moisParis(new Date()).split("-").map(Number);
   const mois = [];
@@ -427,6 +432,8 @@ function htmlVisites(visites) {
       '<span class="nb">' + x.n.toLocaleString("fr-FR") + "</span></td></tr>"
     ).join("") +
     "</tbody></table>" +
+    '<p class="discret">' + (bloque ? "Les visites de ce téléphone ne sont pas comptées." : "Pendant vos tests, bloquez le compteur pour ce téléphone.") + "</p>" +
+    bouton(bloque ? "compter-visites" : "bloquer-visites", "", bloque ? "Compter à nouveau mes visites" : "Ne pas compter mes visites", "gris") +
     bouton("remettre-visites", "", "Remettre les visites à zéro", "danger", "Effacer le nombre de visites de tous les mois ? Les chiffres ne pourront pas être retrouvés.")
   );
 }
@@ -582,6 +589,8 @@ summary.lieu-titre{font-weight:600}
  * Cookie « expiration.signature » : la signature HMAC-SHA256 de l'expiration, avec le mot
  * de passe comme clé. Rien n'est stocké côté serveur. */
 const NOM_COOKIE = "paladines_equipe";
+const COOKIE_SANS_VISITE = "paladines_sans_visite";
+const sansVisite = (request) => /(?:^|;\s*)paladines_sans_visite=1(?:;|$)/.test(request.headers.get("cookie") || "");
 const DUREE_SESSION = 60 * 60 * 24 * 90; // 90 jours
 
 async function signer(env, texte) {
