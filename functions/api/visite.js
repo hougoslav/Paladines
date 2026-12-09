@@ -6,8 +6,10 @@
  * ni adresse IP, ni position, ni identifiant, ni page vue. Le total est montré sur /equipe.
  * Deux visites à la même seconde peuvent n'en compter qu'une : les chiffres sont approximatifs.
  */
-export async function onRequestPost({ env }) {
-  if (env.SIGNALEMENTS) {
+export async function onRequestPost({ request, env }) {
+  // Téléphone bloqué depuis /equipe (tests de l'équipe) : visite non comptée
+  const bloque = /(?:^|;\s*)paladines_sans_visite=1(?:;|$)/.test(request.headers.get("cookie") || "");
+  if (env.SIGNALEMENTS && !bloque) {
     const cle = "visites:" + moisParis(new Date());
     try {
       const n = parseInt(await env.SIGNALEMENTS.get(cle), 10) || 0;
