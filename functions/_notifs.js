@@ -15,7 +15,7 @@ const METEO = "https://api.open-meteo.com/v1/forecast?latitude=50.63&longitude=3
 const PAR_LOT = 25; // Cloudflare gratuit : 50 envois et 10 ms de calcul au plus par appel
 export const DUREE_ABO = 60 * 60 * 24 * 180;
 export const SUJETS = ["meteo", "hebergement", "lieux"];
-export const LANGUES = ["fr", "en", "ar", "es", "ro", "uk", "fa", "ps", "ti"];
+export const LANGUES = ["fr", "en", "ar", "es", "it", "ro", "uk", "fa", "ps", "ti"];
 
 const TEXTES = {
   gel: {
@@ -23,6 +23,7 @@ const TEXTES = {
     en: "Very cold tonight. Open the app for information.",
     ar: "برد شديد الليلة. افتحي التطبيق لمعرفة المزيد.",
     es: "Mucho frío esta noche. Abra la aplicación para más información.",
+    it: "Molto freddo stanotte. Apra l'app per informazioni.",
     ro: "Ger puternic la noapte. Deschideți aplicația pentru informații.",
     uk: "Сьогодні вночі сильний мороз. Відкрийте застосунок, щоб дізнатися більше.",
     fa: "امشب هوا بسیار سرد است. برای معلومات، اپ را باز کنید.",
@@ -34,6 +35,7 @@ const TEXTES = {
     en: "Very hot tomorrow. Open the app for information.",
     ar: "حر شديد غدًا. افتحي التطبيق لمعرفة المزيد.",
     es: "Mucho calor mañana. Abra la aplicación para más información.",
+    it: "Molto caldo domani. Apra l'app per informazioni.",
     ro: "Caniculă mâine. Deschideți aplicația pentru informații.",
     uk: "Завтра сильна спека. Відкрийте застосунок, щоб дізнатися більше.",
     fa: "فردا هوا بسیار گرم است. برای معلومات، اپ را باز کنید.",
@@ -45,6 +47,7 @@ const TEXTES = {
     en: "New information. Open the app to read it.",
     ar: "معلومة جديدة. افتحي التطبيق لقراءتها.",
     es: "Nueva información. Abra la aplicación para leerla.",
+    it: "Nuova informazione. Apra l'app per leggerla.",
     ro: "Informație nouă. Deschideți aplicația pentru a o citi.",
     uk: "Нова інформація. Відкрийте застосунок, щоб прочитати.",
     fa: "معلومات جدید. برای خواندن، اپ را باز کنید.",
