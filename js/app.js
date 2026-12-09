@@ -18,15 +18,15 @@
    * ===================================================================== */
   const D = window.PALADINES_DATA;
   const TR = window.PALADINES_I18N;
-  const LANGUES = ["fr", "en", "ar", "es", "ro", "uk", "fa", "ps", "ti"];
+  const LANGUES = ["fr", "en", "ar", "es", "it", "ro", "uk", "fa", "ps", "ti"];
   const DROITE_A_GAUCHE = ["ar", "fa", "ps"]; // arabe, dari, pachto
   const JOURS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"]; // index = Date#getDay()
   const SEMAINE = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
   const FERME_BIENTOT_MIN = 30;
   const CRITERES = ["femmes", "enfants", "animaux", "inconditionnel", "sansRdv", "gratuit", "pmr"];
   // Chiffres latins partout (numéros, heures, distances) : les mêmes que sur les affiches et les téléphones
-  const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-u-nu-latn", es: "es-ES", ro: "ro-RO", uk: "uk-UA", fa: "fa-AF-u-nu-latn", ps: "ps-AF-u-nu-latn", ti: "ti-ER" };
-  const VOIX = { fr: "fr-FR", en: "en-GB", ar: "ar-SA", es: "es-ES", ro: "ro-RO", uk: "uk-UA", fa: "fa-IR", ps: "ps-AF", ti: "ti-ER" };
+  const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-u-nu-latn", es: "es-ES", it: "it-IT", ro: "ro-RO", uk: "uk-UA", fa: "fa-AF-u-nu-latn", ps: "ps-AF-u-nu-latn", ti: "ti-ER" };
+  const VOIX = { fr: "fr-FR", en: "en-GB", ar: "ar-SA", es: "es-ES", it: "it-IT", ro: "ro-RO", uk: "uk-UA", fa: "fa-IR", ps: "ps-AF", ti: "ti-ER" };
   // Écran d'ordinateur : menu en haut, carte à côté des listes
   const BUREAU = window.matchMedia ? window.matchMedia("(min-width: 1024px)") : { matches: false };
 
@@ -1479,8 +1479,6 @@
       '<ul class="grille">' + tuiles + "</ul>" +
       '<a class="lien-toutes" href="#rubrique-toutes">' + esc(t("fam_toutes")) + icone("i-chevron", "chevron") + "</a></section>" +
       "</div>" +
-      '<a class="carte-junia" href="#qui"><img src="img/junia-blanc.png" alt="' + esc(t("juniaAlt")) + '">' +
-      '<span><strong>' + esc(t("projetJunia")) + "</strong><small>" + esc(t("quiTitre")) + "</small></span>" + icone("i-chevron", "chevron") + "</a>" +
       '<p class="note-bas">' + esc(t("prototype")) + "<br>" + esc(t("donneesDu", { date: formatDate(D.majDonnees) })) + "</p>" +
       "</div>"
     );
@@ -1690,13 +1688,7 @@
     montrer(depart);
   }
 
-  /* ---------- Proposer d'installer l'appli ---------- */
-  function htmlInstallation() {
-    if (estInstallee()) return '<p class="ok">' + icone("i-check") + esc(t("installee")) + "</p>";
-    if (etat.installation) return '<button type="button" class="bouton bouton--nuit" data-action="installer">' + icone("i-installer") + esc(t("installer")) + "</button>";
-    return '<a class="bouton bouton--nuit" href="#installer">' + icone("i-installer") + esc(t("instVoir")) + "</a>";
-  }
-
+  /* ---------- Installer l'appli ---------- */
   function estAndroid() {
     return /android/i.test(navigator.userAgent);
   }
@@ -2114,6 +2106,9 @@
   };
 
   function vueInfos(ouvrir) {
+    const junia =
+      '<a class="carte-junia" href="#qui"><img src="img/junia-blanc.png" alt="' + esc(t("juniaAlt")) + '">' +
+      '<span><strong>' + esc(t("projetJunia")) + "</strong><small>" + esc(t("quiTitre")) + "</small></span>" + icone("i-chevron", "chevron") + "</a>";
     const actions = (f) => {
       const x = FICHES[f.id] || {};
       const liens = (x.tel || []).map((n) => '<a class="bouton bouton--vert bouton--petit" href="' + telLien(n) + '">' + icone("i-tel") + esc(t("appeler")) + ' <span dir="ltr">' + n + "</span></a>")
@@ -2123,12 +2118,12 @@
       if (x.aide) liens.push('<a class="bouton bouton--rouge bouton--petit" href="#aide">' + icone("i-bouclier") + esc(t("aideBouton")) + "</a>");
       return liens.length ? '<div class="boutons">' + liens.join("") + "</div>" : "";
     };
+    // Une seule entrée par page : la langue et l'effacement sont dans « Réglages », le projet sur la carte JUNIA
     const plus = [
-      ["#qui", "i-coeur", t("quiTitre")],
       ["#favoris", "i-etoile", t("favorisTitre")],
       ["#alertes", "i-cloche", t("alertesTitre")],
-      ["#reglages", "i-globe", t("langue") + " · " + TR[etat.langue].nomLangue],
       ["#installer", "i-installer", t("installerCourt")],
+      ["#reglages", "i-reglages", t("reglages") + " · " + TR[etat.langue].nomLangue],
       ["#signaler", "i-drapeau", t("signalerProbleme")],
       ["#apropos", "i-info", t("apropos")]
     ];
@@ -2145,6 +2140,7 @@
       ).join("") + "</div>" +
       '<h2 class="titre-section">' + esc(t("plus")) + "</h2>" +
       '<nav class="carte liens">' + plus.map((p) => '<a href="' + p[0] + '">' + icone(p[1]) + "<span>" + esc(p[2]) + "</span>" + icone("i-chevron", "chevron") + "</a>").join("") + "</nav>" +
+      junia +
       "</div>"
     );
   }
@@ -2273,7 +2269,6 @@
       LANGUES.map((l) => '<button type="button" class="langue" data-action="langue" data-valeur="' + l + '" lang="' + l + '"' + (DROITE_A_GAUCHE.indexOf(l) !== -1 ? ' dir="rtl"' : "") + ' aria-pressed="' + (etat.langue === l) + '">' +
         "<span>" + esc(TR[l].nomLangue) + "</span>" + (etat.langue === l ? icone("i-check") : "") + "</button>").join("") +
       "</div></section>" +
-      '<section class="carte bloc" id="installer"><h2>' + esc(t("installer")) + '</h2><p class="aide">' + esc(t("installerAide")) + "</p>" + htmlInstallation() + "</section>" +
       htmlOuvrirTelephone() +
       '<section class="carte bloc"><h2>' + esc(t("effacer")) + '</h2><p class="aide">' + esc(t("effacerAide")) + "</p>" +
       '<div class="effacer"><button type="button" class="bouton bouton--gris bouton--danger" data-action="effacer">' + esc(t("effacerBouton")) + "</button>" +

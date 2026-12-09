@@ -8,6 +8,16 @@
  */
 export const VERSIONS = [
   {
+    v: 50,
+    date: "2026-12-09",
+    titre: "Italien et Infos pratiques plus claires",
+    nouveautes: [
+      "L'appli existe maintenant en italien : 10 langues en tout.",
+      "« Infos pratiques » : une seule entrée par page (la langue est dans « Réglages »), et la carte « Un projet étudiant JUNIA » y est rangée, au lieu de l'accueil.",
+      "« Mes lieux gardés » devient « Mes lieux favoris »."
+    ]
+  },
+  {
     v: 49,
     date: "2026-12-04",
     titre: "Horaires complétés",
