@@ -2295,7 +2295,7 @@
       "<h2>Outils</h2>" +
       '<div class="boutons"><a class="bouton bouton--nuit" href="affiche.html">' + icone("i-qr") + "Créer une affiche avec QR code</a>" +
       '<a class="bouton bouton--gris" href="pro.html">' + icone("i-info") + "Guide pour les professionnelles</a>" +
-      '<a class="bouton bouton--gris" href="/equipe" target="_blank" rel="noopener">' + icone("i-drapeau") + "Espace de l'équipe</a></div>" +
+      '<a class="bouton bouton--gris" href="/equipe">' + icone("i-drapeau") + "Espace de l'équipe</a></div>" +
       "<p class=\"aide\">Espace de l'équipe : signalements, corrections des lieux, statistiques (mot de passe demandé). Les questions à trancher et la feuille de route sont dans <code>docs/IDEES.md</code> ; la liste des lieux et leurs sources dans <code>docs/LIEUX-LILLE.md</code>.</p>" +
       "</article></div>"
     );
