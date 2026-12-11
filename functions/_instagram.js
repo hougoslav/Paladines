@@ -3,7 +3,7 @@
  * Clé : secret INSTAGRAM_TOKEN dans Cloudflare (utilisateur système « paladines-bot » du portefeuille
  * Meta « Paladines », sans expiration). Elle ne quitte jamais le serveur.
  * Les visuels de la semaine sont décrits dans /instagram/lot.json :
- *   { "semaine": "2026-W51", "items": [ { "id": "w51-1", "type": "story" ou "post",
+ *   { "semaine": "2026-W51", "items": [ { "id": "w51-1", "type": "story", "post" ou "carousel" (avec "images": [...]),
  *     "image": "/instagram/2026-W51/1.jpg", "legende": "…", "quand": "2026-12-15" } ] }
  * Images en JPEG (Instagram refuse le PNG), servies par le site. L'avis de l'équipe sur chaque visuel
  * est gardé dans le KV sous « insta:<id> » : { statut: "publie" | "changer" | "erreur", note, media, date }.
@@ -32,10 +32,18 @@ export async function derniersPosts(env) {
 
 // Publie tout de suite un visuel du lot ; renvoie l'identifiant Instagram de la publication
 export async function publierVisuel(env, item, origine) {
-  const p = { image_url: new URL(item.image, origine).href };
-  if (item.type === "story") p.media_type = "STORIES";
-  else p.caption = item.legende || "";
-  const c = await graph(env, COMPTE + "/media", p, true);
+  let c;
+  if (item.type === "carousel") {
+    // Une image après l'autre (dans l'ordre), puis le carrousel qui les réunit
+    const enfants = [];
+    for (const img of item.images) enfants.push((await graph(env, COMPTE + "/media", { image_url: new URL(img, origine).href, is_carousel_item: "true" }, true)).id);
+    c = await graph(env, COMPTE + "/media", { media_type: "CAROUSEL", children: enfants.join(","), caption: item.legende || "" }, true);
+  } else {
+    const p = { image_url: new URL(item.image, origine).href };
+    if (item.type === "story") p.media_type = "STORIES";
+    else p.caption = item.legende || "";
+    c = await graph(env, COMPTE + "/media", p, true);
+  }
   // Instagram met quelques secondes à récupérer l'image : réessayer tant qu'elle n'est pas prête
   for (let i = 0; ; i++) {
     try {

@@ -1,5 +1,21 @@
 [
   {
+    "id": "w51-i1",
+    "type": "story",
+    "quand": "2026-12-15",
+    "modele": "titre",
+    "texte": "Ici, on parle des *femmes à la rue*.",
+    "sous": "Celles qu'on ne voit pas, à Lille et ailleurs."
+  },
+  {
+    "id": "w51-i2",
+    "type": "story",
+    "quand": "2026-12-15",
+    "modele": "titre",
+    "texte": "Chaque semaine : *une question*, *un chiffre*, *une réalité*.",
+    "sous": "Pour ouvrir les yeux. Restez."
+  },
+  {
     "id": "w51-q1",
     "type": "story",
     "quand": "2026-12-15",
@@ -16,22 +32,35 @@
       "couleur": 1
     },
     "chiffre": "120 000",
-    "texte": "Une personne sans domicile sur trois est une femme.",
+    "texte": "Une personne sans domicile sur trois.",
     "source": "Sénat, « Femmes sans abri, la face cachée de la rue », octobre 2024."
   },
   {
-    "id": "w51-p1",
-    "type": "post",
+    "id": "w51-c1",
+    "type": "carousel",
     "quand": "2026-12-16",
-    "modele": "reponse",
-    "picto": {
-      "n": 5,
-      "couleur": 1,
-      "fantome": true
-    },
-    "texte": "Elles sont là. Pour échapper aux violences, elles se cachent.",
-    "source": "Sénat, « Femmes sans abri, la face cachée de la rue », octobre 2024.",
-    "legende": "Pourquoi voit-on si peu de femmes à la rue ? Parce qu'elles se cachent.\n\nPour échapper aux violences, beaucoup bougent sans arrêt, dorment dans les transports, aux urgences, dans une voiture ou chez quelqu'un qui leur demande quelque chose en échange. Elles passent souvent sous les radars, y compris lors des comptages.\n\nSource : Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024.\n\n#FemmesSansAbri #SansAbri #Précarité #Lille #Sensibilisation #ViolencesFaitesAuxFemmes"
+    "legende": "Pourquoi voit-on si peu de femmes à la rue ? Parce qu'elles se cachent.\n\nPour échapper aux violences, beaucoup bougent sans arrêt, dorment dans les transports, aux urgences, dans une voiture ou chez quelqu'un qui leur demande quelque chose en échange. Elles passent souvent sous les radars, y compris lors des comptages.\n\nSource : Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024.\n\n#FemmesSansAbri #SansAbri #Précarité #Lille #Sensibilisation #ViolencesFaitesAuxFemmes",
+    "slides": [
+      {
+        "modele": "titre",
+        "texte": "Pourquoi voit-on si peu de *femmes* à la rue ?"
+      },
+      {
+        "modele": "reponse",
+        "picto": {
+          "n": 5,
+          "couleur": 1,
+          "fantome": true
+        },
+        "texte": "Elles se cachent, pour échapper aux violences.",
+        "source": "Sénat, « Femmes sans abri, la face cachée de la rue », octobre 2024."
+      },
+      {
+        "modele": "titre",
+        "texte": "Les voir, c'est *déjà* les aider.",
+        "sous": "Partagez ce post."
+      }
+    ]
   },
   {
     "id": "w51-q2",
@@ -51,15 +80,31 @@
     "source": "UNICEF France et FAS, baromètre des enfants à la rue, nuit du 18 au 19 août 2025."
   },
   {
-    "id": "w51-p2",
-    "type": "post",
+    "id": "w51-c2",
+    "type": "carousel",
     "quand": "2026-12-18",
-    "modele": "reponse",
-    "sombre": true,
-    "chiffre": "927",
-    "couleur": "#ffffff",
-    "texte": "personnes sans domicile mortes en 2025.",
-    "source": "Collectif Les Morts de la Rue, rapport sur l'année 2025, publié en 2026.",
-    "legende": "927. C'est le nombre de personnes sans domicile mortes en France en 2025, recensées par le collectif Les Morts de la Rue. Et ce n'est que la partie connue.\n\nEn moyenne, elles avaient 49 ans : environ trente ans de moins que le reste de la population. 14 % étaient des femmes, plus qu'avant.\n\nLe 21 décembre, la nuit la plus longue de l'année, des hommages ont lieu partout en France.\n\nSource : Collectif Les Morts de la Rue, rapport 2025 (publié en 2026).\n\n#MortsDeLaRue #SansAbri #Précarité #Hommage #Lille"
+    "legende": "927. C'est le nombre de personnes sans domicile mortes en France en 2025, recensées par le collectif Les Morts de la Rue. Et ce n'est que la partie connue.\n\nEn moyenne, elles avaient 49 ans : environ trente ans de moins que le reste de la population. 14 % étaient des femmes, plus qu'avant.\n\nLe 21 décembre, la nuit la plus longue de l'année, des hommages ont lieu partout en France.\n\nSource : Collectif Les Morts de la Rue, rapport 2025 (publié en 2026).\n\n#MortsDeLaRue #SansAbri #Précarité #Hommage #Lille",
+    "slides": [
+      {
+        "modele": "reponse",
+        "sombre": true,
+        "chiffre": "927",
+        "couleur": "#ffffff",
+        "texte": "personnes sans domicile mortes en 2025.",
+        "source": "Collectif Les Morts de la Rue, rapport sur l'année 2025, publié en 2026."
+      },
+      {
+        "modele": "reponse",
+        "sombre": true,
+        "chiffre": "49 ans",
+        "couleur": "#ff7ab8",
+        "texte": "l'âge moyen. 30 ans de moins que la moyenne.",
+        "source": "Collectif Les Morts de la Rue, rapport sur l'année 2025, publié en 2026."
+      },
+      {
+        "modele": "titre",
+        "texte": "Le 21 décembre, *on se souvient* d'elles et d'eux."
+      }
+    ]
   }
 ]

@@ -359,8 +359,9 @@ async function htmlInstagram(env, request) {
       '<label for="note-' + esc(i.id) + '">Ce qu\'il faut changer</label>' +
       '<textarea id="note-' + esc(i.id) + '" name="note" rows="2" maxlength="500" required></textarea>' +
       '<button type="submit" class="bouton bouton--gris">Demander un changement</button></form>';
-    return '<li><p class="discret">' + (i.type === "story" ? "Story" : "Publication") + (i.quand ? " · à publier le " + esc(dateCourte(i.quand)) : "") + "</p>" +
-      '<img class="insta-visuel' + (i.type === "story" ? " insta-visuel--story" : "") + '" src="' + esc(i.image) + '" alt="" loading="lazy">' +
+    return '<li><p class="discret">' + (i.type === "story" ? "Story" : i.type === "carousel" ? "Carrousel · " + i.images.length + " images" : "Publication") + (i.quand ? " · à publier le " + esc(dateCourte(i.quand)) : "") + "</p>" +
+      (i.images ? '<div class="insta-carrousel">' + i.images.map((im) => '<img class="insta-visuel" src="' + esc(im) + '" alt="" loading="lazy">').join("") + "</div>"
+        : '<img class="insta-visuel' + (i.type === "story" ? " insta-visuel--story" : "") + '" src="' + esc(i.image) + '" alt="" loading="lazy">') +
       (i.legende && i.type !== "story" ? "<blockquote>" + esc(i.legende) + "</blockquote>" : "") + etat + actions + "</li>";
   };
   const bilan = infos.erreur
@@ -669,6 +670,8 @@ const CSS = `
 .equipe .carte{padding:16px}
 .insta-visuel{display:block;width:100%;max-width:360px;margin:8px auto;border-radius:12px;aspect-ratio:4/5;object-fit:cover;background:#e5e5ea}
 .insta-visuel--story{aspect-ratio:9/16;max-width:240px}
+.insta-carrousel{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.insta-carrousel .insta-visuel{flex:0 0 82%;margin:8px 0;scroll-snap-align:start}
 .discret{color:var(--texte-2);font-size:.9375rem}
 .cartes{display:flex;flex-direction:column;gap:10px}
 .cartes>li{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--r);background:var(--carte);box-shadow:var(--ombre)}
