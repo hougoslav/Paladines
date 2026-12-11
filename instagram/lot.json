@@ -2,31 +2,45 @@
   "semaine": "2026-W51",
   "items": [
     {
-      "id": "w51-1",
-      "type": "post",
+      "id": "w51-q1",
+      "type": "story",
       "image": "/instagram/2026-W51/1.jpg",
-      "legende": "Il fait froid à Lille cette semaine. Si vous n'avez pas d'endroit où dormir, appelez le 115 : c'est gratuit, jour et nuit.\n\nLes lieux pour se réchauffer, manger ou se laver sont sur Paladines, l'appli gratuite pour les femmes à la rue à Lille, Roubaix et Tourcoing. Lien en bio.\n\nPartagez : ça peut aider quelqu'un près de vous.\n\n#Lille #GrandFroid #115 #SansAbri #Solidarité #LilleMétropole",
+      "legende": "",
       "quand": "2026-12-15"
     },
     {
-      "id": "w51-2",
+      "id": "w51-r1",
       "type": "story",
       "image": "/instagram/2026-W51/2.jpg",
       "legende": "",
+      "quand": "2026-12-15"
+    },
+    {
+      "id": "w51-p1",
+      "type": "post",
+      "image": "/instagram/2026-W51/3.jpg",
+      "legende": "Pourquoi voit-on si peu de femmes à la rue ? Parce qu'elles se cachent.\n\nPour échapper aux violences, beaucoup bougent sans arrêt, dorment dans les transports, aux urgences, dans une voiture ou chez quelqu'un qui leur demande quelque chose en échange. Elles passent souvent sous les radars, y compris lors des comptages.\n\nSource : Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024.\n\n#FemmesSansAbri #SansAbri #Précarité #Lille #Sensibilisation #ViolencesFaitesAuxFemmes",
       "quand": "2026-12-16"
     },
     {
-      "id": "w51-3",
-      "type": "post",
-      "image": "/instagram/2026-W51/3.jpg",
-      "legende": "Paladines, c'est une appli gratuite pour les femmes à la rue à Lille, Roubaix et Tourcoing : les lieux pour dormir, manger, se laver, se soigner ou être écoutée, ouverts maintenant et près d'elles.\n\nSans compte, en 9 langues, même hors connexion. Lien en bio.\n\nVous travaillez dans une association ? Parlez-en autour de vous.\n\n#Lille #Roubaix #Tourcoing #Femmes #SansAbri #Entraide",
-      "quand": "2026-12-17"
-    },
-    {
-      "id": "w51-4",
+      "id": "w51-q2",
       "type": "story",
       "image": "/instagram/2026-W51/4.jpg",
       "legende": "",
+      "quand": "2026-12-17"
+    },
+    {
+      "id": "w51-r2",
+      "type": "story",
+      "image": "/instagram/2026-W51/5.jpg",
+      "legende": "",
+      "quand": "2026-12-17"
+    },
+    {
+      "id": "w51-p2",
+      "type": "post",
+      "image": "/instagram/2026-W51/6.jpg",
+      "legende": "927. C'est le nombre de personnes sans domicile mortes en France en 2025, recensées par le collectif Les Morts de la Rue. Et ce n'est que la partie connue.\n\nEn moyenne, elles avaient 49 ans : environ trente ans de moins que le reste de la population. 14 % étaient des femmes, plus qu'avant.\n\nLe 21 décembre, la nuit la plus longue de l'année, des hommages ont lieu partout en France.\n\nSource : Collectif Les Morts de la Rue, rapport 2025 (publié en 2026).\n\n#MortsDeLaRue #SansAbri #Précarité #Hommage #Lille",
       "quand": "2026-12-18"
     }
   ]

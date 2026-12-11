@@ -13,7 +13,7 @@
  * on la recopie donc sans redirection avant de la garder, et /index.html partage
  * l'entrée de /.
  */
-const VERSION = "paladines-v53.2";
+const VERSION = "paladines-v53.3";
 const CACHE_TUILES = "paladines-tuiles-2"; // nouveau nom : efface les tuiles CARTO refusées gardées en cache
 const MAX_TUILES = 600;
 // Plan des rues pour le guidage (≈ 1 Mo) : gardé à part, pour ne pas le retélécharger à chaque
@@ -95,6 +95,11 @@ self.addEventListener("push", (e) => {
     m = { id: "info", texte: "Paladines", date: new Date().toISOString() };
   }
   // Au retour du réseau, plusieurs messages arrivent ensemble : gardés l'un après l'autre, sinon l'un efface l'autre
+  // Message pour l'équipe (nouveaux visuels Instagram) : pas rangé dans les alertes de l'appli
+  if (m.equipe) {
+    e.waitUntil(self.registration.showNotification("Paladines · équipe", { body: m.texte, tag: m.id, icon: "icons/icon-192.png", data: { url: m.url } }));
+    return;
+  }
   enGarde = enGarde.then(() => garderAlerte(m)).catch(() => {});
   e.waitUntil(enGarde.then(() => self.registration.showNotification("Paladines", {
     body: m.texte,
@@ -114,6 +119,8 @@ async function garderAlerte(m) {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  const url = e.notification.data && e.notification.data.url;
+  if (url && url.indexOf("/equipe") === 0) return e.waitUntil(self.clients.openWindow(url));
   e.waitUntil(self.clients.matchAll({ type: "window" }).then((pages) => {
     const p = pages.find((x) => new URL(x.url).pathname !== "/equipe");
     return p ? p.focus().then((x) => x.navigate("./#alertes")) : self.clients.openWindow("./#alertes");

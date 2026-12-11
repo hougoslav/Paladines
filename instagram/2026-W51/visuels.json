@@ -1,55 +1,68 @@
 [
   {
-    "id": "w51-1", "type": "post", "quand": "2026-12-15",
-    "legende": "Il fait froid à Lille cette semaine. Si vous n'avez pas d'endroit où dormir, appelez le 115 : c'est gratuit, jour et nuit.\n\nLes lieux pour se réchauffer, manger ou se laver sont sur Paladines, l'appli gratuite pour les femmes à la rue à Lille, Roubaix et Tourcoing. Lien en bio.\n\nPartagez : ça peut aider quelqu'un près de vous.\n\n#Lille #GrandFroid #115 #SansAbri #Solidarité #LilleMétropole",
+    "id": "w51-q1", "type": "story", "quand": "2026-12-15",
     "page": {
-      "titre": "Il fait froid cette semaine.",
-      "sous": "Personne ne devrait dormir dehors.",
-      "blocs": [
-        { "appel": "115", "texte": "Pour dormir à l'abri", "sous": "Gratuit, jour et nuit." },
-        { "carte": "Se réchauffer, manger, se laver", "sous": "Les lieux ouverts maintenant sont sur Paladines.", "icone": "i-flocon" },
-        { "carte": "Gratuit, sans compte", "sous": "En 9 langues, même sans internet.", "icone": "i-coeur" }
-      ]
+      "titre": "Combien de femmes sont sans domicile en France ?",
+      "sous": "Faites une estimation avant de regarder la réponse.",
+      "blocs": [ { "carte": "Réponse dans la story suivante", "icone": "i-chevron" } ]
     }
   },
   {
-    "id": "w51-2", "type": "story", "quand": "2026-12-16",
+    "id": "w51-r1", "type": "story", "quand": "2026-12-15",
     "page": {
-      "titre": "En danger ? Vous n'êtes pas seule.",
+      "titre": "La réponse",
       "blocs": [
-        { "appel": "17", "texte": "Police", "sous": "Urgence, tout de suite.", "couleur": "var(--rouge)" },
-        { "appel": "3919", "texte": "Violences Femmes Info", "sous": "Écoute anonyme et gratuite. N'apparaît pas sur la facture." },
-        { "appel": "114", "texte": "Par SMS", "sous": "Si vous ne pouvez pas parler.", "icone": "i-sms", "couleur": "var(--rouge)" }
-      ]
+        { "chiffre": "120 000", "texte": "femmes sans domicile en France, environ.", "sous": "Plus d'une personne sans domicile sur trois est une femme.", "couleur": "#a21f6b" },
+        { "carte": "Deux fois plus qu'il y a dix ans", "sous": "Le nombre de personnes sans domicile a doublé en une décennie.", "icone": "i-barres" }
+      ],
+      "source": "Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024."
     }
   },
   {
-    "id": "w51-3", "type": "post", "quand": "2026-12-17",
-    "legende": "Paladines, c'est une appli gratuite pour les femmes à la rue à Lille, Roubaix et Tourcoing : les lieux pour dormir, manger, se laver, se soigner ou être écoutée, ouverts maintenant et près d'elles.\n\nSans compte, en 9 langues, même hors connexion. Lien en bio.\n\nVous travaillez dans une association ? Parlez-en autour de vous.\n\n#Lille #Roubaix #Tourcoing #Femmes #SansAbri #Entraide",
+    "id": "w51-p1", "type": "post", "quand": "2026-12-16",
+    "legende": "Pourquoi voit-on si peu de femmes à la rue ? Parce qu'elles se cachent.\n\nPour échapper aux violences, beaucoup bougent sans arrêt, dorment dans les transports, aux urgences, dans une voiture ou chez quelqu'un qui leur demande quelque chose en échange. Elles passent souvent sous les radars, y compris lors des comptages.\n\nSource : Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024.\n\n#FemmesSansAbri #SansAbri #Précarité #Lille #Sensibilisation #ViolencesFaitesAuxFemmes",
     "page": {
-      "titre": "Les lieux d'aide ouverts maintenant, près de vous.",
+      "titre": "Les femmes à la rue, on ne les voit pas.",
+      "sous": "Pas parce qu'elles sont peu nombreuses : parce qu'elles se cachent.",
       "blocs": [
-        { "tuiles": [
-          { "icone": "i-lit", "couleur": "#3E5BA9", "texte": "Dormir" },
-          { "icone": "i-bol", "couleur": "#C2671D", "texte": "Manger" },
-          { "icone": "i-goutte", "couleur": "#1F8A9E", "texte": "Se laver" },
-          { "icone": "i-croix", "couleur": "#B23A48", "texte": "Se soigner" },
-          { "icone": "i-bouclier", "couleur": "#A3326E", "texte": "Écoute" },
-          { "icone": "i-cintre", "couleur": "#4E7D3A", "texte": "Vêtements" }
+        { "points": [
+          "Elles bougent sans arrêt pour éviter les agressions.",
+          "Elles dorment dans les transports, aux urgences, dans une voiture.",
+          "Elles se font héberger, parfois en échange de quelque chose.",
+          "Elles échappent souvent aux comptages."
         ] }
       ],
-      "pied": "Gratuit · paladines.pages.dev"
+      "source": "Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024."
     }
   },
   {
-    "id": "w51-4", "type": "story", "quand": "2026-12-18",
+    "id": "w51-q2", "type": "story", "quand": "2026-12-17",
     "page": {
-      "titre": "Paladines sur votre téléphone",
-      "sous": "Comme une appli, sans rien télécharger.",
+      "titre": "Une nuit d'août 2025, combien d'enfants sont restés sans place après un appel au 115 ?",
+      "blocs": [ { "carte": "Réponse dans la story suivante", "icone": "i-chevron" } ]
+    }
+  },
+  {
+    "id": "w51-r2", "type": "story", "quand": "2026-12-17",
+    "page": {
+      "titre": "La réponse",
       "blocs": [
-        { "etapes": ["Ouvrez paladines.pages.dev", "Touchez « Partager »", "Choisissez « Sur l'écran d'accueil »"] },
-        { "carte": "Marche même sans internet", "sous": "Les lieux restent dans le téléphone.", "icone": "i-installer" }
-      ]
+        { "chiffre": "2 159", "texte": "enfants sans solution d'hébergement, en une seule nuit.", "couleur": "#d70015" },
+        { "carte": "Dont 503 de moins de 3 ans", "sous": "Au total, 30 % de plus qu'en 2022, l'année de l'objectif « zéro enfant à la rue ».", "icone": "i-alerte" }
+      ],
+      "source": "UNICEF France et Fédération des acteurs de la solidarité, baromètre des enfants à la rue, août 2025 (nuit du 18 au 19 août)."
+    }
+  },
+  {
+    "id": "w51-p2", "type": "post", "quand": "2026-12-18",
+    "legende": "927. C'est le nombre de personnes sans domicile mortes en France en 2025, recensées par le collectif Les Morts de la Rue. Et ce n'est que la partie connue.\n\nEn moyenne, elles avaient 49 ans : environ trente ans de moins que le reste de la population. 14 % étaient des femmes, plus qu'avant.\n\nLe 21 décembre, la nuit la plus longue de l'année, des hommages ont lieu partout en France.\n\nSource : Collectif Les Morts de la Rue, rapport 2025 (publié en 2026).\n\n#MortsDeLaRue #SansAbri #Précarité #Hommage #Lille",
+    "page": {
+      "titre": "En 2025, la rue a tué.",
+      "blocs": [
+        { "chiffre": "927", "texte": "personnes sans domicile mortes en France.", "sous": "Et seulement celles qui ont été recensées." },
+        { "carte": "49 ans en moyenne", "sous": "Environ 30 ans de moins que le reste de la population.", "icone": "i-horloge" }
+      ],
+      "source": "Collectif Les Morts de la Rue, rapport sur l'année 2025, publié en 2026."
     }
   }
 ]

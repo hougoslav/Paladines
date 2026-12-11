@@ -16,6 +16,33 @@
       document.body.classList.toggle("defile", bande.getBoundingClientRect().bottom < teinte.offsetHeight + 8);
     }, { passive: true });
   }
+  // Onglet « Instagram » : être prévenu·e quand de nouveaux visuels arrivent (functions/_notifs.js, envoyerEquipe)
+  const notif = document.getElementById("insta-notif");
+  if (notif && "serviceWorker" in navigator && "PushManager" in window) {
+    notif.hidden = false;
+    notif.addEventListener("click", async () => {
+      notif.disabled = true;
+      try {
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.ready;
+        if ((await Notification.requestPermission()) !== "granted") throw new Error("refus");
+        let abo = await reg.pushManager.getSubscription();
+        if (!abo) {
+          const b = atob((await (await fetch("/api/alertes", { cache: "no-store" })).json()).cle.replace(/-/g, "+").replace(/_/g, "/"));
+          abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, (c) => c.charCodeAt(0)) });
+        }
+        const f = new FormData();
+        f.set("action", "insta-abo");
+        f.set("abo", JSON.stringify(abo.toJSON()));
+        if (!(await fetch("/equipe", { method: "POST", body: f })).ok) throw new Error("envoi");
+        notif.textContent = "Ce téléphone sera prévenu.";
+      } catch (e) {
+        notif.disabled = false;
+        notif.textContent = "Impossible. Sur iPhone : ajoutez d'abord cette page à l'écran d'accueil.";
+      }
+    });
+  }
+
   const D = window.PALADINES_DATA;
   if (!D) return;
   const T = (window.PALADINES_I18N || {}).fr || {};

@@ -8,6 +8,8 @@
  * Images en JPEG (Instagram refuse le PNG), servies par le site. L'avis de l'équipe sur chaque visuel
  * est gardé dans le KV sous « insta:<id> » : { statut: "publie" | "changer" | "erreur", note, media, date }.
  */
+import { envoyerEquipe } from "./_notifs.js";
+
 const COMPTE = "17841480112398400";
 const GRAPH = "https://graph.facebook.com/v23.0/";
 
@@ -43,6 +45,15 @@ export async function publierVisuel(env, item, origine) {
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
+}
+
+/* Nouveau lot en ligne (sa « semaine » a changé) : prévenir l'équipe une seule fois.
+ * Appelé quand l'appli s'ouvre (api/corrections.js) ; la tâche hebdomadaire ouvre cette adresse après chaque lot. */
+export async function prevenirNouveauLot(env, url) {
+  const lot = await lireLot(env, url);
+  if (!lot.semaine || !lot.items.length || (await env.SIGNALEMENTS.get("insta:prevenu")) === lot.semaine) return;
+  await env.SIGNALEMENTS.put("insta:prevenu", lot.semaine);
+  await envoyerEquipe(env.SIGNALEMENTS, lot.items.length + " visuels Instagram à valider.", "/equipe?onglet=instagram");
 }
 
 export async function lireLot(env, url) {

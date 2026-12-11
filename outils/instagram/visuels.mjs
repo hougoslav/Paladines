@@ -27,10 +27,15 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 /* Blocs : { appel: "115", texte, sous, couleur? }  numéro à appeler (vert, ou rouge pour les urgences)
  *         { tuiles: [ { icone, couleur, texte } ] } grille de catégories, comme l'accueil de l'appli
  *         { carte: texte, sous?, icone? }           carte blanche
- *         { etapes: [ texte ] }                     étapes numérotées */
+ *         { etapes: [ texte ] }                     étapes numérotées
+ *         { points: [ texte ] }                     liste à puces
+ *         { chiffre: "927", texte, sous?, couleur? } chiffre marquant en très grand
+ * Page : { titre, sous?, blocs, source? (en bas, petit), pied? (pastille en bas, rien par défaut) } */
 function bloc(b) {
   if (b.appel) return '<div class="carte appel"><span class="num" style="background:' + (b.couleur || "var(--vert)") + '">' + ic(b.icone || "i-tel") + esc(b.appel) + '</span><div><b>' + esc(b.texte) + "</b>" + (b.sous ? "<p>" + esc(b.sous) + "</p>" : "") + "</div></div>";
   if (b.tuiles) return '<div class="tuiles">' + b.tuiles.map((t) => '<div class="tuile"><span class="tuile-ic" style="background:' + t.couleur + '">' + ic(t.icone) + "</span><span>" + esc(t.texte) + "</span></div>").join("") + "</div>";
+  if (b.chiffre) return '<div class="carte chiffre"><span style="color:' + (b.couleur || "var(--nuit)") + ";font-size:" + Math.min(240, Math.floor(1350 / b.chiffre.length)) + 'px">' + esc(b.chiffre) + "</span><b>" + esc(b.texte) + "</b>" + (b.sous ? "<p>" + esc(b.sous) + "</p>" : "") + "</div>";
+  if (b.points) return '<div class="carte"><ul>' + b.points.map((e) => "<li>" + esc(e) + "</li>").join("") + "</ul></div>";
   if (b.etapes) return '<div class="carte"><ol>' + b.etapes.map((e) => "<li>" + esc(e) + "</li>").join("") + "</ol></div>";
   return '<div class="carte simple">' + (b.icone ? '<span class="pastille">' + ic(b.icone) + "</span>" : "") + "<div><b>" + esc(b.carte) + "</b>" + (b.sous ? "<p>" + esc(b.sous) + "</p>" : "") + "</div></div>";
 }
@@ -62,13 +67,17 @@ h1{margin-top:${story ? 90 : 56}px;font-size:${story ? 96 : 84}px;line-height:1.
 .tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .tuile{background:#fff;border-radius:44px;padding:30px 12px;display:flex;flex-direction:column;align-items:center;gap:18px;font-size:30px;font-weight:600;text-align:center;box-shadow:0 2px 4px rgb(0 0 0/.04),0 16px 40px -28px rgb(11 27 54/.5)}
 .tuile-ic{display:grid;place-items:center;width:120px;height:120px;border-radius:38px;color:#fff;font-size:58px}
+.chiffre span{display:block;white-space:nowrap;line-height:.95;font-weight:800;letter-spacing:-.04em}
+.chiffre b{margin-top:18px}
+ul{padding-left:44px;font-size:36px;line-height:1.35}ul li+li{margin-top:18px}
+.source{position:absolute;left:72px;right:72px;bottom:${story ? 150 : 48}px;font-size:26px;line-height:1.35;color:var(--texte-2)}
 ol{padding-left:52px;font-size:38px;line-height:1.35}ol li+li{margin-top:18px}
 .pied{position:absolute;left:0;right:0;bottom:${story ? 170 : 56}px;text-align:center;font-size:36px;font-weight:700;color:var(--nuit)}
 .pied span{display:inline-block;padding:20px 40px;border-radius:999px;background:#fff;box-shadow:0 16px 40px -28px rgb(11 27 54/.5)}
 </style></head><body><svg width="0" height="0" style="position:absolute">${symbole("logo")}${[...new Set(JSON.stringify(p).match(/i-[a-z-]+/g) || [])].concat("i-tel").map(symbole).join("")}</svg>
 <header class="bande"><div class="marque"><svg viewBox="8 2 48 60"><use href="#logo"/></svg>Paladines</div><h1>${esc(p.titre)}</h1>${p.sous ? '<p class="sous">' + esc(p.sous) + "</p>" : ""}</header>
 <main class="feuille">${p.blocs.map(bloc).join("")}</main>
-<p class="pied"><span>${esc(p.pied || "paladines.pages.dev")}</span></p></body></html>`;
+${p.pied ? '<p class="pied"><span>' + esc(p.pied) + "</span></p>" : ""}${p.source ? '<p class="source">Source : ' + esc(p.source) + "</p>" : ""}</body></html>`;
 }
 
 const tmp = join(tmpdir(), "paladines-insta");
