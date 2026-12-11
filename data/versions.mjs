@@ -8,6 +8,15 @@
  */
 export const VERSIONS = [
   {
+    v: 52,
+    date: "2026-12-11",
+    titre: "Français facile",
+    nouveautes: [
+      "Nouveau choix dans les langues : « Français facile ». Phrases courtes et affichage allégé : 5 gros boutons à l'accueil (dormir, manger, se laver, se soigner, violences), le 115 et l'aide en cas de peur.",
+      "En Français facile, la fiche d'un lieu garde l'essentiel : ouvert ou fermé, y aller, appeler, l'adresse et les heures."
+    ]
+  },
+  {
     v: 51,
     date: "2026-12-11",
     titre: "Espace partenaires, affiches, Soliguide",

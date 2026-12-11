@@ -18,15 +18,15 @@
    * ===================================================================== */
   const D = window.PALADINES_DATA;
   const TR = window.PALADINES_I18N;
-  const LANGUES = ["fr", "en", "ar", "es", "it", "ro", "uk", "fa", "ps", "ti"];
+  const LANGUES = ["fr", "facile", "en", "ar", "es", "it", "ro", "uk", "fa", "ps", "ti"];
   const DROITE_A_GAUCHE = ["ar", "fa", "ps"]; // arabe, dari, pachto
   const JOURS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"]; // index = Date#getDay()
   const SEMAINE = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
   const FERME_BIENTOT_MIN = 30;
   const CRITERES = ["femmes", "enfants", "animaux", "inconditionnel", "sansRdv", "gratuit", "pmr"];
   // Chiffres latins partout (numéros, heures, distances) : les mêmes que sur les affiches et les téléphones
-  const LOCALES = { fr: "fr-FR", en: "en-GB", ar: "ar-u-nu-latn", es: "es-ES", it: "it-IT", ro: "ro-RO", uk: "uk-UA", fa: "fa-AF-u-nu-latn", ps: "ps-AF-u-nu-latn", ti: "ti-ER" };
-  const VOIX = { fr: "fr-FR", en: "en-GB", ar: "ar-SA", es: "es-ES", it: "it-IT", ro: "ro-RO", uk: "uk-UA", fa: "fa-IR", ps: "ps-AF", ti: "ti-ER" };
+  const LOCALES = { fr: "fr-FR", facile: "fr-FR", en: "en-GB", ar: "ar-u-nu-latn", es: "es-ES", it: "it-IT", ro: "ro-RO", uk: "uk-UA", fa: "fa-AF-u-nu-latn", ps: "ps-AF-u-nu-latn", ti: "ti-ER" };
+  const VOIX = { fr: "fr-FR", facile: "fr-FR", en: "en-GB", ar: "ar-SA", es: "es-ES", it: "it-IT", ro: "ro-RO", uk: "uk-UA", fa: "fa-IR", ps: "ps-AF", ti: "ti-ER" };
   // Écran d'ordinateur : menu en haut, carte à côté des listes
   const BUREAU = window.matchMedia ? window.matchMedia("(min-width: 1024px)") : { matches: false };
 
@@ -112,6 +112,10 @@
   }
 
   /* ---------- Outils ---------- */
+  // « Français facile » : du français en phrases courtes, avec un affichage allégé (classe « allege » sur body)
+  const allege = () => etat.langue === "facile";
+  const langHtml = (l) => (l === "facile" ? "fr" : l);
+
   function t(cle, vars) {
     const dico = TR[etat.langue] || TR.fr;
     let txt = dico[cle] !== undefined ? dico[cle] : TR.fr[cle] !== undefined ? TR.fr[cle] : cle;
@@ -1458,7 +1462,31 @@
   }
 
   /* ---------- Accueil ---------- */
+  // Français facile : le strict nécessaire, en gros boutons
+  const CATS_FACILES = ["dormir", "manger", "hygiene", "sante", "ecoute"];
+  function vueAccueilFacile() {
+    const maintenant = new Date();
+    const haut =
+      '<div class="bande-haut">' + marque() +
+      '<button type="button" class="rond-verre" data-action="menu-langue" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(t("langue")) + '">' + icone("i-globe") + "</button></div>" +
+      '<h1 class="bande-titre"><span>' + esc(t("bonjour")) + "</span> " + esc(t("besoin")) + "</h1>";
+    return (
+      bandeau(haut, "bande--accueil") +
+      '<div class="feuille feuille--etroite"><ul class="facile-liste">' +
+      CATS_FACILES.map((id) => {
+        const c = categorie(id);
+        const r = resumeOuverts(D.lieux.filter((l) => dansCat(l, id)), maintenant);
+        return '<li><a class="facile-bouton" href="#cat-' + id + '"><span class="tuile-ic"' + styleCouleur(c.couleur) + ">" + icone(c.icone) + "</span>" +
+          '<span class="facile-txt"><strong>' + esc(t("cat_" + id)) + '</strong><small class="tuile-nb--' + r.classe + '">' + esc(r.court) + "</small></span>" + icone("i-chevron", "chevron") + "</a></li>";
+      }).join("") + "</ul>" +
+      '<div class="facile-urgence">' +
+      '<a class="bouton bouton--vert bouton--large" href="tel:115">' + icone("i-tel") + esc(t("urg115")) + ' <span dir="ltr">115</span></a>' +
+      '<a class="bouton bouton--rouge bouton--large" href="#aide">' + icone("i-bouclier") + esc(t("aideBouton")) + "</a></div></div>"
+    );
+  }
+
   function vueAccueil() {
+    if (allege()) return vueAccueilFacile();
     const maintenant = new Date();
     let date = "";
     try {
@@ -2003,7 +2031,7 @@
     return (
       bandeau(
         '<div class="bande-haut">' + retour() + ronds + "</div>" +
-        '<p class="fiche-cat">' + esc(t("cat_" + l.cat)) + " · " + esc(t("fictif")) + "</p>" +
+        '<p class="fiche-cat">' + esc(t("cat_" + l.cat)) + (allege() ? "" : " · " + esc(t("fictif"))) + "</p>" +
         '<h1 class="fiche-nom">' + esc(l.nom) + "</h1>" +
         '<p class="pastille-statut statut--' + s.classe + '"><i aria-hidden="true"></i>' + esc(s.texte) + "</p>" +
         actions,
@@ -2015,6 +2043,8 @@
         (placesDuJour(l) ? '<p class="carte note">' + icone("i-lit") + "<span>" + esc(t("placesLibres", { n: l.places.n })) + "</span></p>" : "") +
         (l.noteEquipe ? '<p class="carte note">' + icone("i-info") + "<span><strong>" + esc(t("noteEquipe")) + '</strong> <span lang="fr">' + esc(l.noteEquipe) + "</span></span></p>" : "") +
         adresse +
+        (allege() ? '<section class="carte bloc"><h2>' + esc(t("horaires")) + "</h2>" + horaires + "</section>" : "") +
+        (allege() ? "" :
         (femmes && femmes.texte ? '<section class="carte bloc-femmes"><h2>' + icone("i-coeur") + esc(t("encartFemmes")) + "</h2>" + badgeFemmes(l) + "<p>" + esc(femmes.texte) + "</p></section>" : "") +
         '<section class="carte bloc"><h2>' + esc(t("horaires")) + "</h2>" + horaires + "</section>" +
         '<section class="carte bloc"><h2>' + esc(t("surPlace")) + '</h2><ul class="puces-txt">' + l.services.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></section>" +
@@ -2027,7 +2057,7 @@
         htmlFormSignaler(l.id, ["ferme", "horaires", "adresse", "accueil", "autre"]) + "</details>" +
         '<div class="note-bas note-bas--gauche"><p>' + esc(t("verifie", { date: formatDate(l.verifie) })) + " " + esc(t("appelerAvant")) + "</p>" +
         (l.sources && l.sources.length ? "<p>" + esc(t("sources")) + " : " + l.sources.map((u) => '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(hote(u)) + "</a>").join(", ") + "</p>" : "") +
-        "</div>"
+        "</div>")
       ) +
       "</div>"
     );
@@ -2288,7 +2318,7 @@
       bandeauPage({ titre: t("reglages"), icone: "i-reglages" }) +
       '<div class="feuille feuille--etroite">' +
       '<section class="bloc-nu"><h2 class="titre-section">' + esc(t("langue")) + '</h2><div class="carte langues">' +
-      LANGUES.map((l) => '<button type="button" class="langue" data-action="langue" data-valeur="' + l + '" lang="' + l + '"' + (DROITE_A_GAUCHE.indexOf(l) !== -1 ? ' dir="rtl"' : "") + ' aria-pressed="' + (etat.langue === l) + '">' +
+      LANGUES.map((l) => '<button type="button" class="langue" data-action="langue" data-valeur="' + l + '" lang="' + langHtml(l) + '"' + (DROITE_A_GAUCHE.indexOf(l) !== -1 ? ' dir="rtl"' : "") + ' aria-pressed="' + (etat.langue === l) + '">' +
         "<span>" + esc(TR[l].nomLangue) + "</span>" + (etat.langue === l ? icone("i-check") : "") + "</button>").join("") +
       "</div></section>" +
       htmlOuvrirTelephone() +
@@ -3079,7 +3109,7 @@
     document.getElementById("menu-langue").innerHTML =
       '<p class="menu-titre">' + esc(t("langue")) + "</p>" +
       LANGUES.map((l) =>
-        '<button type="button" role="menuitemradio" lang="' + l + '"' + (DROITE_A_GAUCHE.indexOf(l) !== -1 ? ' dir="rtl"' : "") +
+        '<button type="button" role="menuitemradio" lang="' + langHtml(l) + '"' + (DROITE_A_GAUCHE.indexOf(l) !== -1 ? ' dir="rtl"' : "") +
         ' data-action="langue" data-valeur="' + l + '" aria-checked="' + (etat.langue === l) + '"><span>' + esc(TR[l].nomLangue) + "</span>" + (etat.langue === l ? icone("i-check") : "") + "</button>"
       ).join("");
   }
@@ -3116,7 +3146,8 @@
 
   function appliquerReglages() {
     const html = document.documentElement;
-    html.lang = etat.langue;
+    html.lang = langHtml(etat.langue);
+    document.body.classList.toggle("allege", allege());
     html.dir = DROITE_A_GAUCHE.indexOf(etat.langue) !== -1 ? "rtl" : "ltr";
     document.querySelectorAll("[data-t]").forEach((el) => {
       el.textContent = t(el.dataset.t);
