@@ -612,7 +612,7 @@ function page(onglet, nbSignalements, corps) {
     '<p class="sortie"><a class="bouton bouton--gris" href="/">Retour à l\'appli</a></p></main>' +
     '<nav class="onglets" aria-label="Rubriques">' + ONGLETS.map(lien).join("") + "</nav>" +
     // Noms des lieux et formulaires de l'onglet « Lieux » : dessinés dans le navigateur avec /data/lieux.js
-    '<script src="/data/lieux.js"></script><script src="/js/i18n.js"></script><script src="/js/equipe.js"></script>' +
+    '<script src="/data/lieux.js"></script><script src="/js/i18n.js"></script><script src="/js/equipe.js"></script><script src="/js/rafraichir.js"></script>' +
     "</body></html>";
 }
 
