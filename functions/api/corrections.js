@@ -9,8 +9,9 @@
  * L'appli la garde sur le téléphone pour l'appliquer aussi sans internet.
  */
 import { avancer } from "../_notifs.js";
+import { prevenirNouveauLot } from "../_instagram.js";
 
-export async function onRequestGet({ env, waitUntil }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const sortie = { corrections: {}, ajouts: [] };
   if (env.SIGNALEMENTS) {
     for (const prefixe of ["correction:", "ajout:"]) {
@@ -35,6 +36,7 @@ export async function onRequestGet({ env, waitUntil }) {
   }
   // L'appli demande cette adresse à chaque ouverture : l'occasion d'avancer les notifications, sans faire attendre
   if (env.SIGNALEMENTS) waitUntil(avancer(env.SIGNALEMENTS, new Date()).catch(() => {}));
+  if (env.SIGNALEMENTS && env.ASSETS) waitUntil(prevenirNouveauLot(env, request.url).catch(() => {}));
   return new Response(JSON.stringify(sortie), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
   });

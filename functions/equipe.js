@@ -20,7 +20,7 @@
  * Les noms des lieux viennent de /data/lieux.js, lu dans le navigateur par /js/equipe.js.
  */
 import { VERSIONS } from "../data/versions.mjs";
-import { lireEtat, publier } from "./_notifs.js";
+import { lireEtat, publier, adressePermise } from "./_notifs.js";
 import { compte, derniersPosts, publierVisuel, lireLot } from "./_instagram.js";
 
 const LIBELLES = {
@@ -99,6 +99,24 @@ export async function onRequestPost({ request, env }) {
   }
 
   // Onglet « Lieux » : accès des partenaires (un lien secret par structure, pour ses lieux seulement)
+  // Onglet « Instagram » : ce téléphone reçoit une notification quand de nouveaux visuels arrivent.
+  // Rangé à part des abonnements de l'appli (« abo: ») : le même téléphone peut avoir les deux.
+  if (action === "insta-abo") {
+    let a;
+    try {
+      a = JSON.parse(String(f.get("abo") || ""));
+    } catch (e) {
+      return texte("Requête invalide", 400);
+    }
+    const k = (a && a.keys) || {};
+    if (!a || typeof a.endpoint !== "string" || a.endpoint.length > 700 || !adressePermise(a.endpoint) ||
+      !/^[\w-]{87}$/.test(k.p256dh) || !/^[\w-]{22}$/.test(k.auth)) return texte("Requête invalide", 400);
+    const e = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(a.endpoint)));
+    await env.SIGNALEMENTS.put("equipe-abo:" + Array.from(e.slice(0, 16), (x) => x.toString(16).padStart(2, "0")).join(""), "1",
+      { expirationTtl: 60 * 60 * 24 * 365, metadata: { u: a.endpoint, p: k.p256dh, a: k.auth } });
+    return new Response(null, { status: 204 });
+  }
+
   // Onglet « Instagram » : publier un visuel de la semaine, ou dire ce qu'il faut changer
   if (action === "insta-publier" || action === "insta-changer") {
     const lot = await lireLot(env, request.url);
@@ -187,7 +205,7 @@ async function toutLire(kv) {
   let curseur;
   do {
     const p = await kv.list({ cursor: curseur });
-    p.keys.forEach((k) => { if (!/^(abo|notif):/.test(k.name)) cles.push(k.name); });
+    p.keys.forEach((k) => { if (!/^(abo|notif|insta|equipe-abo):/.test(k.name)) cles.push(k.name); });
     curseur = p.list_complete ? null : p.cursor;
   } while (curseur);
 
@@ -354,6 +372,7 @@ async function htmlInstagram(env, request) {
       ).join("") + "</ul>" : "");
   return "<h2>Visuels de la semaine</h2>" +
     (lot.items.length ? '<ul class="cartes">' + lot.items.map(visuel).join("") + "</ul>" : '<p class="vide">Pas de visuels à valider pour l\'instant.</p>') +
+    '<p><button type="button" class="bouton bouton--gris" id="insta-notif" hidden>' + icone("i-cloche") + "Me prévenir des nouveaux visuels</button></p>" +
     "<h2>Bilan du compte</h2>" + bilan;
 }
 

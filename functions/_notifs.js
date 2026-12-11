@@ -145,6 +145,35 @@ export async function avancer(kv, maintenant) {
   if (modele && !(derniere && maintenant - new Date(derniere.date) < 3 * 864e5 - 36e5)) await publier(kv, "meteo", modele, "", "meteo-" + jour);
 }
 
+/* Notification aux téléphones de l'équipe (« equipe-abo: », inscrits depuis /equipe → Instagram) :
+ * quelques téléphones, envoyés tout de suite. Le message n'apparaît pas dans les alertes de l'appli (sw.js). */
+export async function envoyerEquipe(kv, texte, url) {
+  const p = await kv.list({ prefix: "equipe-abo:" });
+  if (!p.keys.length) return;
+  const cles = await clesDuSite(kv);
+  const signer = await crypto.subtle.importKey("jwk", cles.priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const m = JSON.stringify({ id: "equipe-" + Date.now(), equipe: true, texte: texte, url: url, date: new Date().toISOString() });
+  await Promise.all(p.keys.map(async (k) => {
+    const a = k.metadata;
+    try {
+      const rep = await fetch(a.u, {
+        method: "POST",
+        headers: {
+          Authorization: "vapid t=" + (await jwt(signer, new URL(a.u).origin)) + ", k=" + cles.pub,
+          "Content-Encoding": "aes128gcm",
+          "Content-Type": "application/octet-stream",
+          TTL: "259200",
+          Urgency: "normal"
+        },
+        body: await chiffrer(m, a.p, a.a)
+      });
+      if (rep.status === 404 || rep.status === 410) await kv.delete(k.name);
+    } catch (err) {
+      /* ce téléphone n'a pas pu être joint */
+    }
+  }));
+}
+
 /* ---------- Normes du Web Push : signature (VAPID, RFC 8292) et chiffrement (RFC 8291) ---------- */
 async function jwt(cle, origine) {
   const t = b64(texte(JSON.stringify({ typ: "JWT", alg: "ES256" }))) + "." +
