@@ -1,0 +1,87 @@
+/*
+ * Fabrique les visuels Instagram d'une semaine aux couleurs de l'appli (bandeau bleu nuit avec le plan
+ * de Lille, feuille gris clair, cartes blanches, pictogrammes et couleurs des catégories de l'appli).
+ * Entrée : instagram/<semaine>/visuels.json (liste { id, type: "post" | "story", quand, legende, page }),
+ * « page » = { titre, sous, blocs: [ ... ] } (voir bloc() plus bas).
+ * Sortie : instagram/<semaine>/<n>.jpg et instagram/lot.json, lu par l'onglet « Instagram » de /equipe.
+ * Rendu avec Google Chrome sans fenêtre (macOS), JPEG via sips. Usage : node outils/instagram/visuels.mjs 2026-W51
+ */
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const racine = resolve(new URL("../..", import.meta.url).pathname);
+const semaine = process.argv[2];
+if (!/^\d{4}-W\d{2}$/.test(semaine || "")) throw new Error("Usage : node outils/instagram/visuels.mjs 2026-W51");
+const dossier = join(racine, "instagram", semaine);
+const visuels = JSON.parse(readFileSync(join(dossier, "visuels.json"), "utf8"));
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+// Les pictogrammes de l'appli (index.html), pour ne pas les redessiner
+const index = readFileSync(join(racine, "index.html"), "utf8");
+const symbole = (id) => (index.match(new RegExp('<symbol id="' + id + '"[^]*?</symbol>')) || [""])[0];
+const ic = (id) => '<svg class="ic"><use href="#' + id + '"/></svg>';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/* Blocs : { appel: "115", texte, sous, couleur? }  numéro à appeler (vert, ou rouge pour les urgences)
+ *         { tuiles: [ { icone, couleur, texte } ] } grille de catégories, comme l'accueil de l'appli
+ *         { carte: texte, sous?, icone? }           carte blanche
+ *         { etapes: [ texte ] }                     étapes numérotées */
+function bloc(b) {
+  if (b.appel) return '<div class="carte appel"><span class="num" style="background:' + (b.couleur || "var(--vert)") + '">' + ic(b.icone || "i-tel") + esc(b.appel) + '</span><div><b>' + esc(b.texte) + "</b>" + (b.sous ? "<p>" + esc(b.sous) + "</p>" : "") + "</div></div>";
+  if (b.tuiles) return '<div class="tuiles">' + b.tuiles.map((t) => '<div class="tuile"><span class="tuile-ic" style="background:' + t.couleur + '">' + ic(t.icone) + "</span><span>" + esc(t.texte) + "</span></div>").join("") + "</div>";
+  if (b.etapes) return '<div class="carte"><ol>' + b.etapes.map((e) => "<li>" + esc(e) + "</li>").join("") + "</ol></div>";
+  return '<div class="carte simple">' + (b.icone ? '<span class="pastille">' + ic(b.icone) + "</span>" : "") + "<div><b>" + esc(b.carte) + "</b>" + (b.sous ? "<p>" + esc(b.sous) + "</p>" : "") + "</div></div>";
+}
+
+function html(v) {
+  const p = v.page;
+  const story = v.type === "story";
+  const fond = "file://" + join(racine, "img", "bandeau-lille.webp");
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+:root{--nuit:#0b1b36;--fond:#f2f2f7;--texte-2:#5d6472;--vert:#248a3d;--rouge:#d70015;--police:-apple-system,"SF Pro Display",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:${story ? 1920 : 1350}px;overflow:hidden;font-family:var(--police);color:var(--nuit);background:var(--fond)}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bande{position:relative;background:var(--nuit) url("${fond}") center/cover;color:#fff;padding:${story ? "190px" : "72px"} 72px ${story ? "150px" : "120px"}}
+.bande::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(11 27 54/.25),rgb(11 27 54/.6))}
+.bande>*{position:relative;z-index:1}
+.marque{display:flex;align-items:center;gap:18px;font-size:44px;font-weight:700;letter-spacing:-.02em}
+.marque svg{width:46px;height:58px;fill:#fff}
+h1{margin-top:${story ? 90 : 56}px;font-size:${story ? 96 : 84}px;line-height:1.04;font-weight:800;letter-spacing:-.025em}
+.sous{margin-top:24px;font-size:38px;line-height:1.25;color:rgb(255 255 255/.85)}
+.feuille{position:relative;margin-top:-64px;background:var(--fond);border-radius:56px 56px 0 0;padding:56px 56px 0;display:flex;flex-direction:column;gap:28px}
+.carte{background:#fff;border-radius:44px;padding:36px 40px;box-shadow:0 2px 4px rgb(0 0 0/.04),0 16px 40px -28px rgb(11 27 54/.5);font-size:34px;line-height:1.3}
+.carte b{display:block;font-size:40px;line-height:1.2;letter-spacing:-.01em}
+.carte p{margin-top:8px;color:var(--texte-2)}
+.appel,.simple{display:flex;align-items:center;gap:32px}
+.num{display:flex;align-items:center;justify-content:center;min-width:270px;gap:14px;padding:22px 34px;border-radius:999px;color:#fff;font-size:56px;font-weight:800;letter-spacing:-.01em}
+.num .ic{font-size:44px}
+.pastille{display:grid;place-items:center;width:96px;height:96px;border-radius:30px;background:#eef2f9;font-size:48px;flex:none}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tuile{background:#fff;border-radius:44px;padding:30px 12px;display:flex;flex-direction:column;align-items:center;gap:18px;font-size:30px;font-weight:600;text-align:center;box-shadow:0 2px 4px rgb(0 0 0/.04),0 16px 40px -28px rgb(11 27 54/.5)}
+.tuile-ic{display:grid;place-items:center;width:120px;height:120px;border-radius:38px;color:#fff;font-size:58px}
+ol{padding-left:52px;font-size:38px;line-height:1.35}ol li+li{margin-top:18px}
+.pied{position:absolute;left:0;right:0;bottom:${story ? 170 : 56}px;text-align:center;font-size:36px;font-weight:700;color:var(--nuit)}
+.pied span{display:inline-block;padding:20px 40px;border-radius:999px;background:#fff;box-shadow:0 16px 40px -28px rgb(11 27 54/.5)}
+</style></head><body><svg width="0" height="0" style="position:absolute">${symbole("logo")}${[...new Set(JSON.stringify(p).match(/i-[a-z-]+/g) || [])].concat("i-tel").map(symbole).join("")}</svg>
+<header class="bande"><div class="marque"><svg viewBox="8 2 48 60"><use href="#logo"/></svg>Paladines</div><h1>${esc(p.titre)}</h1>${p.sous ? '<p class="sous">' + esc(p.sous) + "</p>" : ""}</header>
+<main class="feuille">${p.blocs.map(bloc).join("")}</main>
+<p class="pied"><span>${esc(p.pied || "paladines.pages.dev")}</span></p></body></html>`;
+}
+
+const tmp = join(tmpdir(), "paladines-insta");
+rmSync(tmp, { recursive: true, force: true });
+mkdirSync(tmp, { recursive: true });
+const items = visuels.map((v, n) => {
+  const page = join(tmp, n + 1 + ".html");
+  const png = join(tmp, n + 1 + ".png");
+  writeFileSync(page, html(v));
+  execFileSync(CHROME, ["--headless", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--force-device-scale-factor=1",
+    "--window-size=1080," + (v.type === "story" ? 1920 : 1350), "--screenshot=" + png, "file://" + page], { stdio: "ignore" });
+  execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "92", png, "--out", join(dossier, n + 1 + ".jpg")], { stdio: "ignore" });
+  return { id: v.id, type: v.type, image: "/instagram/" + semaine + "/" + (n + 1) + ".jpg", legende: v.legende || "", quand: v.quand };
+});
+writeFileSync(join(racine, "instagram", "lot.json"), JSON.stringify({ semaine, items }, null, 2) + "\n");
+console.log(items.length + " visuels pour " + semaine);
