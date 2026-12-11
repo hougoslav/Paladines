@@ -8,6 +8,17 @@
  */
 export const VERSIONS = [
   {
+    v: 51,
+    date: "2026-12-11",
+    titre: "Espace partenaires, affiches, Soliguide",
+    nouveautes: [
+      "Espace partenaires : l'équipe crée un lien secret par structure (onglet « Lieux »). La structure met à jour elle-même ses lieux : fermeture, horaires, téléphone, message, places libres du jour.",
+      "Places libres aujourd'hui : affichées sur la fiche du lieu, le jour même seulement.",
+      "Affiches : chaque affiche QR est comptée sous son nom (onglet « Statistiques »), sans rien sur la personne.",
+      "Soliguide : chaque lundi, les lieux dont les horaires, le téléphone ou la fermeture diffèrent sur Soliguide sont signalés dans l'onglet « Lieux » (il faut la clé API de Solinum)."
+    ]
+  },
+  {
     v: 50,
     date: "2026-12-09",
     titre: "Italien et Infos pratiques plus claires",

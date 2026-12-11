@@ -290,6 +290,21 @@
     }
   }
 
+  // Ouverte depuis une affiche : compter un scan pour cette affiche (son nom seulement), une fois par ouverture
+  function compterScan() {
+    const p = new URLSearchParams(location.search);
+    if ((!p.get("pres") && !p.get("nom")) || !/^https?:$/.test(location.protocol)) return;
+    const cle = "scan:" + location.search;
+    try {
+      if (sessionStorage.getItem(cle)) return;
+      sessionStorage.setItem(cle, "1");
+    } catch (e) {
+      /* navigation privée : compté quand même */
+    }
+    fetch("/api/scan", { method: "POST", cache: "no-store", referrerPolicy: "no-referrer", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ affiche: p.get("nom") || "" }) })
+      .catch(() => { /* pas compté, ce n'est pas grave */ });
+  }
+
   function distanceM(a, b) {
     const R = 6371000;
     const rad = Math.PI / 180;
@@ -429,12 +444,18 @@
       const l = lieu(id);
       const c = corr[id];
       if (!l || !c) return;
-      if (!ORIGINES[id]) ORIGINES[id] = { horaires: l.horaires, tel: l.tel, fermeTemp: l.fermeTemp, noteEquipe: l.noteEquipe };
+      if (!ORIGINES[id]) ORIGINES[id] = { horaires: l.horaires, tel: l.tel, fermeTemp: l.fermeTemp, noteEquipe: l.noteEquipe, places: l.places };
       if ("horaires" in c) l.horaires = c.horaires;
       if ("tel" in c) l.tel = c.tel;
       l.noteEquipe = c.note || "";
       l.fermeTemp = c.ferme || null;
+      l.places = c.places || null;
     });
+  }
+
+  // Places libres données par la structure : valables le jour même seulement (heure de Paris)
+  function placesDuJour(l) {
+    return l.places && l.places.jour === new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
   }
 
   function chargerCorrections() {
@@ -1991,6 +2012,7 @@
       '<div class="feuille">' +
       colonnes(
         (fermeEnCeMoment(l) && l.fermeTemp.texte ? '<p class="carte note note--ferme">' + icone("i-alerte") + '<span lang="fr">' + esc(l.fermeTemp.texte) + "</span></p>" : "") +
+        (placesDuJour(l) ? '<p class="carte note">' + icone("i-lit") + "<span>" + esc(t("placesLibres", { n: l.places.n })) + "</span></p>" : "") +
         (l.noteEquipe ? '<p class="carte note">' + icone("i-info") + "<span><strong>" + esc(t("noteEquipe")) + '</strong> <span lang="fr">' + esc(l.noteEquipe) + "</span></span></p>" : "") +
         adresse +
         (femmes && femmes.texte ? '<section class="carte bloc-femmes"><h2>' + icone("i-coeur") + esc(t("encartFemmes")) + "</h2>" + badgeFemmes(l) + "<p>" + esc(femmes.texte) + "</p></section>" : "") +
@@ -3314,6 +3336,7 @@
     window.addEventListener("online", chargerCorrections);
     envoyerAvis();
     compterVisite();
+    compterScan();
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();

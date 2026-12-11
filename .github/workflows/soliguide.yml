@@ -1,0 +1,40 @@
+# Compare chaque lundi nos lieux avec Soliguide et enregistre data/soliguide-ecarts.json :
+# la page de l'équipe montre les lieux qui diffèrent (case « Différent sur Soliguide »).
+# Ne fait rien tant que le secret SOLIGUIDE_TOKEN (clé API donnée par Solinum) n'est pas ajouté
+# dans GitHub : Settings → Secrets and variables → Actions → New repository secret.
+name: Comparaison Soliguide
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soliguide-${{ github.ref }}
+
+jobs:
+  soliguide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Comparer avec Soliguide
+        env:
+          SOLIGUIDE_TOKEN: ${{ secrets.SOLIGUIDE_TOKEN }}
+        run: node outils/soliguide.mjs
+      - name: Enregistrer
+        run: |
+          [ -f data/soliguide-ecarts.json ] || exit 0
+          git add -N data/soliguide-ecarts.json
+          if git diff --quiet data/soliguide-ecarts.json; then echo "Rien de changé"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/soliguide-ecarts.json
+          git commit -m "Lieux qui diffèrent sur Soliguide"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
