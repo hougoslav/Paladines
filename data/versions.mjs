@@ -8,6 +8,14 @@
  */
 export const VERSIONS = [
   {
+    v: 54,
+    date: "2026-12-11",
+    titre: "Tirer pour recharger",
+    nouveautes: [
+      "Dans l'appli installée et dans l'espace équipe : tout en haut de la page, tirer vers le bas recharge la page. Un petit rond se remplit, puis tourne pendant le chargement. Rien sur la carte."
+    ]
+  },
+  {
     v: 53,
     date: "2026-12-11",
     titre: "Instagram dans l'espace équipe",
