@@ -8,6 +8,13 @@
  *   « reponse »  : { modele: "reponse", chiffre?, texte, picto?: { n, couleur, fantome? }, couleur?, sombre?, source }
  *                  fond clair (ou bleu nuit si sombre), silhouettes (n personnes, « couleur » en couleur,
  *                  les autres grises ou presque effacées si fantome), chiffre en très grand, une phrase courte.
+ *   « titre »    : { modele: "titre", texte, sous? } plein écran bleu nuit, sans pastille (stories d'introduction,
+ *                  première image d'un carrousel).
+ *   Carrousel    : { id, type: "carousel", quand, legende, slides: [ { modele, ... }, ... ] } (2 à 10 images 4:5) ;
+ *                  la première image porte « Faites glisser → ».
+ * Normes d'Instagram : stories 1080×1920 avec rien d'important dans les 250 px du haut (nom du compte)
+ * ni les 340 px du bas (champ de réponse) ; posts 1080×1350 (4:5), l'essentiel dans les 1012 px du milieu
+ * (la grille du profil coupe en 3:4).
  * Ancien modèle (« page » = { titre, sous, blocs }) gardé pour les lots déjà faits.
  * Sortie : instagram/<semaine>/<n>.jpg et instagram/lot.json, lu par l'onglet « Instagram » de /equipe.
  * Rendu avec Google Chrome sans fenêtre (macOS), JPEG via sips. Usage : node outils/instagram/visuels.mjs 2026-W51
@@ -51,12 +58,14 @@ const LOGO_PAGE = () => '<div class="m"><svg viewBox="8 2 48 60"><use href="#log
 function htmlSimple(v) {
   const story = v.type === "story";
   const h = story ? 1920 : 1350;
-  const sombre = v.modele === "question" || v.sombre;
+  const sombre = v.modele === "question" || v.modele === "titre" || v.sombre;
   const fond = "file://" + join(racine, "img", "bandeau-lille.webp");
   const accent = v.couleur || (sombre ? "#ff7ab8" : "#a21f6b");
   const fort = (t) => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
   let corps;
-  if (v.modele === "question") {
+  if (v.modele === "titre") {
+    corps = '<p class="q">' + fort(v.texte) + "</p>" + (v.sous ? '<p class="sous">' + fort(v.sous) + "</p>" : "");
+  } else if (v.modele === "question") {
     corps = '<p class="q">' + fort(v.texte) + '</p><span class="pill">Réponse →</span>';
   } else {
     const n = v.picto ? v.picto.n : 0;
@@ -72,9 +81,9 @@ function htmlSimple(v) {
 html,body{width:1080px;height:${h}px;overflow:hidden;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
 body{position:relative;background:${sombre ? '#0b1b36 url("' + fond + '") center/cover' : "#f2f2f7"};color:${sombre ? "#fff" : "#0b1b36"}}
 ${sombre ? "body::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgb(11 27 54/.2),rgb(11 27 54/.85))}" : ""}
-.m{position:absolute;top:${story ? 170 : 72}px;left:80px;display:flex;align-items:center;gap:20px;font-weight:700;font-size:44px;letter-spacing:-.02em}
+.m{position:absolute;top:${story ? 270 : 72}px;left:80px;display:flex;align-items:center;gap:20px;font-weight:700;font-size:44px;letter-spacing:-.02em}
 .m svg{width:44px;height:56px;fill:currentColor}
-.centre{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 96px}
+.centre{position:absolute;inset:${story ? "250px 0 340px" : "0"};display:flex;flex-direction:column;justify-content:center;padding:0 96px}
 .q{font-size:${story ? 128 : 112}px;line-height:1.02;font-weight:800;letter-spacing:-.03em}
 em{font-style:normal;color:${accent}}
 .pill{align-self:flex-start;margin-top:72px;padding:28px 52px;border-radius:99px;background:${sombre ? "rgb(255 255 255/.14)" : "#0b1b36"};color:#fff;font-size:46px;font-weight:600}
@@ -83,9 +92,11 @@ em{font-style:normal;color:${accent}}
 .plein{fill:${accent}}.gris{fill:${sombre ? "rgb(255 255 255/.25)" : "#c9ccd6"}}.fantome{fill:none;stroke:${sombre ? "rgb(255 255 255/.35)" : "#b9bdc9"};stroke-width:4;stroke-dasharray:10 10}
 .n{white-space:nowrap;font-weight:900;letter-spacing:-.05em;line-height:.9;color:${accent}}
 .t{margin-top:36px;font-size:${story ? 76 : 66}px;font-weight:700;line-height:1.08;letter-spacing:-.02em}
-.src{position:absolute;left:80px;right:80px;bottom:${story ? 170 : 64}px;font-size:28px;line-height:1.3;opacity:.7}
+.glisse{position:absolute;right:80px;bottom:64px;padding:22px 40px;border-radius:99px;background:${sombre ? "rgb(255 255 255/.14)" : "#0b1b36"};color:#fff;font-size:38px;font-weight:600}
+.sous{margin-top:40px;font-size:${story ? 52 : 46}px;line-height:1.25;opacity:.85;font-weight:500}
+.src{position:absolute;left:80px;right:80px;bottom:${story ? 360 : 64}px;font-size:28px;line-height:1.3;opacity:.7}
 </style></head><body><svg width="0" height="0" style="position:absolute">${symbole("logo")}<symbol id="p" viewBox="0 0 110 200"><circle cx="55" cy="34" r="30"/><path d="M10 198V112a45 45 0 0 1 90 0v86Z"/></symbol></svg>
-${LOGO_PAGE()}<div class="centre">${corps}</div>${v.source ? '<p class="src">Source : ' + esc(v.source) + "</p>" : ""}</body></html>`;
+${LOGO_PAGE()}<div class="centre">${corps}</div>${v.glisse ? '<span class="glisse">Faites glisser →</span>' : ""}${v.source ? '<p class="src"' + (v.glisse ? ' style="right:460px"' : "") + '>Source : ' + esc(v.source) + "</p>" : ""}</body></html>`;
 }
 
 function html(v) {
@@ -132,14 +143,21 @@ ${p.pied ? '<p class="pied"><span>' + esc(p.pied) + "</span></p>" : ""}${p.sourc
 const tmp = join(tmpdir(), "paladines-insta");
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
-const items = visuels.map((v, n) => {
-  const page = join(tmp, n + 1 + ".html");
-  const png = join(tmp, n + 1 + ".png");
+function rendre(v, nom) {
+  const page = join(tmp, nom + ".html");
+  const png = join(tmp, nom + ".png");
   writeFileSync(page, html(v));
   execFileSync(CHROME, ["--headless", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--force-device-scale-factor=1",
     "--window-size=1080," + (v.type === "story" ? 1920 : 1350), "--screenshot=" + png, "file://" + page], { stdio: "ignore" });
-  execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "92", png, "--out", join(dossier, n + 1 + ".jpg")], { stdio: "ignore" });
-  return { id: v.id, type: v.type, image: "/instagram/" + semaine + "/" + (n + 1) + ".jpg", legende: v.legende || "", quand: v.quand };
+  execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "92", png, "--out", join(dossier, nom + ".jpg")], { stdio: "ignore" });
+  return "/instagram/" + semaine + "/" + nom + ".jpg";
+}
+const items = visuels.map((v, n) => {
+  const base = { id: v.id, type: v.type, legende: v.legende || "", quand: v.quand };
+  if (v.type !== "carousel") return { ...base, image: rendre(v, String(n + 1)) };
+  if (!(v.slides.length >= 2 && v.slides.length <= 10)) throw new Error(v.id + " : un carrousel a de 2 à 10 images");
+  const images = v.slides.map((s, i) => rendre({ ...s, type: "post", glisse: i === 0 }, n + 1 + "-" + (i + 1)));
+  return { ...base, image: images[0], images };
 });
 writeFileSync(join(racine, "instagram", "lot.json"), JSON.stringify({ semaine, items }, null, 2) + "\n");
 console.log(items.length + " visuels pour " + semaine);

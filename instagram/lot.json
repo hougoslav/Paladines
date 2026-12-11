@@ -2,46 +2,70 @@
   "semaine": "2026-W51",
   "items": [
     {
+      "id": "w51-i1",
+      "type": "story",
+      "legende": "",
+      "quand": "2026-12-15",
+      "image": "/instagram/2026-W51/1.jpg"
+    },
+    {
+      "id": "w51-i2",
+      "type": "story",
+      "legende": "",
+      "quand": "2026-12-15",
+      "image": "/instagram/2026-W51/2.jpg"
+    },
+    {
       "id": "w51-q1",
       "type": "story",
-      "image": "/instagram/2026-W51/1.jpg",
       "legende": "",
-      "quand": "2026-12-15"
+      "quand": "2026-12-15",
+      "image": "/instagram/2026-W51/3.jpg"
     },
     {
       "id": "w51-r1",
       "type": "story",
-      "image": "/instagram/2026-W51/2.jpg",
       "legende": "",
-      "quand": "2026-12-15"
+      "quand": "2026-12-15",
+      "image": "/instagram/2026-W51/4.jpg"
     },
     {
-      "id": "w51-p1",
-      "type": "post",
-      "image": "/instagram/2026-W51/3.jpg",
+      "id": "w51-c1",
+      "type": "carousel",
       "legende": "Pourquoi voit-on si peu de femmes à la rue ? Parce qu'elles se cachent.\n\nPour échapper aux violences, beaucoup bougent sans arrêt, dorment dans les transports, aux urgences, dans une voiture ou chez quelqu'un qui leur demande quelque chose en échange. Elles passent souvent sous les radars, y compris lors des comptages.\n\nSource : Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024.\n\n#FemmesSansAbri #SansAbri #Précarité #Lille #Sensibilisation #ViolencesFaitesAuxFemmes",
-      "quand": "2026-12-16"
+      "quand": "2026-12-16",
+      "image": "/instagram/2026-W51/5-1.jpg",
+      "images": [
+        "/instagram/2026-W51/5-1.jpg",
+        "/instagram/2026-W51/5-2.jpg",
+        "/instagram/2026-W51/5-3.jpg"
+      ]
     },
     {
       "id": "w51-q2",
       "type": "story",
-      "image": "/instagram/2026-W51/4.jpg",
       "legende": "",
-      "quand": "2026-12-17"
+      "quand": "2026-12-17",
+      "image": "/instagram/2026-W51/6.jpg"
     },
     {
       "id": "w51-r2",
       "type": "story",
-      "image": "/instagram/2026-W51/5.jpg",
       "legende": "",
-      "quand": "2026-12-17"
+      "quand": "2026-12-17",
+      "image": "/instagram/2026-W51/7.jpg"
     },
     {
-      "id": "w51-p2",
-      "type": "post",
-      "image": "/instagram/2026-W51/6.jpg",
+      "id": "w51-c2",
+      "type": "carousel",
       "legende": "927. C'est le nombre de personnes sans domicile mortes en France en 2025, recensées par le collectif Les Morts de la Rue. Et ce n'est que la partie connue.\n\nEn moyenne, elles avaient 49 ans : environ trente ans de moins que le reste de la population. 14 % étaient des femmes, plus qu'avant.\n\nLe 21 décembre, la nuit la plus longue de l'année, des hommages ont lieu partout en France.\n\nSource : Collectif Les Morts de la Rue, rapport 2025 (publié en 2026).\n\n#MortsDeLaRue #SansAbri #Précarité #Hommage #Lille",
-      "quand": "2026-12-18"
+      "quand": "2026-12-18",
+      "image": "/instagram/2026-W51/8-1.jpg",
+      "images": [
+        "/instagram/2026-W51/8-1.jpg",
+        "/instagram/2026-W51/8-2.jpg",
+        "/instagram/2026-W51/8-3.jpg"
+      ]
     }
   ]
 }
