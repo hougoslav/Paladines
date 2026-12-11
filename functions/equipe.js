@@ -10,6 +10,8 @@
  * - Onglet « Lieux » : corriger un lieu sans toucher au code (fermeture temporaire, horaires,
  *   téléphone, message sur la fiche) et ajouter un lieu. Lu par l'appli via /api/corrections.
  * - Onglet « Alertes » : écrire aux téléphones qui ont activé les notifications (functions/_notifs.js).
+ * - Onglet « Instagram » : les visuels de la semaine à publier ou à faire changer, et le bilan du compte
+ *   (functions/_instagram.js).
  * - Onglet « Statistiques » : version en ligne, avis « Ce lieu vous a aidée ? », versions, visites.
  * Les données sont dans l'espace KV « SIGNALEMENTS » : un signalement par clé (sa date),
  * un compteur par mois sous « visites:AAAA-MM » (voir api/visite.js), les avis sous
@@ -19,6 +21,7 @@
  */
 import { VERSIONS } from "../data/versions.mjs";
 import { lireEtat, publier } from "./_notifs.js";
+import { compte, derniersPosts, publierVisuel, lireLot } from "./_instagram.js";
 
 const LIBELLES = {
   ferme: "Le lieu est fermé définitivement",
@@ -32,7 +35,7 @@ const LIBELLES = {
 };
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const NB_MOIS = 12;
-const ONGLETS = ["signalements", "historique", "lieux", "alertes", "statistiques"];
+const ONGLETS = ["signalements", "historique", "lieux", "alertes", "instagram", "statistiques"];
 const SEMAINE = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
 const PREFIXES = ["visites:", "scan:", "partenaire:", "avis:", "correction:", "ajout:", "abo:", "notif:"];
 const CATEGORIES = ["dormir", "manger", "hygiene", "sante", "ecoute", "pause", "vetements", "bagagerie", "droits", "recharge", "wifi"];
@@ -50,6 +53,7 @@ export async function onRequestGet({ request, env }) {
   const corps = onglet === "statistiques" ? htmlStatistiques(visites, aTraiter.length, traites.length, avis, sansVisite(request), scans)
     : onglet === "lieux" ? htmlLieux(corrections, ajouts, new URL(request.url).searchParams.get("ok"), partenaires)
     : onglet === "alertes" ? htmlAlertes(await lireEtat(env.SIGNALEMENTS), new URL(request.url).searchParams.get("ok"))
+    : onglet === "instagram" ? await htmlInstagram(env, request)
     : onglet === "historique" ? htmlHistorique(traites, signalements.length)
     : htmlSignalements(aTraiter);
   return reponse(page(onglet, aTraiter.length, corps), 200, "text/html; charset=utf-8");
@@ -95,6 +99,28 @@ export async function onRequestPost({ request, env }) {
   }
 
   // Onglet « Lieux » : accès des partenaires (un lien secret par structure, pour ses lieux seulement)
+  // Onglet « Instagram » : publier un visuel de la semaine, ou dire ce qu'il faut changer
+  if (action === "insta-publier" || action === "insta-changer") {
+    const lot = await lireLot(env, request.url);
+    const item = lot.items.find((i) => i.id === f.get("id"));
+    if (!item) return versEquipe(null, "instagram");
+    const cle = "insta:" + item.id;
+    const avant = await env.SIGNALEMENTS.get(cle, "json");
+    if (avant && avant.statut === "publie") return versEquipe(null, "instagram"); // jamais deux fois
+    let avis;
+    if (action === "insta-changer") avis = { statut: "changer", note: String(f.get("note") || "").trim().slice(0, 500) };
+    else {
+      try {
+        avis = { statut: "publie", media: await publierVisuel(env, item, new URL(request.url).origin) };
+      } catch (e) {
+        avis = { statut: "erreur", erreur: String(e.message).slice(0, 300) };
+      }
+    }
+    avis.date = new Date().toISOString();
+    await env.SIGNALEMENTS.put(cle, JSON.stringify(avis));
+    return versEquipe(null, "instagram");
+  }
+
   if (action === "creer-partenaire") {
     const nom = champ(f, "nom", 80);
     const lieux = f.getAll("lieux").filter((id) => typeof id === "string" && /^[a-z0-9]{1,20}$/.test(id)).slice(0, 50);
@@ -292,6 +318,43 @@ function htmlAlertes(etat, ok) {
       '<li><p class="discret">' + esc(noms[m.sujet]) + " · " + esc(dateHeure(m.date)) + "</p>" + (m.detail ? "<blockquote>" + esc(m.detail) + "</blockquote>" : "<p>" + (m.modele === "gel" ? "Grand froid" : "Forte chaleur") + "</p>") + "</li>"
     ).join("") + "</ul>" : '<p class="vide">Aucun message pour l\'instant.</p>')
   );
+}
+
+/* ---------- Onglet « Instagram » ---------- */
+async function htmlInstagram(env, request) {
+  if (!env.INSTAGRAM_TOKEN) return '<p class="carte">La clé Instagram n\'est pas réglée : ajoutez le secret INSTAGRAM_TOKEN dans Cloudflare.</p>';
+  const lot = await lireLot(env, request.url);
+  const [avis, infos] = await Promise.all([
+    Promise.all(lot.items.map((i) => env.SIGNALEMENTS.get("insta:" + i.id, "json"))),
+    Promise.all([compte(env), derniersPosts(env)]).catch((e) => ({ erreur: e.message }))
+  ]);
+  const visuel = (i, n) => {
+    const a = avis[n];
+    const etat = !a ? "" : a.statut === "publie" ? '<span class="statut">Publié le ' + esc(dateHeure(a.date)) + "</span>"
+      : a.statut === "changer" ? '<p class="discret">À changer : ' + esc(a.note || "") + "</p>"
+      : '<p class="erreur" role="alert">Échec de la publication : ' + esc(a.erreur || "") + "</p>";
+    const actions = a && a.statut === "publie" ? "" :
+      '<form method="post" onsubmit="return confirm(\'Publier ce visuel sur Instagram maintenant ? Tout le monde pourra le voir.\')">' +
+      '<input type="hidden" name="action" value="insta-publier"><input type="hidden" name="id" value="' + esc(i.id) + '">' +
+      '<button type="submit" class="bouton bouton--large">Valider et publier</button></form>' +
+      '<form method="post" class="connexion"><input type="hidden" name="action" value="insta-changer"><input type="hidden" name="id" value="' + esc(i.id) + '">' +
+      '<label for="note-' + esc(i.id) + '">Ce qu\'il faut changer</label>' +
+      '<textarea id="note-' + esc(i.id) + '" name="note" rows="2" maxlength="500" required></textarea>' +
+      '<button type="submit" class="bouton bouton--gris">Demander un changement</button></form>';
+    return '<li><p class="discret">' + (i.type === "story" ? "Story" : "Publication") + (i.quand ? " · à publier le " + esc(dateCourte(i.quand)) : "") + "</p>" +
+      '<img class="insta-visuel' + (i.type === "story" ? " insta-visuel--story" : "") + '" src="' + esc(i.image) + '" alt="" loading="lazy">' +
+      (i.legende && i.type !== "story" ? "<blockquote>" + esc(i.legende) + "</blockquote>" : "") + etat + actions + "</li>";
+  };
+  const bilan = infos.erreur
+    ? '<p class="erreur" role="alert">Instagram ne répond pas : ' + esc(infos.erreur) + "</p>"
+    : '<div class="carte"><p><b>@' + esc(infos[0].username) + "</b> · " + esc(infos[0].followers_count) + " abonné·es · " + esc(infos[0].media_count) + " publications</p></div>" +
+      (infos[1].length ? '<ul class="cartes">' + infos[1].map((m) =>
+        '<li><p class="discret">' + esc(dateHeure(m.timestamp)) + "</p><p>" + esc((m.caption || "").slice(0, 90)) + "</p>" +
+        "<p>" + esc(m.like_count || 0) + " j'aime · " + esc(m.comments_count || 0) + ' commentaires · <a href="' + esc(m.permalink) + '" rel="noopener">voir</a></p></li>'
+      ).join("") + "</ul>" : "");
+  return "<h2>Visuels de la semaine</h2>" +
+    (lot.items.length ? '<ul class="cartes">' + lot.items.map(visuel).join("") + "</ul>" : '<p class="vide">Pas de visuels à valider pour l\'instant.</p>') +
+    "<h2>Bilan du compte</h2>" + bilan;
 }
 
 /* ---------- Onglet « Lieux » ----------
@@ -506,10 +569,11 @@ function dateCourte(iso) {
  * propres à l'équipe (CSS plus bas : chiffres clés, tableaux, formulaires des lieux). */
 const RUBRIQUES = {
   signalements: { libelle: "À traiter", icone: "i-drapeau" },
-  historique: { libelle: "Historique", icone: "i-horloge", sous: "Les signalements déjà traités" },
+  historique: { libelle: "Historique", court: "Traités", icone: "i-horloge", sous: "Les signalements déjà traités" },
   lieux: { libelle: "Lieux", icone: "i-carte", sous: "Corriger un lieu ou en ajouter un" },
+  instagram: { libelle: "Instagram", court: "Insta", icone: "i-photo", sous: "Visuels à valider et bilan du compte" },
   alertes: { libelle: "Alertes", icone: "i-cloche", sous: "Écrire aux téléphones qui ont activé les notifications" },
-  statistiques: { libelle: "Statistiques", icone: "i-stats", sous: "Visites, avis et versions de l'appli" }
+  statistiques: { libelle: "Statistiques", court: "Stats", icone: "i-stats", sous: "Visites, avis et versions de l'appli" }
 };
 
 function page(onglet, nbSignalements, corps) {
@@ -518,7 +582,7 @@ function page(onglet, nbSignalements, corps) {
     : nbSignalements ? nbSignalements + " signalement" + (nbSignalements > 1 ? "s" : "") + " à traiter" : "Rien à traiter";
   const lien = (id) =>
     '<a href="/equipe' + (id !== "signalements" ? "?onglet=" + id : "") + '"' + (onglet === id ? ' aria-current="page"' : "") + ">" +
-    icone(RUBRIQUES[id].icone) + "<span>" + RUBRIQUES[id].libelle + "</span>" +
+    icone(RUBRIQUES[id].icone) + (RUBRIQUES[id].court ? '<span aria-hidden="true">' + RUBRIQUES[id].court + '</span><span class="visuellement-cache">' + RUBRIQUES[id].libelle + "</span>" : "<span>" + RUBRIQUES[id].libelle + "</span>") +
     (id === "signalements" && nbSignalements ? '<b class="onglet-nb">' + nbSignalements + '<span class="visuellement-cache"> à traiter</span></b>' : "") + "</a>";
   return debut(r.libelle, sous, icone(r.icone)) +
     '<main class="feuille feuille--etroite">' + corps +
@@ -574,6 +638,7 @@ const SPRITE = '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidd
   '<symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>' +
   '<symbol id="i-carte" viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5Z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>' +
   '<symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15ZM10 21h4"/></symbol>' +
+  '<symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></symbol>' +
   '<symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V7M17 16v-6"/></symbol>' +
   '<symbol id="i-sortie" viewBox="0 0 24 24"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15 8l4 4-4 4M19 12H9"/></symbol>' +
   "</defs></svg>";
@@ -583,6 +648,8 @@ const CSS = `
 .equipe .feuille h2{margin:10px 4px 0;font-family:var(--police-titre);font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
 .equipe .feuille>p{padding-inline:4px}
 .equipe .carte{padding:16px}
+.insta-visuel{display:block;width:100%;max-width:360px;margin:8px auto;border-radius:12px;aspect-ratio:4/5;object-fit:cover;background:#e5e5ea}
+.insta-visuel--story{aspect-ratio:9/16;max-width:240px}
 .discret{color:var(--texte-2);font-size:.9375rem}
 .cartes{display:flex;flex-direction:column;gap:10px}
 .cartes>li{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--r);background:var(--carte);box-shadow:var(--ombre)}
