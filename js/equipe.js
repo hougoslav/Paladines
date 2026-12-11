@@ -23,7 +23,9 @@
   const NOMS_JOURS = { lun: "Lun.", mar: "Mar.", mer: "Mer.", jeu: "Jeu.", ven: "Ven.", sam: "Sam.", dim: "Dim." };
   const bloc = document.getElementById("donnees-lieux");
   const donnees = bloc ? JSON.parse(bloc.textContent) : { corrections: {}, ajouts: [] };
-  const tous = D.lieux.concat(donnees.ajouts || []);
+  // Page /partenaire : seulement les lieux de la structure, sans les outils de l'équipe
+  const partenaire = donnees.partenaire || null;
+  const tous = D.lieux.concat(donnees.ajouts || []).filter((l) => !partenaire || partenaire.lieux.indexOf(l.id) !== -1);
   const parId = {};
   tous.forEach((l) => { parId[l.id] = l; });
 
@@ -55,14 +57,17 @@
     );
   }
 
+  const aujourdhui = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+
   function formLieu(l) {
     const c = donnees.corrections[l.id] || {};
+    const places = c.places && c.places.jour === aujourdhui ? String(c.places.n) : "";
     const horaires = "horaires" in c ? c.horaires : l.horaires;
     const tel = "tel" in c ? c.tel : l.tel || "";
     const badges = (c.ferme ? '<span class="badge badge--ferme">Fermé</span>' : "") + (Object.keys(c).length ? '<span class="badge">Corrigé</span>' : "") +
-      (l.ajoutEquipe ? '<span class="badge">Ajouté</span>' : "");
+      (l.ajoutEquipe ? '<span class="badge">Ajouté</span>' : "") + (c.par && !partenaire ? '<span class="badge">Par ' + esc(c.par) + "</span>" : "");
     // À appeler : ni horaires, ni autre mode d'accès connu, et rien encore noté par l'équipe ; les besoins vitaux d'abord
-    const aAppeler = l.tel && !l.horaires && !l.entree && !l.ajoutEquipe && !Object.keys(c).length;
+    const aAppeler = !partenaire && l.tel && !l.horaires && !l.entree && !l.ajoutEquipe && !Object.keys(c).length;
     const rang = ["dormir", "manger", "hygiene", "sante", "ecoute", "accueil"].indexOf(l.cat);
     return (
       "<li" + (aAppeler ? ' data-appel style="--rang:' + (rang === -1 ? 9 : rang) + '"' : "") + '><details class="lieu-equipe" id="lieu-' + esc(l.id) + '"' + (donnees.ok === l.id || location.hash === "#lieu-" + l.id ? " open" : "") + ">" +
@@ -81,9 +86,10 @@
       "</fieldset>" +
       champsHoraires(horaires) +
       '<label>Téléphone<input name="tel" type="tel" maxlength="30" value="' + esc(tel) + '"></label>' +
+      '<label>Places libres aujourd\'hui (facultatif, effacé demain)<input name="places" type="number" min="0" max="999" inputmode="numeric" value="' + places + '"></label>' +
       '<label>Message sur la fiche (facultatif, 200 caractères)<textarea name="note" maxlength="200" placeholder="Ex. : distribution déplacée au 12 rue…">' + esc(c.note || "") + "</textarea></label>" +
       '<button type="submit" class="bouton">Enregistrer</button></form>' +
-      (Object.keys(c).length && !l.ajoutEquipe
+      (Object.keys(c).length && !l.ajoutEquipe && !partenaire
         ? '<form method="post" onsubmit="return confirm(\'Revenir aux infos d\\\'origine de ce lieu ?\')"><input type="hidden" name="action" value="annuler-correction"><input type="hidden" name="id" value="' + esc(l.id) + '"><button type="submit" class="bouton bouton--petit bouton--gris">Revenir aux infos d\'origine</button></form>'
         : "") +
       (l.ajoutEquipe
@@ -110,26 +116,76 @@
     );
   }
 
+  // Accès partenaires : créer un lien secret pour une structure, voir et retirer les liens
+  function htmlPartenaires() {
+    const liste = donnees.partenaires || [];
+    const lien = (p) => location.origin + "/partenaire?c=" + p.code;
+    return (
+      '<details class="carte" id="lieu-partenaires"' + (donnees.ok === "partenaires" ? " open" : "") + '><summary class="lieu-titre">Accès partenaires (' + liste.length + ")</summary>" +
+      '<p class="discret">Un lien secret par structure : elle met à jour elle-même ses lieux (fermeture, horaires, téléphone, message, places libres du jour). Envoyez-le à la personne de contact. Retirez-le si elle quitte la structure.</p>' +
+      '<ul class="cartes">' + liste.map((p) =>
+        "<li><p><strong>" + esc(p.nom) + '</strong><br><span class="discret">' + p.lieux.map((id) => esc((parId[id] || {}).nom || id)).join(" · ") + "</span></p>" +
+        '<p><input readonly value="' + esc(lien(p)) + '" aria-label="Lien de ' + esc(p.nom) + '" onclick="this.select()"></p>' +
+        '<form method="post" onsubmit="return confirm(\'Retirer cet accès ? Le lien ne marchera plus.\')"><input type="hidden" name="action" value="supprimer-partenaire"><input type="hidden" name="code" value="' + esc(p.code) + '"><button type="submit" class="bouton bouton--petit bouton--gris bouton--danger">Retirer l\'accès</button></form></li>'
+      ).join("") + "</ul>" +
+      '<form method="post" class="form-lieu"><input type="hidden" name="action" value="creer-partenaire">' +
+      '<label>Nom de la structure<input name="nom" required maxlength="80" placeholder="Ex. : Accueil de jour Frédéric Ozanam"></label>' +
+      '<label>Ses lieux (plusieurs possibles : sur ordinateur, Ctrl ou Cmd + clic)<select name="lieux" multiple required size="8">' +
+      tous.slice().sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map((l) => '<option value="' + esc(l.id) + '">' + esc(l.nom) + "</option>").join("") + "</select></label>" +
+      '<button type="submit" class="bouton">Créer le lien</button></form></details>'
+    );
+  }
+
+  if (partenaire) {
+    zone.innerHTML = '<ul class="cartes liste-lieux">' + tous.map(formLieu).join("") + "</ul>";
+    const cible = document.getElementById(location.hash.slice(1));
+    if (cible) cible.scrollIntoView();
+    return;
+  }
+
+  // Lieux qui diffèrent sur Soliguide (data/soliguide-ecarts.json, écrit chaque lundi par outils/soliguide.mjs)
+  function montrerEcartsSoliguide(j) {
+    if (!j || !Array.isArray(j.ecarts)) return;
+    j.ecarts.forEach((e) => {
+      const d = document.getElementById("lieu-" + e.id);
+      if (!d) return;
+      d.parentElement.dataset.soliguide = "";
+      d.querySelector(".badges").insertAdjacentHTML("beforeend", '<span class="badge badge--ferme">Soliguide diffère</span>');
+      d.querySelector("summary").insertAdjacentHTML("afterend", '<div class="carte"><p><strong>Différent sur Soliguide</strong> (comparé le ' + esc(j.date) + ") : à appeler pour savoir qui a raison.</p><ul>" +
+        e.diffs.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+        (/^https:\/\/soliguide\.fr\//.test(e.soliguide) ? '<p><a href="' + esc(e.soliguide) + '" target="_blank" rel="noopener noreferrer">Voir la fiche Soliguide</a></p>' : "") + "</div>");
+    });
+    const n = zone.querySelectorAll("[data-soliguide]").length;
+    if (!n) return;
+    soli.parentElement.hidden = false;
+    soli.nextElementSibling.textContent = "Différent sur Soliguide (" + n + ")";
+  }
+
   zone.innerHTML =
+    htmlPartenaires() +
     formAjout() +
     '<h2>Lieux (' + tous.length + ')</h2>' +
     '<input type="search" class="chercher" placeholder="Chercher un lieu" aria-label="Chercher un lieu">' +
     '<label class="case"><input type="checkbox" class="filtre-appel"><span></span></label>' +
+    '<label class="case" hidden><input type="checkbox" class="filtre-soliguide"><span></span></label>' +
     '<ul class="cartes liste-lieux">' + tous.map(formLieu).join("") + "</ul>";
 
   const chercher = zone.querySelector(".chercher");
   const normal = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const appel = zone.querySelector(".filtre-appel");
+  const soli = zone.querySelector(".filtre-soliguide");
   appel.nextElementSibling.textContent = "À appeler : horaires inconnus (" + zone.querySelectorAll("[data-appel]").length + ")";
   const filtrer = () => {
     const q = normal(chercher.value.trim());
     zone.querySelector(".liste-lieux").classList.toggle("par-rang", appel.checked);
     zone.querySelectorAll(".liste-lieux > li").forEach((li) => {
-      li.hidden = (q && normal(li.textContent).indexOf(q) === -1) || (appel.checked && !("appel" in li.dataset));
+      li.hidden = (q && normal(li.textContent).indexOf(q) === -1) || (appel.checked && !("appel" in li.dataset)) || (soli.checked && !("soliguide" in li.dataset));
     });
   };
   chercher.addEventListener("input", filtrer);
   appel.addEventListener("change", filtrer);
+  soli.addEventListener("change", filtrer);
+  fetch("/data/soliguide-ecarts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(montrerEcartsSoliguide).catch(() => {});
   const cible = document.getElementById(location.hash.slice(1));
   if (cible) cible.scrollIntoView();
 })();

@@ -7,6 +7,7 @@
 window.PALADINES_I18N = {
   fr: {
     nomLangue: "Français",
+    "placesLibres": "Places libres aujourd'hui : {n} (d'après la structure)",
     "entree_rdv": "Sur rendez-vous",
     "entree_orientation": "Pas d'accueil direct : appelez",
     "entree_tel": "Par téléphone",
@@ -513,6 +514,7 @@ window.PALADINES_I18N = {
 
   en: {
     nomLangue: "English",
+    "placesLibres": "Free places today: {n} (according to the organisation)",
     "entree_rdv": "By appointment",
     "entree_orientation": "No walk-ins: call first",
     "entree_tel": "By phone",
@@ -1007,6 +1009,7 @@ window.PALADINES_I18N = {
 
   ar: {
     nomLangue: "العربية",
+    "placesLibres": "الأماكن الشاغرة اليوم: {n} (حسب الجهة)",
     "entree_rdv": "بموعد مسبق",
     "entree_orientation": "لا استقبال مباشر: اتصلي",
     "entree_tel": "عبر الهاتف",
@@ -1500,6 +1503,7 @@ window.PALADINES_I18N = {
   },
   es: {
     "nomLangue": "Español",
+    "placesLibres": "Plazas libres hoy: {n} (según la entidad)",
     "entree_rdv": "Con cita previa",
     "entree_orientation": "Sin acogida directa: llame",
     "entree_tel": "Por teléfono",
@@ -2037,6 +2041,7 @@ window.PALADINES_I18N = {
   },
   it: {
     nomLangue: "Italiano",
+    "placesLibres": "Posti liberi oggi: {n} (secondo la struttura)",
     "entree_rdv": "Su appuntamento",
     "entree_orientation": "Nessuna accoglienza diretta: chiami",
     "entree_tel": "Per telefono",
@@ -2542,6 +2547,7 @@ window.PALADINES_I18N = {
 
   uk: {
     "nomLangue": "Українська",
+    "placesLibres": "Вільних місць сьогодні: {n} (за даними організації)",
     "entree_rdv": "За записом",
     "entree_orientation": "Без прямого прийому: зателефонуйте",
     "entree_tel": "Телефоном",
@@ -3079,6 +3085,7 @@ window.PALADINES_I18N = {
   },
   ro: {
     "nomLangue": "Română",
+    "placesLibres": "Locuri libere azi: {n} (după organizație)",
     "entree_rdv": "Cu programare",
     "entree_orientation": "Fără primire directă: sunați",
     "entree_tel": "Prin telefon",
@@ -3616,6 +3623,7 @@ window.PALADINES_I18N = {
   },
   fa: {
     "nomLangue": "دری",
+    "placesLibres": "جاهای خالی امروز: {n} (به گفتهٔ مؤسسه)",
     "entree_rdv": "با وقت قبلی",
     "entree_orientation": "پذیرش مستقیم نیست: زنگ بزنید",
     "entree_tel": "از طریق تیلفون",
@@ -4153,6 +4161,7 @@ window.PALADINES_I18N = {
   },
   ps: {
     "nomLangue": "پښتو",
+    "placesLibres": "نن ورځ خالي ځایونه: {n} (د ادارې په وینا)",
     "entree_rdv": "د وخت په اخیستلو",
     "entree_orientation": "مستقیم نه مني: زنګ ووهئ",
     "entree_tel": "د تلیفون له لارې",
@@ -4690,6 +4699,7 @@ window.PALADINES_I18N = {
   },
   ti: {
     "nomLangue": "ትግርኛ",
+    "placesLibres": "ሎሚ ባዶ ቦታታት: {n} (ከም ትካል ዝበሎ)",
     "entree_rdv": "ብቖጸራ",
     "entree_orientation": "ቀጥታዊ ምቕባል የለን፡ ደውሊ",
     "entree_tel": "ብተሌፎን",

@@ -34,7 +34,7 @@ const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", 
 const NB_MOIS = 12;
 const ONGLETS = ["signalements", "historique", "lieux", "alertes", "statistiques"];
 const SEMAINE = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
-const PREFIXES = ["visites:", "avis:", "correction:", "ajout:", "abo:", "notif:"];
+const PREFIXES = ["visites:", "scan:", "partenaire:", "avis:", "correction:", "ajout:", "abo:", "notif:"];
 const CATEGORIES = ["dormir", "manger", "hygiene", "sante", "ecoute", "pause", "vetements", "bagagerie", "droits", "recharge", "wifi"];
 const DUREE_GARDE = 60 * 60 * 24 * 365; // comme api/signalement.js : un signalement s'efface un an après sa réception
 
@@ -44,11 +44,11 @@ export async function onRequestGet({ request, env }) {
 
   const demande = new URL(request.url).searchParams.get("onglet");
   const onglet = ONGLETS.indexOf(demande) !== -1 ? demande : "signalements";
-  const { signalements, visites, avis, corrections, ajouts } = await toutLire(env.SIGNALEMENTS);
+  const { signalements, visites, scans, partenaires, avis, corrections, ajouts } = await toutLire(env.SIGNALEMENTS);
   const aTraiter = signalements.filter((x) => !x.s.traite);
   const traites = signalements.filter((x) => x.s.traite).sort((a, b) => (a.s.traite < b.s.traite ? 1 : -1));
-  const corps = onglet === "statistiques" ? htmlStatistiques(visites, aTraiter.length, traites.length, avis, sansVisite(request))
-    : onglet === "lieux" ? htmlLieux(corrections, ajouts, new URL(request.url).searchParams.get("ok"))
+  const corps = onglet === "statistiques" ? htmlStatistiques(visites, aTraiter.length, traites.length, avis, sansVisite(request), scans)
+    : onglet === "lieux" ? htmlLieux(corrections, ajouts, new URL(request.url).searchParams.get("ok"), partenaires)
     : onglet === "alertes" ? htmlAlertes(await lireEtat(env.SIGNALEMENTS), new URL(request.url).searchParams.get("ok"))
     : onglet === "historique" ? htmlHistorique(traites, signalements.length)
     : htmlSignalements(aTraiter);
@@ -94,6 +94,20 @@ export async function onRequestPost({ request, env }) {
     return versEquipe(null, "alertes", "envoye");
   }
 
+  // Onglet « Lieux » : accès des partenaires (un lien secret par structure, pour ses lieux seulement)
+  if (action === "creer-partenaire") {
+    const nom = champ(f, "nom", 80);
+    const lieux = f.getAll("lieux").filter((id) => typeof id === "string" && /^[a-z0-9]{1,20}$/.test(id)).slice(0, 50);
+    if (!nom || !lieux.length) return texte("Il faut un nom et au moins un lieu. Revenez en arrière pour corriger.", 400);
+    const code = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    await env.SIGNALEMENTS.put("partenaire:" + code, JSON.stringify({ nom: nom, lieux: lieux, cree: new Date().toISOString() }));
+    return versEquipe(null, "lieux", "partenaires");
+  }
+  if (action === "supprimer-partenaire") {
+    const code = f.get("code");
+    if (typeof code === "string" && /^[a-f0-9]{32}$/.test(code)) await env.SIGNALEMENTS.delete("partenaire:" + code);
+    return versEquipe(null, "lieux", "partenaires");
+  }
   // Onglet « Statistiques » : ce téléphone n'augmente plus le compteur (cookie lu par api/visite.js)
   if (action === "bloquer-visites" || action === "compter-visites") {
     const bloquer = action === "bloquer-visites";
@@ -152,6 +166,8 @@ async function toutLire(kv) {
   } while (curseur);
 
   const visites = {};
+  const scans = {};
+  const partenaires = [];
   const signalements = [];
   const avis = {};
   const corrections = {};
@@ -162,6 +178,23 @@ async function toutLire(kv) {
     if (v === null) return;
     if (k.indexOf("visites:") === 0) {
       visites[k.slice(8)] = parseInt(v, 10) || 0;
+      return;
+    }
+    if (k.indexOf("partenaire:") === 0) {
+      try {
+        partenaires.push({ code: k.slice(11), ...JSON.parse(v) });
+      } catch (e) {
+        /* entrée illisible : ignorée */
+      }
+      return;
+    }
+    if (k.indexOf("scan:") === 0) {
+      const mois = k.slice(5, 12);
+      const nom = k.slice(13);
+      const s = (scans[nom] = scans[nom] || { ceMois: 0, total: 0 });
+      const n = parseInt(v, 10) || 0;
+      s.total += n;
+      if (mois === moisParis(new Date())) s.ceMois += n;
       return;
     }
     try {
@@ -180,7 +213,8 @@ async function toutLire(kv) {
     }
   }));
   signalements.sort((a, b) => (a.cle < b.cle ? 1 : -1));
-  return { signalements, visites, avis, corrections, ajouts };
+  partenaires.sort((a, b) => (a.nom < b.nom ? -1 : 1));
+  return { signalements, visites, scans, partenaires, avis, corrections, ajouts };
 }
 
 /* ---------- Onglet « Signalements » ---------- */
@@ -263,8 +297,8 @@ function htmlAlertes(etat, ok) {
 /* ---------- Onglet « Lieux » ----------
  * Le serveur ne connaît pas la liste des lieux (data/lieux.js est un script pour le navigateur) :
  * il envoie les corrections et les lieux ajoutés, et /js/equipe.js dessine les formulaires. */
-function htmlLieux(corrections, ajouts, ok) {
-  const donnees = JSON.stringify({ corrections: corrections, ajouts: ajouts, ok: ok || "" }).replace(/</g, "\\u003c");
+function htmlLieux(corrections, ajouts, ok, partenaires) {
+  const donnees = JSON.stringify({ corrections: corrections, ajouts: ajouts, ok: ok || "", partenaires: partenaires || [] }).replace(/</g, "\\u003c");
   return (
     '<p class="discret">Corrigez un lieu sans toucher au code : fermeture pour quelques jours, nouveaux horaires, autre numéro, ' +
     "ou un court message affiché sur sa fiche. Les téléphones reçoivent les corrections en quelques minutes, et les gardent sans internet.</p>" +
@@ -310,7 +344,7 @@ function champ(f, nom, max) {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
-function lireCorrection(f) {
+export function lireCorrection(f) {
   const id = f.get("id");
   if (typeof id !== "string" || !/^[a-z0-9]{1,20}$/.test(id)) return { erreur: "Lieu inconnu." };
   const h = lireHoraires(f);
@@ -326,6 +360,9 @@ function lireCorrection(f) {
   if (tel !== champ(f, "tel_origine", 30)) c.tel = tel;
   const note = champ(f, "note", 200);
   if (note) c.note = note;
+  // Places libres : valables le jour où elles sont données (heure de Paris)
+  const places = champ(f, "places", 3);
+  if (/^\d{1,3}$/.test(places)) c.places = { n: +places, jour: jourParis(new Date()) };
   if (!Object.keys(c).length) return { cle: "correction:" + id, supprimer: true, id: id };
   c.maj = new Date().toISOString();
   return { cle: "correction:" + id, valeur: c, id: id };
@@ -352,7 +389,7 @@ function lireAjout(f) {
 }
 
 /* ---------- Onglet « Statistiques » ---------- */
-function htmlStatistiques(visites, nbATraiter, nbTraites, avis, bloque) {
+function htmlStatistiques(visites, nbATraiter, nbTraites, avis, bloque, scans) {
   const actuelle = VERSIONS[0];
   return (
     htmlChiffresCles(visites, nbATraiter, nbTraites, actuelle) +
@@ -360,6 +397,7 @@ function htmlStatistiques(visites, nbATraiter, nbTraites, avis, bloque) {
     "<h2>Ce que la v" + actuelle.v + " apporte</h2>" +
     '<div class="carte carte--actuelle">' + htmlVersion(actuelle, true) + "</div>" +
     "<h2>Visites par mois</h2>" + htmlVisites(visites, bloque) +
+    "<h2>Affiches scannées</h2>" + htmlScans(scans) +
     "<h2>Versions précédentes</h2>" +
     '<ul class="cartes">' + VERSIONS.slice(1).map((v) => "<li><details><summary>" + resumeVersion(v) + "</summary>" + listeNouveautes(v) + "</details></li>").join("") + "</ul>"
   );
@@ -385,6 +423,16 @@ function htmlChiffresCles(visites, nbATraiter, nbTraites, actuelle) {
     tuile("Signalements à traiter", String(nbATraiter), nbTraites + " déjà traité" + (nbTraites > 1 ? "s" : ""), "/equipe") +
     tuile("Version en ligne", "v" + actuelle.v, dateCourte(actuelle.date)) +
     "</section>";
+}
+
+// Scans par affiche (nom écrit sur l'affiche), les plus scannées en premier
+function htmlScans(scans) {
+  const lignes = Object.keys(scans).map((nom) => ({ nom: nom, ...scans[nom] })).sort((a, b) => b.total - a.total || b.ceMois - a.ceMois);
+  if (!lignes.length) return '<p class="discret">Pas encore de scan. Chaque affiche créée avec « Créer une affiche avec QR code » est comptée sous le nom écrit dessus (« Je suis près de… »).</p>';
+  return '<p class="discret">Un scan = l\'appli ouverte depuis le QR code d\'une affiche. Rien sur la personne : seulement le nom de l\'affiche. Gardés 13 mois.</p>' +
+    '<table class="visites table-avis"><thead><tr><th scope="col">Affiche</th><th scope="col">Ce mois</th><th scope="col">Total</th></tr></thead><tbody>' +
+    lignes.map((x) => '<tr><th scope="row">' + esc(x.nom) + "</th><td>" + x.ceMois + "</td><td>" + x.total + "</td></tr>").join("") +
+    "</tbody></table>";
 }
 
 // Avis des 12 derniers mois, les lieux avec le plus de « non » en premier (à vérifier d'abord)
@@ -438,6 +486,10 @@ function htmlVisites(visites, bloque) {
   );
 }
 
+export function jourParis(d) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
+}
+
 function moisParis(d) {
   const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit" }).formatToParts(d);
   return p.find((x) => x.type === "year").value + "-" + p.find((x) => x.type === "month").value;
@@ -481,7 +533,7 @@ function page(onglet, nbSignalements, corps) {
 }
 
 // Début de page : en-tête, puis le bandeau de l'appli (la lanterne, le titre de la rubrique)
-function debut(titre, sous, pictogramme, classeIc) {
+export function debut(titre, sous, pictogramme, classeIc, partenaire) {
   return "<!doctype html><html lang=\"fr\" dir=\"ltr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">" +
     "<meta name=\"robots\" content=\"noindex\"><title>Paladines</title>" +
     '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">' +
@@ -491,7 +543,7 @@ function debut(titre, sous, pictogramme, classeIc) {
     '<link rel="stylesheet" href="/css/app.css"><style>' + CSS + "</style></head>" +
     '<body class="equipe"><div class="teinte-haut" aria-hidden="true"></div><div class="teinte-bas" aria-hidden="true"></div><div class="fond-page" aria-hidden="true"></div>' + SPRITE +
     '<header class="bande bande--page"><div class="bande-in">' +
-    '<div class="bande-haut"><a class="marque" href="/equipe"><svg class="marque-logo" viewBox="8 2 48 60" aria-hidden="true"><use href="#logo"></use></svg><span>Paladines · équipe</span></a></div>' +
+    '<div class="bande-haut"><a class="marque" href="' + (partenaire ? "/" : "/equipe") + '"><svg class="marque-logo" viewBox="8 2 48 60" aria-hidden="true"><use href="#logo"></use></svg><span>Paladines · ' + (partenaire ? "partenaires" : "équipe") + "</span></a></div>" +
     '<div class="page-tete"><span class="page-ic' + (classeIc ? " " + classeIc : "") + '">' + pictogramme + "</span>" +
     "<div><h1>" + esc(titre) + "</h1>" + (sous ? '<p class="page-sous">' + esc(sous) + "</p>" : "") + "</div></div>" +
     "</div></header>";
@@ -511,7 +563,7 @@ function pageConnexion(env, erreur) {
     '<main class="feuille feuille--etroite">' + corps + "</main></body></html>", erreur ? 401 : 200, "text/html; charset=utf-8");
 }
 
-function icone(id) {
+export function icone(id) {
   return '<svg class="ic" aria-hidden="true"><use href="#' + id + '"></use></svg>';
 }
 
@@ -623,16 +675,16 @@ function egal(a, b) {
 }
 
 /* ---------- Réponses ---------- */
-function reponse(corps, statut, type) {
+export function reponse(corps, statut, type) {
   const h = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   if (type) h["Content-Type"] = type;
   return new Response(corps, { status: statut, headers: h });
 }
 
-function texte(msg, statut) {
+export function texte(msg, statut) {
   return reponse(msg, statut, "text/plain; charset=utf-8");
 }
 
-function esc(s) {
+export function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }

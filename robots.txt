@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /equipe
+Disallow: /partenaire
 Disallow: /api/
 
 Sitemap: https://paladines.pages.dev/sitemap.xml
