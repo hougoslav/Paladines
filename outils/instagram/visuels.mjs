@@ -1,8 +1,14 @@
 /*
  * Fabrique les visuels Instagram d'une semaine aux couleurs de l'appli (bandeau bleu nuit avec le plan
  * de Lille, feuille gris clair, cartes blanches, pictogrammes et couleurs des catégories de l'appli).
- * Entrée : instagram/<semaine>/visuels.json (liste { id, type: "post" | "story", quand, legende, page }),
- * « page » = { titre, sous, blocs: [ ... ] } (voir bloc() plus bas).
+ * Entrée : instagram/<semaine>/visuels.json (liste { id, type: "post" | "story", quand, legende, ... }).
+ * Style choisi par l'équipe (12/2026) : très peu de texte, une seule idée par visuel.
+ *   « question » : { modele: "question", texte: "Combien de *femmes* … ?" } plein écran bleu nuit
+ *                  avec le plan de Lille ; le mot entre * en rose ; pastille « Réponse → ».
+ *   « reponse »  : { modele: "reponse", chiffre?, texte, picto?: { n, couleur, fantome? }, couleur?, sombre?, source }
+ *                  fond clair (ou bleu nuit si sombre), silhouettes (n personnes, « couleur » en couleur,
+ *                  les autres grises ou presque effacées si fantome), chiffre en très grand, une phrase courte.
+ * Ancien modèle (« page » = { titre, sous, blocs }) gardé pour les lots déjà faits.
  * Sortie : instagram/<semaine>/<n>.jpg et instagram/lot.json, lu par l'onglet « Instagram » de /equipe.
  * Rendu avec Google Chrome sans fenêtre (macOS), JPEG via sips. Usage : node outils/instagram/visuels.mjs 2026-W51
  */
@@ -40,7 +46,50 @@ function bloc(b) {
   return '<div class="carte simple">' + (b.icone ? '<span class="pastille">' + ic(b.icone) + "</span>" : "") + "<div><b>" + esc(b.carte) + "</b>" + (b.sous ? "<p>" + esc(b.sous) + "</p>" : "") + "</div></div>";
 }
 
+const LOGO_PAGE = () => '<div class="m"><svg viewBox="8 2 48 60"><use href="#logo"/></svg>Paladines</div>';
+
+function htmlSimple(v) {
+  const story = v.type === "story";
+  const h = story ? 1920 : 1350;
+  const sombre = v.modele === "question" || v.sombre;
+  const fond = "file://" + join(racine, "img", "bandeau-lille.webp");
+  const accent = v.couleur || (sombre ? "#ff7ab8" : "#a21f6b");
+  const fort = (t) => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  let corps;
+  if (v.modele === "question") {
+    corps = '<p class="q">' + fort(v.texte) + '</p><span class="pill">Réponse →</span>';
+  } else {
+    const n = v.picto ? v.picto.n : 0;
+    const gens = n ? '<div class="gens">' + Array.from({ length: n }, (_, i) =>
+      '<svg class="' + (i < v.picto.couleur ? "plein" : v.picto.fantome ? "fantome" : "gris") + '"><use href="#p"/></svg>').join("") + "</div>" : "";
+    const taille = v.chiffre ? Math.min(story ? 300 : 260, Math.floor(1550 / v.chiffre.length)) : 0;
+    corps = gens + (v.chiffre ? '<p class="n" style="font-size:' + taille + 'px">' + esc(v.chiffre) + "</p>" : "") + '<p class="t">' + fort(v.texte) + "</p>";
+  }
+  const n = v.picto ? v.picto.n : 3;
+  const tailleGens = Math.min(story ? 230 : 190, Math.floor(860 / n));
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:${h}px;overflow:hidden;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
+body{position:relative;background:${sombre ? '#0b1b36 url("' + fond + '") center/cover' : "#f2f2f7"};color:${sombre ? "#fff" : "#0b1b36"}}
+${sombre ? "body::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgb(11 27 54/.2),rgb(11 27 54/.85))}" : ""}
+.m{position:absolute;top:${story ? 170 : 72}px;left:80px;display:flex;align-items:center;gap:20px;font-weight:700;font-size:44px;letter-spacing:-.02em}
+.m svg{width:44px;height:56px;fill:currentColor}
+.centre{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 96px}
+.q{font-size:${story ? 128 : 112}px;line-height:1.02;font-weight:800;letter-spacing:-.03em}
+em{font-style:normal;color:${accent}}
+.pill{align-self:flex-start;margin-top:72px;padding:28px 52px;border-radius:99px;background:${sombre ? "rgb(255 255 255/.14)" : "#0b1b36"};color:#fff;font-size:46px;font-weight:600}
+.gens{display:flex;gap:${Math.round(tailleGens * 0.22)}px;margin-bottom:64px}
+.gens svg{width:${tailleGens}px;height:${Math.round(tailleGens * 1.8)}px}
+.plein{fill:${accent}}.gris{fill:${sombre ? "rgb(255 255 255/.25)" : "#c9ccd6"}}.fantome{fill:none;stroke:${sombre ? "rgb(255 255 255/.35)" : "#b9bdc9"};stroke-width:4;stroke-dasharray:10 10}
+.n{white-space:nowrap;font-weight:900;letter-spacing:-.05em;line-height:.9;color:${accent}}
+.t{margin-top:36px;font-size:${story ? 76 : 66}px;font-weight:700;line-height:1.08;letter-spacing:-.02em}
+.src{position:absolute;left:80px;right:80px;bottom:${story ? 170 : 64}px;font-size:28px;line-height:1.3;opacity:.7}
+</style></head><body><svg width="0" height="0" style="position:absolute">${symbole("logo")}<symbol id="p" viewBox="0 0 110 200"><circle cx="55" cy="34" r="30"/><path d="M10 198V112a45 45 0 0 1 90 0v86Z"/></symbol></svg>
+${LOGO_PAGE()}<div class="centre">${corps}</div>${v.source ? '<p class="src">Source : ' + esc(v.source) + "</p>" : ""}</body></html>`;
+}
+
 function html(v) {
+  if (v.modele) return htmlSimple(v);
   const p = v.page;
   const story = v.type === "story";
   const fond = "file://" + join(racine, "img", "bandeau-lille.webp");

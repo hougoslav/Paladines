@@ -1,68 +1,65 @@
 [
   {
-    "id": "w51-q1", "type": "story", "quand": "2026-12-15",
-    "page": {
-      "titre": "Combien de femmes sont sans domicile en France ?",
-      "sous": "Faites une estimation avant de regarder la réponse.",
-      "blocs": [ { "carte": "Réponse dans la story suivante", "icone": "i-chevron" } ]
-    }
+    "id": "w51-q1",
+    "type": "story",
+    "quand": "2026-12-15",
+    "modele": "question",
+    "texte": "Combien de *femmes* sont sans domicile en France ?"
   },
   {
-    "id": "w51-r1", "type": "story", "quand": "2026-12-15",
-    "page": {
-      "titre": "La réponse",
-      "blocs": [
-        { "chiffre": "120 000", "texte": "femmes sans domicile en France, environ.", "sous": "Plus d'une personne sans domicile sur trois est une femme.", "couleur": "#a21f6b" },
-        { "carte": "Deux fois plus qu'il y a dix ans", "sous": "Le nombre de personnes sans domicile a doublé en une décennie.", "icone": "i-barres" }
-      ],
-      "source": "Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024."
-    }
+    "id": "w51-r1",
+    "type": "story",
+    "quand": "2026-12-15",
+    "modele": "reponse",
+    "picto": {
+      "n": 3,
+      "couleur": 1
+    },
+    "chiffre": "120 000",
+    "texte": "Une personne sans domicile sur trois est une femme.",
+    "source": "Sénat, « Femmes sans abri, la face cachée de la rue », octobre 2024."
   },
   {
-    "id": "w51-p1", "type": "post", "quand": "2026-12-16",
-    "legende": "Pourquoi voit-on si peu de femmes à la rue ? Parce qu'elles se cachent.\n\nPour échapper aux violences, beaucoup bougent sans arrêt, dorment dans les transports, aux urgences, dans une voiture ou chez quelqu'un qui leur demande quelque chose en échange. Elles passent souvent sous les radars, y compris lors des comptages.\n\nSource : Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024.\n\n#FemmesSansAbri #SansAbri #Précarité #Lille #Sensibilisation #ViolencesFaitesAuxFemmes",
-    "page": {
-      "titre": "Les femmes à la rue, on ne les voit pas.",
-      "sous": "Pas parce qu'elles sont peu nombreuses : parce qu'elles se cachent.",
-      "blocs": [
-        { "points": [
-          "Elles bougent sans arrêt pour éviter les agressions.",
-          "Elles dorment dans les transports, aux urgences, dans une voiture.",
-          "Elles se font héberger, parfois en échange de quelque chose.",
-          "Elles échappent souvent aux comptages."
-        ] }
-      ],
-      "source": "Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024."
-    }
+    "id": "w51-p1",
+    "type": "post",
+    "quand": "2026-12-16",
+    "modele": "reponse",
+    "picto": {
+      "n": 5,
+      "couleur": 1,
+      "fantome": true
+    },
+    "texte": "Elles sont là. Pour échapper aux violences, elles se cachent.",
+    "source": "Sénat, « Femmes sans abri, la face cachée de la rue », octobre 2024.",
+    "legende": "Pourquoi voit-on si peu de femmes à la rue ? Parce qu'elles se cachent.\n\nPour échapper aux violences, beaucoup bougent sans arrêt, dorment dans les transports, aux urgences, dans une voiture ou chez quelqu'un qui leur demande quelque chose en échange. Elles passent souvent sous les radars, y compris lors des comptages.\n\nSource : Sénat, rapport « Femmes sans abri, la face cachée de la rue », octobre 2024.\n\n#FemmesSansAbri #SansAbri #Précarité #Lille #Sensibilisation #ViolencesFaitesAuxFemmes"
   },
   {
-    "id": "w51-q2", "type": "story", "quand": "2026-12-17",
-    "page": {
-      "titre": "Une nuit d'août 2025, combien d'enfants sont restés sans place après un appel au 115 ?",
-      "blocs": [ { "carte": "Réponse dans la story suivante", "icone": "i-chevron" } ]
-    }
+    "id": "w51-q2",
+    "type": "story",
+    "quand": "2026-12-17",
+    "modele": "question",
+    "texte": "Une nuit d'été, combien d'*enfants* sans place au 115 ?"
   },
   {
-    "id": "w51-r2", "type": "story", "quand": "2026-12-17",
-    "page": {
-      "titre": "La réponse",
-      "blocs": [
-        { "chiffre": "2 159", "texte": "enfants sans solution d'hébergement, en une seule nuit.", "couleur": "#d70015" },
-        { "carte": "Dont 503 de moins de 3 ans", "sous": "Au total, 30 % de plus qu'en 2022, l'année de l'objectif « zéro enfant à la rue ».", "icone": "i-alerte" }
-      ],
-      "source": "UNICEF France et Fédération des acteurs de la solidarité, baromètre des enfants à la rue, août 2025 (nuit du 18 au 19 août)."
-    }
+    "id": "w51-r2",
+    "type": "story",
+    "quand": "2026-12-17",
+    "modele": "reponse",
+    "chiffre": "2 159",
+    "couleur": "#d70015",
+    "texte": "enfants, dont 503 de moins de 3 ans.",
+    "source": "UNICEF France et FAS, baromètre des enfants à la rue, nuit du 18 au 19 août 2025."
   },
   {
-    "id": "w51-p2", "type": "post", "quand": "2026-12-18",
-    "legende": "927. C'est le nombre de personnes sans domicile mortes en France en 2025, recensées par le collectif Les Morts de la Rue. Et ce n'est que la partie connue.\n\nEn moyenne, elles avaient 49 ans : environ trente ans de moins que le reste de la population. 14 % étaient des femmes, plus qu'avant.\n\nLe 21 décembre, la nuit la plus longue de l'année, des hommages ont lieu partout en France.\n\nSource : Collectif Les Morts de la Rue, rapport 2025 (publié en 2026).\n\n#MortsDeLaRue #SansAbri #Précarité #Hommage #Lille",
-    "page": {
-      "titre": "En 2025, la rue a tué.",
-      "blocs": [
-        { "chiffre": "927", "texte": "personnes sans domicile mortes en France.", "sous": "Et seulement celles qui ont été recensées." },
-        { "carte": "49 ans en moyenne", "sous": "Environ 30 ans de moins que le reste de la population.", "icone": "i-horloge" }
-      ],
-      "source": "Collectif Les Morts de la Rue, rapport sur l'année 2025, publié en 2026."
-    }
+    "id": "w51-p2",
+    "type": "post",
+    "quand": "2026-12-18",
+    "modele": "reponse",
+    "sombre": true,
+    "chiffre": "927",
+    "couleur": "#ffffff",
+    "texte": "personnes sans domicile mortes en 2025.",
+    "source": "Collectif Les Morts de la Rue, rapport sur l'année 2025, publié en 2026.",
+    "legende": "927. C'est le nombre de personnes sans domicile mortes en France en 2025, recensées par le collectif Les Morts de la Rue. Et ce n'est que la partie connue.\n\nEn moyenne, elles avaient 49 ans : environ trente ans de moins que le reste de la population. 14 % étaient des femmes, plus qu'avant.\n\nLe 21 décembre, la nuit la plus longue de l'année, des hommages ont lieu partout en France.\n\nSource : Collectif Les Morts de la Rue, rapport 2025 (publié en 2026).\n\n#MortsDeLaRue #SansAbri #Précarité #Hommage #Lille"
   }
 ]
