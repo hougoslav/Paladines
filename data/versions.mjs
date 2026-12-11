@@ -8,6 +8,15 @@
  */
 export const VERSIONS = [
   {
+    v: 53,
+    date: "2026-12-11",
+    titre: "Instagram dans l'espace équipe",
+    nouveautes: [
+      "Nouvel onglet « Instagram » dans l'espace équipe : les visuels de la semaine (stories et publications) à valider. « Valider et publier » les met en ligne sur @paladines_junia ; « Demander un changement » laisse une note.",
+      "Bilan du compte dans le même onglet : abonné·es, dernières publications, j'aime et commentaires."
+    ]
+  },
+  {
     v: 52,
     date: "2026-12-11",
     titre: "Français facile",
