@@ -8,6 +8,14 @@
  */
 export const VERSIONS = [
   {
+    v: 55,
+    date: "2026-12-14",
+    titre: "Des verbes pour les catégories",
+    nouveautes: [
+      "Toutes les catégories portent maintenant un verbe, dans toutes les langues : « Fuir les violences », « S'habiller », « Faire ses papiers », « Se connecter », « S'équiper ». Les anciens mots (vêtements, droits, wifi) marchent toujours dans la recherche."
+    ]
+  },
+  {
     v: 54,
     date: "2026-12-11",
     titre: "Tirer pour recharger",

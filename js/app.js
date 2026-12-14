@@ -1903,7 +1903,7 @@
     return pageListe({ titre: t("cat_" + id), sous: t("catd_" + id), icone: c.icone, lieux: D.lieux.filter((l) => dansCat(l, id)), avant: rappel + eq });
   }
 
-  // Une grande catégorie de plusieurs besoins (Matériel, Technologie) ou toutes les catégories
+  // Une grande catégorie de plusieurs besoins (S’équiper ; Recharger, se connecter) ou toutes les catégories
   function vueRubrique(id) {
     const f = id === "toutes" ? { id: "toutes", icone: "i-grille", cats: D.categories.map((c) => c.id) } : famille(id);
     if (!f) return vueAccueil();
