@@ -57,6 +57,8 @@ v48 : notifications (Web Push), coupées au départ, page `#alertes` (trois suje
 
 v49 : horaires complétés (annuaire service-public, sites officiels) ; champ `entree` des lieux sans heures d'ouverture (`rdv`, `orientation`, `tel`, `jours`, `fiche`) affiché à la place de « Horaires : appeler avant » ; filtre « À appeler » dans l'onglet « Lieux » de `/equipe`. L'annuaire de la Ville de Lille ne publie presque pas d'horaires : les lieux restants demandent un appel.
 
+v56 : horaires relus chaque semaine : `outils/horaires.mjs` (pages officielles des lieux, mémoire dans `outils/horaires-vus.json`), lancé par la tâche programmée de Claude « paladines-horaires-hebdo », qui écrit `data/horaires-a-valider.json` ; l'équipe valide en haut de l'onglet « Lieux » (`montrerAValider` dans `js/equipe.js`). Rien n'est changé dans l'appli sans validation.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.

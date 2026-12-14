@@ -8,6 +8,15 @@
  */
 export const VERSIONS = [
   {
+    v: 56,
+    date: "2026-12-14",
+    titre: "Horaires relus chaque semaine",
+    nouveautes: [
+      "Chaque semaine, les sites officiels des lieux sont relus. Les changements trouvés arrivent en haut de l'onglet « Lieux » : « Valider » met l'appli à jour, « Ignorer » cache la ligne sur ce téléphone.",
+      "Les téléphones prévenus pour Instagram reçoivent aussi une notification quand il y a des changements à valider."
+    ]
+  },
+  {
     v: 55,
     date: "2026-12-14",
     titre: "Des verbes pour les catégories",

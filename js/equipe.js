@@ -188,7 +188,62 @@
     soli.nextElementSibling.textContent = "Différent sur Soliguide (" + n + ")";
   }
 
+  // Changements d'horaires trouvés sur les sites officiels (data/horaires-a-valider.json, écrit chaque semaine).
+  // « Valider » remplit le formulaire du lieu et l'envoie ; « Ignorer » cache la ligne sur ce téléphone.
+  const texteSemaine = (h) => (h === "24/7" ? "24 h/24, 7 j/7" : !h ? "inconnus" : SEMAINE.filter((j) => h[j] && h[j].length).map((j) => NOMS_JOURS[j] + " " + texteJour(h, j)).join(" · "));
+  function montrerAValider(j) {
+    if (!j || !Array.isArray(j.changements)) return;
+    let ignores = [];
+    try { ignores = JSON.parse(localStorage.getItem("equipe.ignores")) || []; } catch (e) { /* rien d'ignoré */ }
+    const actuel = (id, champ) => { const c = donnees.corrections[id] || {}; return champ in c ? c[champ] : (parId[id] || {})[champ]; };
+    const restants = j.changements.filter((x) => parId[x.id] && ignores.indexOf(JSON.stringify(x)) === -1 && (
+      ("horaires" in x && texteSemaine(x.horaires) !== texteSemaine(actuel(x.id, "horaires"))) ||
+      ("tel" in x && x.tel !== actuel(x.id, "tel")) ||
+      ("note" in x && x.note !== (actuel(x.id, "note") || "")) ||
+      ("ferme" in x && !actuel(x.id, "ferme"))));
+    if (!restants.length) return;
+    const avant = (id, champ) => (champ === "horaires" ? texteSemaine(actuel(id, champ)) : actuel(id, champ) || "rien");
+    const ligne = (x, champ, nom, apres) => (champ in x ? "<p><strong>" + nom + '</strong><br><span class="discret">Dans l\'appli : ' + esc(avant(x.id, champ)) + "</span><br>Nouveau : " + esc(apres) + "</p>" : "");
+    const bloc = document.getElementById("a-valider");
+    bloc.innerHTML = '<h2>Changements à valider (' + restants.length + ')</h2><p class="discret">Trouvés sur les sites officiels le ' + esc(j.date.split("-").reverse().join("/")) + ". Rien ne change dans l'appli sans votre accord.</p>" +
+      '<ul class="cartes">' + restants.map((x, i) =>
+        '<li><p class="lieu-titre">' + esc(parId[x.id].nom) + "</p>" +
+        ligne(x, "horaires", "Horaires", texteSemaine(x.horaires)) +
+        ligne(x, "tel", "Téléphone", x.tel) +
+        ligne(x, "note", "Message sur la fiche", x.note) +
+        ("ferme" in x ? "<p><strong>Fermé</strong><br>" + esc([x.ferme.texte, x.ferme.jusqu && "jusqu'au " + x.ferme.jusqu.split("-").reverse().join("/")].filter(Boolean).join(", ")) + "</p>" : "") +
+        (x.extrait ? '<p class="discret">Lu sur le site : « ' + esc(x.extrait) + " »</p>" : "") +
+        (/^https?:\/\//.test(x.preuve) ? '<p><a href="' + esc(x.preuve) + '" target="_blank" rel="noopener noreferrer">Voir la page</a></p>' : "") +
+        '<p class="boutons"><button type="button" class="bouton" data-valider="' + i + '">Valider</button> <button type="button" class="bouton bouton--gris" data-ignorer="' + i + '">Ignorer</button></p></li>'
+      ).join("") + "</ul>";
+    bloc.addEventListener("click", (e) => {
+      const v = e.target.closest("[data-valider]");
+      const g = e.target.closest("[data-ignorer]");
+      if (g) {
+        try { localStorage.setItem("equipe.ignores", JSON.stringify(ignores = ignores.concat(JSON.stringify(restants[g.dataset.ignorer])).slice(-200))); } catch (err) { /* navigation privée : caché jusqu'au prochain chargement */ }
+        g.closest("li").remove();
+      }
+      if (!v) return;
+      const x = restants[v.dataset.valider];
+      const f = document.querySelector("#lieu-" + x.id + " .form-lieu").elements;
+      if ("horaires" in x) {
+        f.h24.checked = x.horaires === "24/7";
+        SEMAINE.forEach((jour) => { f["h_" + jour].value = texteJour(x.horaires, jour); });
+      }
+      if ("tel" in x) f.tel.value = x.tel;
+      if ("note" in x) f.note.value = x.note;
+      if ("ferme" in x) {
+        f.ferme.checked = true;
+        f.jusqu.value = x.ferme.jusqu || "";
+        f.raison.value = x.ferme.texte || "";
+      }
+      v.disabled = true;
+      f.id.form.submit();
+    });
+  }
+
   zone.innerHTML =
+    '<div id="a-valider"></div>' +
     htmlPartenaires() +
     formAjout() +
     '<h2>Lieux (' + tous.length + ')</h2>' +
@@ -213,6 +268,7 @@
   appel.addEventListener("change", filtrer);
   soli.addEventListener("change", filtrer);
   fetch("/data/soliguide-ecarts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(montrerEcartsSoliguide).catch(() => {});
+  fetch("/data/horaires-a-valider.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(montrerAValider).catch(() => {});
   const cible = document.getElementById(location.hash.slice(1));
   if (cible) cible.scrollIntoView();
 })();
