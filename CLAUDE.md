@@ -59,6 +59,8 @@ v49 : horaires complétés (annuaire service-public, sites officiels) ; champ `e
 
 v56 : horaires relus chaque semaine : `outils/horaires.mjs` (pages officielles des lieux, mémoire dans `outils/horaires-vus.json`), lancé par la tâche programmée de Claude « paladines-horaires-hebdo », qui écrit `data/horaires-a-valider.json` ; l'équipe valide en haut de l'onglet « Lieux » (`montrerAValider` dans `js/equipe.js`). Rien n'est changé dans l'appli sans validation.
 
+v57 : « Aidez-moi à trouver » (`#trouver`, `vueTrouver` dans `js/app.js`) : assistant sans IA, tout sur le téléphone. `TROUVER_MOTS` = débuts de mots reconnus par besoin, toutes langues ; `proposer` choisit trois lieux (jamais un lieu sur orientation pour manger, dormir ou se soigner, ni un lieu pour victimes de violences hors du besoin « écoute »). Réponses en mémoire seulement (`etat.trouver`).
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.

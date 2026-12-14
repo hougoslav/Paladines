@@ -8,6 +8,16 @@
  */
 export const VERSIONS = [
   {
+    v: 57,
+    date: "2026-12-14",
+    titre: "Aidez-moi à trouver",
+    nouveautes: [
+      "Nouveau bouton sur l'accueil : quelques questions (« J'ai faim », « Je ne sais pas où dormir »…) ou une phrase écrite, et l'appli propose trois lieux avec « Appeler » et « Y aller ».",
+      "Sans intelligence artificielle et sans internet : l'appli reconnaît des mots, dans toutes les langues. Rien n'est envoyé ni gardé.",
+      "En cas de danger, d'envie de mourir ou d'urgence médicale, le bon numéro s'affiche tout de suite."
+    ]
+  },
+  {
     v: 56,
     date: "2026-12-14",
     titre: "Horaires relus chaque semaine",

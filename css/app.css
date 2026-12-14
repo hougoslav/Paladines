@@ -3556,3 +3556,130 @@ body.allege .recherche {
     animation: none;
   }
 }
+
+/* ============ v57 : « Aidez-moi à trouver » (#trouver, vueTrouver dans js/app.js) ============ */
+.fil {
+  display: grid;
+  gap: 10px;
+}
+.bulle {
+  justify-self: start;
+  max-width: 85%;
+  padding: 11px 16px;
+  border-radius: 20px;
+  border-end-start-radius: 6px;
+  background: var(--carte);
+  box-shadow: var(--ombre);
+  overflow-wrap: anywhere;
+}
+.bulle:focus,
+.trouve-urgence:focus {
+  outline: none;
+}
+.bulle--moi {
+  justify-self: end;
+  border-radius: 20px;
+  border-end-end-radius: 6px;
+  background: var(--nuit);
+  color: #fff;
+}
+.choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choix-rep {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--bleu);
+  border-radius: 23px;
+  background: var(--carte);
+  color: var(--bleu-texte);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+}
+.choix-rep:active {
+  background: var(--tuile);
+}
+.choix-rep .ic {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.trouves {
+  display: grid;
+  gap: 10px;
+}
+.trouve,
+.trouve-urgence {
+  padding: 14px 16px;
+}
+.trouve-urgence {
+  display: grid;
+  gap: 10px;
+}
+.trouve-lien {
+  display: grid;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.trouve-lien small {
+  color: var(--texte-2);
+}
+.trouve .boutons {
+  margin-top: 12px;
+}
+.trouver-form {
+  display: flex;
+  gap: 8px;
+  margin-block: 20px 12px;
+}
+.trouver-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding-inline: 18px;
+  border: 1px solid var(--separateur);
+  border-radius: 25px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+}
+.trouver-form .bouton {
+  flex: none;
+  width: 50px;
+  min-height: 50px;
+  padding: 0;
+}
+[dir="rtl"] .trouver-form .ic {
+  transform: scaleX(-1);
+}
+.trouver-urgences {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 8px;
+  margin-top: 16px;
+}
+.trouver-urgences a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--vert);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.trouver-urgences .ic {
+  width: 16px;
+  height: 16px;
+}
