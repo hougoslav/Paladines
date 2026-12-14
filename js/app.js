@@ -58,9 +58,13 @@
     }
   };
 
+  // Les réponses de « Aidez-moi à trouver » (vueTrouver), jamais gardées sur le téléphone
+  const trouverVide = () => ({ phrase: "", perdu: false, urgence: null, besoin: null, enfants: null, quartier: null, proche: null });
+
   const etat = {
     langue: stock.lire("langue", null) || langueDuTelephone(),
     favoris: stock.lire("favoris", []),
+    trouver: trouverVide(),
     filtres: new Set(),
     filtresOuverts: false,
     position: null, // { lat, lng, source: "gps" | "qr", nom }
@@ -1503,7 +1507,9 @@
       htmlRecherche() +
       '<a class="proche" href="#proche"><span class="proche-ic">' + icone("i-position") + "</span>" +
       '<span class="proche-txt"><strong>' + esc(t("procheCta")) + "</strong><small>" + esc(t(nbLille === 0 ? "liveLille0" : nbLille === 1 ? "liveLille1" : "liveLilleN", { n: nbLille })) + "</small></span>" +
-      icone("i-chevron", "chevron") + "</a>";
+      icone("i-chevron", "chevron") + "</a>" +
+      '<a class="proche" href="#trouver"><span class="proche-ic">' + icone("i-sms") + "</span>" +
+      '<span class="proche-txt"><strong>' + esc(t("asTitre")) + "</strong><small>" + esc(t("asSous")) + "</small></span>" + icone("i-chevron", "chevron") + "</a>";
 
     const femmes = resumeOuverts(D.lieux.filter(pourFemmes), maintenant);
     const tuiles = D.familles.map((f) => {
@@ -2144,6 +2150,183 @@
       '<a class="bouton bouton--vert" href="' + telLien("3919") + '">' + icone("i-tel") + esc(t("appeler")) + ' <span dir="ltr">3919</span></a></li>' +
       "</ol></div>"
     );
+  }
+
+  /* ---------- « Aidez-moi à trouver » (#trouver) ----------
+   * Un assistant sans intelligence artificielle : trois questions, ou une phrase où l'appli reconnaît des mots.
+   * Tout se passe sur le téléphone : rien n'est envoyé ni gardé (les réponses partent à la fermeture de l'appli).
+   */
+  const TROUVER_BESOINS = ["manger", "dormir", "hygiene", "sante", "ecoute", "accueil", "vetements", "droits", "recharge"];
+
+  // Débuts de mots reconnus, toutes langues mélangées, sans accents. Le premier besoin trouvé gagne : le danger d'abord.
+  const TROUVER_MOTS = {
+    suicide: "suicid|me tuer|en finir|envie de mourir|veux mourir|plus envie de vivre|kill myself|want to die|suizid|matarme|quiero morir|uccidermi|voglio morire|ma omor|vreau sa mor|вбити себе|хочу померти|انتحار|اريد ان اموت|أريد أن أموت|خودکشی|ځان وژن",
+    medical: "saigne|respire pas|respire mal|overdose|inconscien|accouche|infarctus|bleeding|can't breathe|unconscious|sangrando|no respira|no puedo respirar|sanguin|non respir|sanger|nu pot respira|кровотеч|не можу дихати|نزيف|لا استطيع التنفس|خونریزی|وينه بهيږي",
+    ecoute: "страшно|кривд|ፈሪህ|ፈሪሀ|ይጎድኣ|ዝጎድኣ|peur|fait du mal|font du mal|hurts me|hurting me|frapp|battue|bat |me bat|violen|viol|agress|menac|harcel|mari me|danger|insecurite|afraid|scared|hit me|hits me|beat|rape|abuse|threat|miedo|me pega|golpea|agred|paura|picchia|stupr|frica|ma bate|lovit|боюсь|насил|б'є|бʼє|خائف|خوف|عنف|يضرب|اغتصاب|میترس|ترس|خشونت|ویره|وېر|تاوتریخ|ፍርሒ|ዓመጽ",
+    manger: "faim|ጠም|resto|mange|repas|nourriture|bouffe|soupe|petit dej|colis|hungry|food|eat|meal|hambre|comer|comida|fame|mangiare|cibo|foame|mananc|mancare|голод|їсти|їжа|поїсти|جوع|جائع|اكل|أكل|طعام|گرسنه|غذا|نان|وږی|وږې|ډوډۍ|خواړه|ጥሜት|መግቢ|ምብላዕ",
+    dormir: "sa dorm|ዝድቅስ|ክድቅስ|dormir|dors|dormi|coucher|hebergement|logement|abri|nuit|toit|lit |a la rue|dehors|sleep|shelter|bed|homeless|tonight|alojamiento|refugio|techo|dormire|alloggio|letto|cazare|adapost|спати|ночув|ночліг|житло|نوم|انام|أنام|مأوى|ماوى|خواب|سرپناه|ویده|ምድቃስ|መዕቆቢ",
+    hygiene: "ستحم|بشوی|ومینځ|مينځ|ክሕጸብ|ሕጸብ|douche|laver|toilette|hygiene|savon|regles|serviette|tampon|lessive|laverie|linge|shower|wash|period|pads|laundry|ducha|lavar|asearme|doccia|lavarmi|lavare|dus |spal|душ|помити|прати|استحم|حمام|دوش|شستشو|تشناب|مینځل|ምሕጻብ",
+    sante: "ሓሚመ|ተጎዲአ|malade|mal au|mal a |medecin|docteur|soign|sante|hopital|blesse|enceinte|medicament|grossesse|avort|contracep|sick|doctor|hospital|hurt|pregnan|medic|enferm|embaraz|herida|malat|incinta|ospedale|bolnav|insarcinat|хвор|лікар|вагітн|مريض|طبيب|حامل|مستشفى|مریض|داکتر|حامله|ناروغ|ډاکټر|امیندواره|ሕሙም|ሓኪም|ጥንስ",
+    vetements: "جامو|ክዳውን|vetement|habit|manteau|chaussure|pull|couverture|clothes|coat|shoes|blanket|ropa|zapato|abrigo|manta|vestit|scarpe|cappotto|haine|pantofi|одяг|взутт|куртк|ملابس|حذاء|معطف|لباس|بوت|جامې|بوټان|ክዳን|ጫማ",
+    droits: "ሰነዳ|papier|carte d'identite|domicili|adresse|courrier|rsa|caf |droits|avocat|titre de sejour|asile|papers|documents|lawyer|asylum|papeles|abogado|asilo|documenti|avvocato|acte|avocat|документ|адвокат|притул|اوراق|أوراق|وثائق|محام|لجوء|اسناد|وکیل|پناهند|سندونه|ሰነድ|ዑቕባ",
+    recharge: "ስልከይ|ባትሪ|recharg|batterie|charger|telephone|portable|charge|phone|battery|bateria|cargar|movil|batteria|ricaric|telefon|baterie|зарядити|телефон|شحن|هاتف|چارج|موبایل|ቻርጅ|ቴለፎን",
+    accueil: "ቆሪሩ|ከዕርፍ|froid|repos|fatigue|poser|chauffer|au chaud|seule|parler|cafe|cold|tired|rest|warm|lonely|frio|cansad|descans|freddo|stanca|riposar|frig|obosit|odihn|холодно|втомил|відпочи|برد|تعب|راحة|سرد|خسته|استراحت|یخ|ستړ|دمه|ቁሪ|ድኻም"
+  };
+  const TROUVER_ENFANTS = /enfant|fils|fille|bebe|\bkids?\b|child|my son|daughter|baby|hij[oa]|nin[oa]s?|figli|bambin|copi[il]|fiu|fiic|дит|син|дочк|طفل|اطفال|أطفال|ابني|ابنتي|بچه|کودک|دخترم|پسرم|ماشوم|ቆልዓ|ውላድ/;
+  // Le milieu des lieux de chaque quartier (médiane de data/coordonnees.js)
+  const QUARTIERS = [
+    ["Vieux-Lille", 50.6428, 3.0629], ["Lille-Sud", 50.6071, 3.0546], ["Bois-Blancs", 50.6310, 3.0246], ["Faubourg de Béthune", 50.6195, 3.0421],
+    ["Saint-Maurice", 50.6411, 3.0872], ["Wazemmes", 50.6230, 3.0509], ["Moulins", 50.6197, 3.0671], ["Vauban", 50.6350, 3.0460], ["Fives", 50.6323, 3.0921],
+    ["Lomme", 50.6401, 3.0123], ["Hellemmes", 50.6271, 3.1095], ["Roubaix", 50.6871, 3.1740], ["Tourcoing", 50.7247, 3.1619], ["Lille-Centre", 50.6324, 3.0662], ["Gare", 50.6365, 3.0705]
+  ];
+
+  // Les mots latins et cyrilliques doivent commencer un mot (« eat » ne se trouve pas dans « beaten ») ; en arabe, l'article est collé au mot
+  function contientMot(texte, mots) {
+    return mots.split("|").some((m) => {
+      const mot = sansAccents(m);
+      let i = texte.indexOf(mot);
+      while (i !== -1) {
+        if (!/[a-zЀ-ӿ]/.test(mot[0]) || i === 0 || !/[a-zЀ-ӿ]/.test(texte[i - 1])) return true;
+        i = texte.indexOf(mot, i + 1);
+      }
+      return false;
+    });
+  }
+
+  function comprendre(phrase) {
+    const x = " " + sansAccents(phrase).replace(/[’ʼ]/g, "'").replace(/-/g, " ") + " ";
+    const besoin = ["ecoute", "manger", "dormir", "hygiene", "sante", "vetements", "droits", "recharge", "accueil"].find((b) => contientMot(x, TROUVER_MOTS[b]));
+    const quartier = QUARTIERS.find((q) => contientMot(x, q[0].replace(/-/g, " ")));
+    return {
+      urgence: contientMot(x, TROUVER_MOTS.suicide) ? "3114" : contientMot(x, TROUVER_MOTS.medical) ? "15" : null,
+      besoin: besoin || null,
+      enfants: /(sans|pas d.|no|without|sin|senza|fara) (enfant|child|kids|hij|nin|bambin|figli|copi)/.test(x) ? false : TROUVER_ENFANTS.test(x) || null,
+      quartier: quartier || null
+    };
+  }
+
+  // Dans combien d'heures un lieu fermé ouvre (48 au plus)
+  function attente(l, maintenant) {
+    for (let h = 1; h < 48; h++) if (statut(l, new Date(maintenant.getTime() + h * 36e5)).ouvert) return h;
+    return 48;
+  }
+
+  // Il faut passer par un médecin ou un service social : jamais proposé pour manger, dormir ou se soigner, ni pour un service secondaire du lieu
+  function surOrientation(l, besoin) {
+    return (l.entree === "orientation" || /orientation|orientée par/i.test((l.conditions || "").replace(/sans orientation/i, ""))) &&
+      (l.cat !== besoin || ["dormir", "manger", "sante"].indexOf(besoin) !== -1);
+  }
+
+  // Trois lieux : ouverts ou qui ouvrent bientôt, accessibles sans dossier, puis proches
+  function proposer(r) {
+    const maintenant = new Date();
+    const ref = r.quartier ? { lat: r.quartier[1], lng: r.quartier[2] } : r.proche ? etat.position : null;
+    return D.lieux
+      .filter((l) => dansCat(l, r.besoin) && l.tel !== "115" && !surOrientation(l, r.besoin) && !(r.besoin === "dormir" && l.entree === "rdv") &&
+        !(r.besoin !== "ecoute" && /victimes de violences/i.test(l.nom)) && // places à garder pour celles qui en ont besoin
+        !/réservée? aux hommes/i.test(l.conditions || "") && !fermeEnCeMoment(l))
+      .map((l) => {
+        const s = statut(l, maintenant);
+        const c = l.criteres || {};
+        const d = ref && aCoord(l) ? distanceM(ref, l) : null;
+        let note = s.ouvert ? 0 : s.ouvert === null ? 3 : 1 + attente(l, maintenant) / 8;
+        if (/étudiant|exilé|60 ans|de 30 ans|jeunes|seniors?|dossier|habiter|consomm|musée|réservation|s'inscrire|après inscription|entretien|adhérer/i.test(l.nom + " " + (l.conditions || ""))) note += 4;
+        if (r.besoin === "sante") {
+          // Un médecin pour toutes d'abord, les soins très précis ensuite
+          if (/dépistage|dentaire|auditif|opticien|allaitement|maternité|prostitution/i.test(l.nom)) note += 4;
+          if (/PASS|Médecins|Repaire santé/.test(l.nom)) note -= 2;
+        }
+        if (r.besoin === "hygiene" && /laverie/i.test(l.nom) && !/lessive|laverie|linge|laundry/i.test(r.phrase)) note += 3; // se laver, pas laver son linge
+        if (l.cat !== r.besoin) note += 1;
+        if (c.inconditionnel || c.sansRdv) note -= 0.5;
+        if (pourFemmes(l)) note -= 0.5;
+        if (r.enfants && c.enfants) note -= 1;
+        if (ref) note += d === null ? 2 : Math.min(d / 1500, 6);
+        return { l: l, s: s, d: d, note: note };
+      })
+      .sort((a, b) => a.note - b.note)
+      .slice(0, 3);
+  }
+
+  function carteTrouvee(x) {
+    const l = x.l;
+    return (
+      '<li class="carte trouve"><a class="trouve-lien" href="#lieu-' + l.id + '"><strong>' + esc(l.nom) + "</strong>" +
+      '<span class="ligne-meta"><span class="statut statut--' + x.s.classe + '">' + esc(x.s.texte) + "</span>" +
+      (x.d !== null ? '<span class="ligne-dist" dir="ltr">' + esc(distanceCourte(x.d)) + "</span>" : "") + "</span>" +
+      (l.horaires || !l.horairesTexte || allege() || etat.langue !== "fr" ? "" : "<small>" + esc(l.horairesTexte) + "</small>") + "</a>" +
+      '<div class="boutons">' +
+      (l.tel ? '<a class="bouton bouton--vert bouton--petit" href="' + telLien(l.tel) + '">' + icone("i-tel") + esc(t("appeler")) + "</a>" : "") +
+      (aCoord(l) ? '<a class="bouton bouton--bleu bouton--petit" href="#guide-' + l.id + '">' + icone("i-itineraire") + esc(t("yAller")) + "</a>" : "") +
+      "</div></li>"
+    );
+  }
+
+  function vueTrouver() {
+    const r = etat.trouver;
+    const dit = (texte) => '<p class="bulle">' + esc(texte) + "</p>";
+    const repond = (texte) => '<p class="bulle bulle--moi"><span class="visuellement-cache">' + esc(t("asVous")) + " </span>" + esc(texte) + "</p>";
+    const choix = (liste) => '<div class="choix">' + liste.map((c) =>
+      '<button type="button" class="choix-rep" data-action="trouver" data-champ="' + c[0] + '" data-valeur="' + c[1] + '">' + (c[3] ? icone(c[3]) : "") + "<span>" + esc(c[2]) + "</span></button>").join("") + "</div>";
+    const appel = (num, texte) => '<p class="carte trouve-urgence"><span>' + esc(texte) + '</span><a class="bouton bouton--vert bouton--large" href="' + telLien(num) + '">' + icone("i-tel") + esc(t("appeler")) + ' <span dir="ltr">' + num + "</span></a></p>";
+
+    let fil = "";
+    if (r.phrase) fil += repond(r.phrase);
+    if (r.urgence) fil += appel(r.urgence, t(r.urgence === "3114" ? "asSuicide" : "asMedical"));
+    if (r.perdu) fil += dit(t("asPerdu"));
+    if (!r.besoin) {
+      if (!r.urgence) fil += dit(t("asBesoin")) + choix(TROUVER_BESOINS.map((b) => ["besoin", b, t("asb_" + b), categorie(b).icone]));
+    } else {
+      fil += dit(t("asBesoin")) + repond(t("asb_" + r.besoin));
+      // En danger : pas de questions, l'aide tout de suite
+      const presse = r.besoin === "ecoute" || r.urgence;
+      if (!presse && r.enfants === null) fil += dit(t("asEnfants")) + choix([["enfants", "oui", t("asEnfantsOui")], ["enfants", "non", t("asEnfantsNon")]]);
+      else {
+        if (!presse) fil += dit(t("asEnfants")) + repond(t(r.enfants ? "asEnfantsOui" : "asEnfantsNon"));
+        if (!presse && !r.quartier && r.proche === null) fil += dit(t("asOu")) + choix([["proche", "oui", t("procheCta"), "i-position"], ["proche", "non", t("asPartout")]]);
+        else {
+          if (!presse) fil += dit(t("asOu")) + repond(r.quartier ? r.quartier[0] : t(r.proche ? "procheCta" : "asPartout"));
+          if (r.proche && !r.quartier && !etat.position) fil += dit(t(etat.positionMessage || "positionEnCours"));
+          if (r.besoin === "dormir") fil += appel("115", t("rappel_dormir"));
+          if (r.besoin === "sante") fil += appel("15", t("urg_15"));
+          if (r.besoin === "ecoute") {
+            fil += appel("17", t("aideDanger")) + appel("3919", t("urg_3919")) +
+              '<a class="bouton bouton--rouge bouton--large" href="#aide">' + icone("i-bouclier") + esc(t("aideTitre")) + "</a>";
+          }
+          const lieux = proposer(r);
+          if (lieux.length) {
+            fil += dit(t(lieux.some((x) => x.s.ouvert) ? "asResultat" : "asFerme")) +
+              '<ul class="trouves">' + lieux.map(carteTrouvee).join("") + "</ul>";
+          }
+          fil += '<a class="lien-toutes" href="#cat-' + r.besoin + '">' + esc(t("voirTout")) + icone("i-chevron", "chevron") + "</a>";
+        }
+      }
+    }
+    const debut = !r.phrase && !r.besoin;
+    const sms = "sms:114?&body=" + encodeURIComponent(t("aideSmsTexte"));
+    return (
+      bandeauPage({ titre: t("asTitre"), sous: t("asSous"), icone: "i-sms" }) +
+      '<div class="feuille feuille--etroite"><div class="fil">' + fil + "</div>" +
+      '<form class="trouver-form" data-trouver><label class="visuellement-cache" for="q-trouver">' + esc(t("asEcrire")) + "</label>" +
+      '<input id="q-trouver" name="phrase" type="text" autocomplete="off" enterkeyhint="send" maxlength="160" placeholder="' + esc(t("asExemple")) + '">' +
+      '<button type="submit" class="bouton bouton--nuit" aria-label="' + esc(t("asEnvoyer")) + '">' + icone("i-chevron") + "</button></form>" +
+      (debut ? "" : '<button type="button" class="bouton bouton--gris bouton--large" data-action="trouver-debut">' + esc(t("asRecommencer")) + "</button>") +
+      '<nav class="trouver-urgences" aria-label="' + esc(t("navUrgences")) + '">' +
+      ["115", "3919", "17"].map((n) => '<a href="' + telLien(n) + '">' + icone("i-tel") + '<span dir="ltr">' + n + "</span></a>").join("") +
+      '<a href="' + esc(sms) + '">' + icone("i-sms") + '<span dir="ltr">SMS 114</span></a></nav></div>'
+    );
+  }
+
+  // Après une réponse : redessiner et amener la suite à l'écran (et au lecteur d'écran)
+  function suiteTrouver() {
+    rafraichir();
+    const bulles = document.querySelectorAll(".fil > .trouve-urgence, .fil > .bulle:not(.bulle--moi)");
+    const urgence = document.querySelector(".fil > .trouve-urgence");
+    const cible = urgence || bulles[bulles.length - 1];
+    if (!cible) return;
+    cible.setAttribute("tabindex", "-1");
+    cible.focus({ preventScroll: true });
+    cible.scrollIntoView({ block: "center" });
   }
 
   /* ---------- Infos pratiques ---------- */
@@ -2823,6 +3006,19 @@
           history.back();
         }
         break;
+      case "trouver": {
+        const v = el.dataset.valeur;
+        etat.trouver[el.dataset.champ] = v === "oui" ? true : v === "non" ? false : v;
+        etat.trouver.perdu = false;
+        if (el.dataset.champ === "proche" && v === "oui") demanderPosition();
+        suiteTrouver();
+        break;
+      }
+      case "trouver-debut":
+        etat.trouver = trouverVide();
+        rafraichir();
+        window.scrollTo(0, 0);
+        break;
       case "sauter":
         e.preventDefault();
         document.getElementById("vue").focus();
@@ -3060,6 +3256,22 @@
       } else location.hash = "#recherche";
       return;
     }
+    if (form.hasAttribute && form.hasAttribute("data-trouver")) {
+      e.preventDefault();
+      const phrase = form.elements.phrase.value.trim();
+      if (!phrase) return;
+      const lu = comprendre(phrase);
+      const r = etat.trouver;
+      // Une phrase complète ce qui est déjà dit ; un nouveau besoin repart de zéro
+      const suite = r.besoin && !lu.besoin && !lu.urgence;
+      etat.trouver = Object.assign(suite ? r : trouverVide(), { phrase: phrase, urgence: lu.urgence });
+      if (lu.besoin) etat.trouver.besoin = lu.besoin;
+      if (lu.enfants !== null) etat.trouver.enfants = lu.enfants;
+      if (lu.quartier) etat.trouver.quartier = lu.quartier;
+      etat.trouver.perdu = !lu.besoin && !lu.urgence && lu.enfants === null && !lu.quartier;
+      suiteTrouver();
+      return;
+    }
     if (!form.classList || !form.classList.contains("form-signaler")) return;
     e.preventDefault();
     const champs = form.querySelector("fieldset");
@@ -3164,7 +3376,7 @@
 
   function majNav(vue) {
     const correspond = {
-      accueil: "accueil", cat: "accueil", rubrique: "accueil", recherche: "accueil", proche: "accueil",
+      accueil: "accueil", cat: "accueil", rubrique: "accueil", recherche: "accueil", proche: "accueil", trouver: "accueil",
       pourvous: "pourvous",
       carte: "carte", guide: "carte",
       urgences: "urgences", aide: "urgences",
@@ -3238,6 +3450,7 @@
       case "lieu": html = vueLieu(h.param); break;
       case "urgences": html = vueUrgences(); break;
       case "aide": html = vueAide(); break;
+      case "trouver": html = vueTrouver(); break;
       case "infos": html = vueInfos(h.param); break;
       case "reglages": html = vueReglages(); break;
       case "alertes": html = vueAlertes(); break;
