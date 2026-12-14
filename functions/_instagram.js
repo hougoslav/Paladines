@@ -64,6 +64,15 @@ export async function prevenirNouveauLot(env, url) {
   await envoyerEquipe(env.SIGNALEMENTS, lot.items.length + " visuels Instagram à valider.", "/equipe?onglet=instagram");
 }
 
+/* Même chose pour les changements d'horaires trouvés chaque semaine (data/horaires-a-valider.json). */
+export async function prevenirHoraires(env, url) {
+  const r = await env.ASSETS.fetch(new URL("/data/horaires-a-valider.json", url));
+  const j = r.ok ? await r.json() : null;
+  if (!j || !j.changements.length || (await env.SIGNALEMENTS.get("insta:prevenu-horaires")) === j.date) return;
+  await env.SIGNALEMENTS.put("insta:prevenu-horaires", j.date);
+  await envoyerEquipe(env.SIGNALEMENTS, j.changements.length + (j.changements.length > 1 ? " changements de lieux à valider." : " changement de lieu à valider."), "/equipe?onglet=lieux");
+}
+
 export async function lireLot(env, url) {
   try {
     const r = await env.ASSETS.fetch(new URL("/instagram/lot.json", url));
