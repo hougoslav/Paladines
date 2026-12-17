@@ -6,6 +6,7 @@
  */
 window.PALADINES_I18N = {
   fr: {
+    presentationLien: "Qu'est-ce que Paladines ? Page de présentation",
     "asTitre": "Aidez-moi à trouver",
     "asSous": "Quelques questions, rien ne quitte votre téléphone",
     "asVous": "Vous :",
@@ -588,6 +589,7 @@ window.PALADINES_I18N = {
   },
 
   en: {
+    presentationLien: "What is Paladines? Presentation page (in French)",
     "asTitre": "Help me find",
     "asSous": "A few questions, nothing leaves your phone",
     "asVous": "You:",
@@ -1110,6 +1112,7 @@ window.PALADINES_I18N = {
   },
 
   ar: {
+    presentationLien: "ما هو تطبيق Paladines؟ صفحة تعريف (بالفرنسية)",
     "asTitre": "ساعدوني في البحث",
     "asSous": "بعض الأسئلة، ولا شيء يغادر هاتفك",
     "asVous": "أنتِ:",
@@ -1631,6 +1634,7 @@ window.PALADINES_I18N = {
     ]
   },
   es: {
+    presentationLien: "¿Qué es Paladines? Página de presentación (en francés)",
     "asTitre": "Ayúdeme a encontrar",
     "asSous": "Algunas preguntas, nada sale de su teléfono",
     "asVous": "Usted:",
@@ -2196,6 +2200,7 @@ window.PALADINES_I18N = {
     ]
   },
   it: {
+    presentationLien: "Che cos'è Paladines? Pagina di presentazione (in francese)",
     "asTitre": "Aiutatemi a trovare",
     "asSous": "Qualche domanda, nulla lascia il suo telefono",
     "asVous": "Lei:",
@@ -2729,6 +2734,7 @@ window.PALADINES_I18N = {
   },
 
   uk: {
+    presentationLien: "Що таке Paladines? Сторінка-презентація (французькою)",
     "asTitre": "Допоможіть мені знайти",
     "asSous": "Кілька запитань, нічого не виходить з вашого телефону",
     "asVous": "Ви:",
@@ -3294,6 +3300,7 @@ window.PALADINES_I18N = {
     ]
   },
   ro: {
+    presentationLien: "Ce este Paladines? Pagină de prezentare (în franceză)",
     "asTitre": "Ajutați-mă să găsesc",
     "asSous": "Câteva întrebări, nimic nu iese din telefonul dvs.",
     "asVous": "Dvs.:",
@@ -3859,6 +3866,7 @@ window.PALADINES_I18N = {
     ]
   },
   fa: {
+    presentationLien: "Paladines چیست؟ صفحهٔ معرفی (به فرانسوی)",
     "asTitre": "کمکم کنید پیدا کنم",
     "asSous": "چند سوال، هیچ چیز از تلفون شما بیرون نمی‌رود",
     "asVous": "شما:",
@@ -4424,6 +4432,7 @@ window.PALADINES_I18N = {
     ]
   },
   ps: {
+    presentationLien: "Paladines څه دی؟ د پېژندنې پاڼه (په فرانسوي)",
     "asTitre": "راسره مرسته وکړئ چې پیدا یې کړم",
     "asSous": "څو پوښتنې، هېڅ شی ستاسو له تلیفون نه وځي",
     "asVous": "تاسو:",
@@ -4989,6 +4998,7 @@ window.PALADINES_I18N = {
     ]
   },
   ti: {
+    presentationLien: "Paladines እንታይ እዩ? ናይ መላለዪ ገጽ (ብፈረንሳይኛ)",
     "asTitre": "ንክረክብ ሓግዙኒ",
     "asSous": "ሒደት ሕቶታት፣ ካብ ስልክኽን ዝወጽእ የለን",
     "asVous": "ንስኽን፡",
