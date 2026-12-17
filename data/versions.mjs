@@ -8,6 +8,17 @@
  */
 export const VERSIONS = [
   {
+    v: 58,
+    date: "2026-12-17",
+    titre: "Recherche plus juste",
+    nouveautes: [
+      "La recherche comprend une phrase : « je cherche une douche » ou « j'ai faim » trouvent les bons lieux, et « Restos du coeur » s'écrit sans « œ ».",
+      "Les lieux dont le nom ou le besoin correspond passent en premier dans les résultats.",
+      "Une correction de l'équipe arrive sur les téléphones en une minute au lieu de cinq.",
+      "Page de l'équipe : les cases à cocher sont à côté de leur texte, et la liste des changements à valider est toujours la dernière."
+    ]
+  },
+  {
     v: 57,
     date: "2026-12-14",
     titre: "Aidez-moi à trouver",

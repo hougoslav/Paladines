@@ -41,6 +41,6 @@ export async function onRequestGet({ request, env, waitUntil }) {
     waitUntil(prevenirHoraires(env, request.url).catch(() => {}));
   }
   return new Response(JSON.stringify(sortie), {
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" } // une correction de l'équipe se voit en une minute
   });
 }

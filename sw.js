@@ -13,7 +13,7 @@
  * on la recopie donc sans redirection avant de la garder, et /index.html partage
  * l'entrée de /.
  */
-const VERSION = "paladines-v57.0";
+const VERSION = "paladines-v58.0";
 const CACHE_TUILES = "paladines-tuiles-2"; // nouveau nom : efface les tuiles CARTO refusées gardées en cache
 const MAX_TUILES = 600;
 // Plan des rues pour le guidage (≈ 1 Mo) : gardé à part, pour ne pas le retélécharger à chaque
@@ -157,6 +157,8 @@ self.addEventListener("fetch", (e) => {
   }
   // Les signalements et la page de l'équipe (/equipe) ne passent jamais par le cache
   if (url.pathname.indexOf("/api/") === 0 || url.pathname === "/equipe") return;
+  // Demandé « sans cache » (listes de l'équipe dans data/*.json) : toujours la version en ligne
+  if (req.cache === "no-store") return;
 
   // Les QR codes ajoutent ?pres=…&nom=… : on sert la même page depuis le cache.
   // /index.html et / sont la même page.
