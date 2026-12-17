@@ -61,6 +61,8 @@ v56 : horaires relus chaque semaine : `outils/horaires.mjs` (pages officielles d
 
 v57 : « Aidez-moi à trouver » (`#trouver`, `vueTrouver` dans `js/app.js`) : assistant sans IA, tout sur le téléphone. `TROUVER_MOTS` = débuts de mots reconnus par besoin, toutes langues ; `proposer` choisit trois lieux (jamais un lieu sur orientation pour manger, dormir ou se soigner, ni un lieu pour victimes de violences hors du besoin « écoute »). Réponses en mémoire seulement (`etat.trouver`).
 
+v58.1 : `a-propos.html`, page de présentation en texte simple (lisible sans JavaScript) avec FAQ, pour Google et ses résumés (Gemini). Les réponses existent deux fois (texte et JSON-LD « FAQPage ») : les garder identiques. `index.html` porte le JSON-LD WebSite + Organization (Instagram dans `sameAs`). Lien depuis « Qui sommes-nous ? » (`presentationLien`) et dans `sitemap.xml`.
+
 ## Reste à faire
 - Confirmer les 229 lieux par téléphone avant tout lancement, en commençant par ceux en confiance basse (`docs/LIEUX-LILLE.md`), surtout ceux de Roubaix et Tourcoing.
 - Compléter Roubaix et Tourcoing : hébergements, Restos du Cœur de Tourcoing, Secours populaire, Bethel (Home des Flandres) n'ont pas été confirmés en ligne.

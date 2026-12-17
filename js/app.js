@@ -1812,6 +1812,8 @@
       '<h2 class="titre-section">' + esc(t("partenairesTitre")) + "</h2>" +
       (partenaires.length ? '<ul class="partenaires">' + partenaires.map(unPartenaire).join("") + "</ul>" : '<p class="carte texte">' + esc(t("partenairesVide")) + "</p>") +
       '<a class="carte lien-ligne" href="#signaler">' + icone("i-drapeau") + "<span>" + esc(t("partenairesContact")) + "</span>" + icone("i-chevron", "chevron") + "</a>" +
+      // Page de présentation en texte simple (a-propos.html, en français) : lue par Google, facile à partager
+      '<a class="carte lien-ligne" href="a-propos.html">' + icone("i-info") + "<span>" + esc(t("presentationLien")) + "</span>" + icone("i-chevron", "chevron") + "</a>" +
       "</div>"
     );
   }
