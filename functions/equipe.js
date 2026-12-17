@@ -710,7 +710,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer}
 .form-lieu legend{float:left;width:100%;padding:0;font-weight:700}
 .form-lieu label{display:grid;gap:4px;font-size:.9375rem}
 .equipe .form-lieu fieldset input:not([type=checkbox]){background:var(--carte)}
-.case{display:flex;align-items:center;gap:10px;min-height:44px}
+.case,.form-lieu label.case{display:flex;align-items:center;gap:10px;min-height:44px}
 .case input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--nuit)}
 .jours{display:grid;grid-template-columns:3.2em 1fr;gap:6px 8px;align-items:center}.jours span{font-weight:600}
 .liste-lieux>li{padding-block:6px}

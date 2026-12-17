@@ -172,7 +172,7 @@
   /* Recherche dans les lieux : nom, structure, services, conditions, adresse et nom du besoin.
    * Le mot cherché reste en mémoire, jamais dans l'adresse de la page (discrétion). */
   function sansAccents(s) {
-    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
   }
 
   function texteRecherche(l) {
@@ -185,14 +185,33 @@
     return l._texte + " " + sansAccents(cats.map((c) => t("cat_" + c) + " " + t("catd_" + c)).join(" "));
   }
 
-  function chercher(q) {
-    const mots = sansAccents(q).split(/[^\p{L}\p{N}]+/u).filter((m) => m.length > 1)
+  // Les mots d'une phrase qui ne disent pas le besoin (« je cherche une douche » → « douche »)
+  const MOTS_VIDES = new Set("je ai suis veux voudrais voudrai cherche chercher besoin faut il me moi un une des de du la le les pour ou avec et au aux en dans mon ma mes trouver lieu lieux endroit est ici svp stp need want looking for where the an to my me can".split(" "));
+
+  function motsRecherche(q) {
+    return sansAccents(q).split(/[^\p{L}\p{N}]+/u).filter((m) => (m.length > 2 || /\d/.test(m)) && !MOTS_VIDES.has(m))
       .map((m) => (m.length > 3 ? m.replace(/[sx]$/, "") : m));
+  }
+
+  // Les lieux qui ont tous les mots ; sinon ceux qui en ont le plus (une faute ou un mot inconnu ne vide pas la liste)
+  function chercher(q) {
+    const mots = motsRecherche(q);
     if (!mots.length) return [];
-    return D.lieux.filter((l) => {
+    const notes = D.lieux.map((l) => {
       const txt = texteRecherche(l);
-      return mots.every((m) => txt.indexOf(m) !== -1);
+      return { l: l, n: mots.filter((m) => txt.indexOf(m) !== -1).length };
     });
+    const max = Math.max.apply(null, notes.map((x) => x.n));
+    if (max) return notes.filter((x) => x.n === max).map((x) => x.l);
+    // « j'ai faim », « I'm hungry » : les mots de l'assistant (vueTrouver) donnent le besoin
+    const besoin = comprendre(q).besoin;
+    return besoin ? D.lieux.filter((l) => dansCat(l, besoin)) : [];
+  }
+
+  // 0 : les mots sont dans le nom ou la catégorie principale du lieu ; 1 : ailleurs (services, conditions)
+  function pertinence(l, mots) {
+    const tete = sansAccents([l.nom, t("cat_" + l.cat), t("catd_" + l.cat), TR.fr["cat_" + l.cat], TR.fr["catd_" + l.cat]].join(" "));
+    return mots.every((m) => tete.indexOf(m) !== -1) ? 0 : 1;
   }
 
   function hote(url) {
@@ -1966,7 +1985,8 @@
 
   function htmlResultatsRecherche() {
     if (!etat.recherche.trim()) return '<p class="vide">' + esc(t("rechVide")) + "</p>";
-    const prepares = preparer(chercher(etat.recherche));
+    const mots = motsRecherche(etat.recherche);
+    const prepares = preparer(chercher(etat.recherche)).sort((a, b) => pertinence(a.l, mots) - pertinence(b.l, mots));
     if (!prepares.length) return '<p class="vide">' + esc(t("rechAucun")) + "</p>";
     return htmlListe(prepares, true);
   }
