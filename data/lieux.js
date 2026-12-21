@@ -388,6 +388,7 @@ window.PALADINES_DATA = {
           ]
         ]
       },
+      "noteEquipe": "Pour le week-end : appelez le samedi à 9h. La réservation du samedi vaut pour tout le week-end.",
       "horairesTexte": "Hébergement : tous les jours de 20h30 à 8h. Réservation par téléphone le jour même à 9h. Matériel de réduction des risques : 20h30-9h30. Entretiens éducatifs : mercredi, jeudi, vendredi 8h30-12h.",
       "services": [
         "Un lit pour la nuit.",
@@ -1306,7 +1307,7 @@ window.PALADINES_DATA = {
       "lng": 3.0349,
       "tel": "03 20 44 69 08",
       "horaires": null,
-      "horairesTexte": "",
+      "horairesTexte": "Pour prendre rendez-vous par téléphone : de 8h30 à 12h et de 12h30 à 17h. Pour une échographie : 03 20 44 63 07.",
       "services": [
         "Suivi de grossesse avec sage-femme ou médecin",
         "Accouchement",
@@ -1320,7 +1321,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-10-07",
+      "verifie": "2026-12-21",
       "confiance": "moyenne",
       "sources": [
         "https://maternite.chru-lille.fr/ma-grossesse/le-suivi-de-ma-grossesse/",
@@ -2252,26 +2253,15 @@ window.PALADINES_DATA = {
       "lng": null,
       "tel": "03 20 55 64 66",
       "horaires": {
-        "mar": [
-          [
-            "14:30",
-            "18:00"
-          ]
-        ],
         "jeu": [
           [
             "14:30",
-            "18:00"
-          ]
-        ],
-        "ven": [
-          [
-            "14:00",
-            "17:00"
+            "17:30"
           ]
         ]
       },
-      "horairesTexte": "Accueil : mardi et jeudi de 14h30 à 18h, vendredi de 14h à 17h. Accès libre.",
+      "noteEquipe": "Avant, l'accueil était aussi ouvert le mardi et le vendredi. Pour ces jours-là, appelez avant de venir.",
+      "horairesTexte": "Accueil : jeudi de 14h30 à 17h30 (site d'Itinéraires). Accès libre.",
       "services": [
         "Lieu d'accueil et d'échange",
         "Consultations avec médecins et infirmière",
@@ -2287,7 +2277,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-10-07",
+      "verifie": "2026-12-21",
       "confiance": "moyenne",
       "sources": [
         "https://solidarites.lille.fr/acteur/183/3-itineraires-entr-actes.htm",
@@ -3646,9 +3636,9 @@ window.PALADINES_DATA = {
       "adresse": "",
       "lat": null,
       "lng": null,
-      "tel": "06 64 01 34 67",
+      "tel": "09 70 19 88 78",
       "horaires": null, "entree": "tel",
-      "horairesTexte": "Pas de lieu d'accueil. Contact par téléphone ou par e-mail (lille@1cabaspour1etudiant.com).",
+      "horairesTexte": "Pas de lieu d'accueil. Ligne nationale : du lundi au vendredi, de 14h à 16h. À Lille : 06 64 01 34 67 ou lille@1cabaspour1etudiant.com.",
       "services": [
         "Si vous êtes étudiante et en difficulté, une marraine ou un parrain de Lille peut vous aider.",
         "Cette personne vous apporte régulièrement des courses.",
@@ -3661,7 +3651,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-21",
       "confiance": "moyenne",
       "sources": [
         "https://solidarites.lille.fr/acteur/1039/4812-1-cabas-pour-1-etudiant.htm",
@@ -5182,6 +5172,7 @@ window.PALADINES_DATA = {
           ]
         ]
       },
+      "noteEquipe": "Pour les étudiantes : samedi de 11h à 13h et lundi de 16h30 à 20h.",
       "horairesTexte": "Distribution alimentaire : mardi et vendredi de 8h30 à 11h30, de septembre à juin (sauf jours fériés). Accompagnement au 8 rue Ernest Deconynck : mardi et vendredi 8h30-13h et 14h-16h30, mercredi et jeudi 9h-13h et 14h-16h30, samedi 10h-13h et 14h-16h30.",
       "services": [
         "Des repas chauds pour les personnes sans domicile, et des paniers repas à cuisiner.",
@@ -5196,7 +5187,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-21",
       "confiance": "moyenne",
       "sources": [
         "https://www.espacefraternite.fr/aideAlimentaire.html",
@@ -5927,7 +5918,7 @@ window.PALADINES_DATA = {
       "lng": null,
       "tel": "",
       "horaires": null, "entree": "jours",
-      "horairesTexte": "Réunions environ 2 fois par mois, dates sur le site (ex. jeudi 26 novembre 2026 14h-16h30 ; une réunion en décembre 2026, 10h-12h, à la Cuisine Commune de Chaud Bouillon).",
+      "horairesTexte": "Réunions environ 2 fois par mois. Prochaines réunions à Lille : jeudi 14 janvier et jeudi 4 février 2027, de 14h à 16h30. Adresse sur le site.",
       "services": [
         "Des réunions entre mères pour parler d'allaitement, avant et après la naissance.",
         "Des mères bénévoles formées répondent à vos questions, aussi par téléphone.",
@@ -5945,7 +5936,7 @@ window.PALADINES_DATA = {
       },
       "langues": [],
       "adresseMasquee": false,
-      "verifie": "2026-11-12",
+      "verifie": "2026-12-21",
       "confiance": "haute",
       "sources": [
         "https://www.lllfrance.org/reunions/trouver-une-reunion?view=reunion&dept=59",
@@ -10272,7 +10263,7 @@ window.PALADINES_DATA = {
       "adresse": "16 boulevard du Général de Gaulle, 59100 Roubaix",
       "lat": null,
       "lng": null,
-      "tel": "",
+      "tel": "08 05 04 00 23",
       "horaires": {"lun": [["09:00", "16:30"]], "ven": [["09:00", "16:30"]], "mer": [["14:00", "16:30"]]},
       "horairesTexte": "Selon un article de mars 2025.",
       "services": [
