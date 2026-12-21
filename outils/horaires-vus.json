@@ -29,7 +29,37 @@
   "l17",
   "l18",
   "l19",
-  "l20"
+  "l20",
+  "l21",
+  "l22",
+  "l87",
+  "l118",
+  "l160",
+  "l206",
+  "l219",
+  "l33",
+  "l35",
+  "l37",
+  "l75",
+  "l90",
+  "l115",
+  "l223",
+  "l224",
+  "l225",
+  "l25",
+  "l26",
+  "l27",
+  "l29",
+  "l81",
+  "l82",
+  "l97",
+  "l98",
+  "l99",
+  "l100",
+  "l101",
+  "l102",
+  "l103",
+  "l104"
  ],
  "https://abej-solidarite.fr/structure/halte-de-nuit/": [
   "La Halte de Nuit permet d’accueillir 7 jours sur 7 entre 21h et 8h des personnes sans domicile fixe qui ne peuvent accéder aux structures classiques d’hébergement et de logement, du fait le plus souvent des problématiques importantes qu’elles rencontrent (notamment en termes d’addictions, de trouble",
@@ -70,7 +100,7 @@
   "Le matin de 6h30 à 12h30, sauf le mardi",
   "L’après-midi de 13h30 à 16h30, sauf le jeudi où la délivrance est possible de 6h30 à 15h",
   "La nuit de 20h45 à minuit, du lundi au dimanche",
-  "Le CAARUD est un lieu de vie pour femmes au sein de la Maison Corinne Masiero qui propose un hébergement d’urgence de 10 places ouvert 7/7 et 24h/24 sauf les mardis de 13h30 à 17h (fermeture de la Maison)."
+  "Le CAARUD est un lieu de vie pour femmes au sein de la Maison Corinne Masiero qui propose un hébergement d’urgence de 10 places ouvert 7/7 et 24h/24."
  ],
  "https://www.generationsetcultures.fr/": [
   "L'association s'adapte aux attentes et peut proposer d'héberger toute l'année ou seulement le temps d'un stage (un mois ou plus) ou encore une nuit et la journée du dimanche toutes les semaines, pour les étudiants dont l'internat est fermé le week-end..."
@@ -247,6 +277,7 @@
  ],
  "https://www.lille.fr/Actualites/Droits-des-personnes-sans-abris-la-Ville-et-le-CCAS-engages": [
   "Fermetures du 25 décembre 2026",
+  "Fermetures du 1er janvier 2027",
   "Fives : fermeture de la piscine",
   "Martine Aubry, maire de Lille a signé le vendredi 16 juin 2023 la déclaration des droits des personnes sans-abris, en présence de Christophe Robert délégué de la fondation Abbé Pierre, pour rappeler les droits des personnes, mais aussi les obligations de l'ensemble des acteurs publics ou privés inte"
  ],
@@ -257,10 +288,11 @@
  "https://www.lagazettefrance.fr/article/au-lavoir-un-nouveau-concept-delaverie-au-service-d-e2-80-99un-quartier": [
   "Publié le 22 juin 2012 à 2h00",
   "Recevez par email chaque samedi matin les articles plus lus de la semaine dans La Gazette Nord-Pas-de-Calais",
-  "Aujourd’hui à 13h31",
-  "Aujourd’hui à 13h30",
-  "Aujourd’hui à 13h13",
-  "Aujourd’hui à 13h10"
+  "Aujourd’hui à 18h24",
+  "Aujourd’hui à 18h14",
+  "Aujourd’hui à 18h05",
+  "Aujourd’hui à 18h00",
+  "Aujourd’hui à 17h55"
  ],
  "https://www.sante.fr/cegidd-lille": [
   "Sans RDV : du lundi au vendredi de 9h à 12h et de 14h et 17h (dernière entrée à 16h, sauf pour une urgence)"
@@ -296,5 +328,134 @@
  "https://www.drogues-info-service.fr/Adresses-utiles/1738": [
   "Pôle Accueil ( info RDR, accès aux matériels de réduction des risques, douche/laverie). Lundi: fermé - Mardi: matin fermé / 13h30-17h30 - Mercredi: 9h15-12h30 / 13h30-17h30 - Jeudi: 9h15-12h30 / 13h30-15h - Vendredi: matin fermé / 13h30-17h30.",
   "Le Pôle Festif est ouvert du mardi après midi au vendredi. Il est joignable par téléphone au 09 71 23 58 31 et par mail à festif@spiritek-asso.com. Programme d'analyse de drogue sur RDV."
+ ],
+ "https://www.epsm-al.fr/article/diogene-un-dispositif-pour-les-plus-precaires": [
+  "Bureaux ouverts de 9h à 17h"
+ ],
+ "https://maternite.chru-lille.fr/ma-grossesse/le-suivi-de-ma-grossesse/": [
+  "L’équipe d’anesthésie de la maternité Jeanne de Flandre reste bien entendu présente 24h/24 et 7j/7 pour assurer la prise en charge de la douleur."
+ ],
+ "https://maternite.chru-lille.fr/ma-grossesse/inscription-maternite-3/": [
+  "Au guichet de prise de RDV à la maternité de 8h30-12h et 13h-17h",
+  "Pour les consultations au 03 20 44 69 08 de 8h30-12h et 12h30-17h",
+  "Pour les échographies (offre publique et libérale) au 03 20 44 63 07 de 8h30-12h et 12h30-16h30"
+ ],
+ "https://www.droitderegard.com/fr_FR/page/nos-boutiques": [
+  "Lun-Ven 10h-19h30 · Sam 10h-19h",
+  "Lun-Sam 10h-13h et 14h-19h",
+  "Lun-Sam 9h30-19h",
+  "Lun-Sam 9h30-19h30",
+  "Lun-Sam 9h-13h et 14h-19h"
+ ],
+ "https://www.lllfrance.org/reunions/trouver-une-reunion?view=reunion&dept=59": [
+  "14:00 à 16:30",
+  "10:00 à 12:00",
+  "09:45 à 11:30"
+ ],
+ "https://www.ordredemaltefrance.org/delegations/nord/": [
+  "– PSC : Premiers Secours Civique (7 h de formation)",
+  "– GQS : Gestes Qui Sauvent, 2h de formation",
+  "Disponibilité souhaitée : 2 fois par semaine, le mercredi et le vendredi",
+  "Mardi et/ou vendredi de 15h à 18h",
+  "Samedi matin 9h-12h"
+ ],
+ "https://www.lille.fr/lille-centre/Decouvrir-le-quartier/Senior-solidarite-et-sante/Service-de-prevention-sante": [
+  "lundi : 10h-15h15",
+  "mardi : 13h-18h15",
+  "mercredi : 10h-15h15",
+  "jeudi : 10h-18h",
+  "vendredi : 10h-15h15",
+  "samedi : fermé",
+  "dimanche : fermé"
+ ],
+ "https://roubaixxl.fr/?p=35126": [
+  "Prise en charge des accidents d’exposition aux virus après un rapport sexuel non protégé, une rupture de préservatif ou une agression sexuelle, avec la délivrance d’un traitement post-exposition (TPE) dans les 48h suivant le risque d’exposition ; délivrance de la prophylaxie pré-exposition (PrEP), l",
+  "> Le lundi de 9h à 16h30",
+  "> Le mercredi de 14h à 16h30",
+  "> Le vendredi de 9h à 16h30",
+  "Tempête Austen : fermetures préventives"
+ ],
+ "https://www.inc-conso.fr/node/4536": [
+  "Horaires de la ligne Santé Info Droits : Lundi - Mercredi - Vendredi : de 14 h à 18 h ; Mardi - Jeudi : de 14 h à 20 h."
+ ],
+ "https://nord-territoires.cidff.info/liste-des-permanences/?departement=Nord&centre-id=cidff-antenne-de-lille-1857": [
+  "LUNDI / MARDI : 9h à 12h30 et 13h30 à 17h",
+  "MERCREDI : 9h à 12h",
+  "JEUDI : 13h30 à 17h",
+  "VENDREDI : 9h à 12h30 et 13h30 à 17h"
+ ],
+ "https://nord-territoires.cidff.info/liste-des-permanences/?departement=Nord&centre-id=mairie-de-quartier-lille-sud-3762": [
+  "2eme et 4eme mercredi de chaque mois de 13h30 à 17h15"
+ ],
+ "https://itineraires.asso.fr/entractes-reduction-des-risques-lies-a-la-prostitution/": [
+  "Jeudi de 14h30 à 17h30",
+  "Mardi & Jeudi de 18h00 à 02h00",
+  "Vendredi de 17h00 à 01h00",
+  "Table ronde et projection du film « Entr’Actes en mode mineur » : Jeudi 3 février 2022 à l’IRTS"
+ ],
+ "https://caffes.fr/contact/": [
+  "Accueil téléphonique du mardi au vendredi de 8h30 à 12h30, avant de prendre un rendez-vous personnalisé au centre."
+ ],
+ "https://caffes.fr/": [
+  "Le CAFFES est de coeur avec les victimes et leurs familles en audience à Béthune les lundi 14 et mardi 15 décembre prochain."
+ ],
+ "https://enfance-et-partage.org/comite/nord/": [
+  "Mardi de 14h à 16h",
+  "Jeudi de 14h à 16h:",
+  "A écouter ici (épisode « L’avenir de nos enfants » à partir de 9:58) : ICI, c’est vous et ICI Nord – Page 8 en réécoute sur ICI : podcast, replay .",
+  "« Pour la seconde année, le Lions Club de Valenciennes Centre se mobilise pour le Comité Nord de l’Association Enfance et Partage. Le Lions Club de Valenciennes, représenté par Stéphane Dominguez, président, et Pierre-André Parent, a remis, mardi 14 mai 2024, un chèque de 2000€ à l’association carit",
+  "Depuis le 30 novembre, le comité a ouvert une seconde permanence à la Maison Des Associations de Lille, afin d’assurer nos missions au plus près de la métropole lilloise; les jeudis de 14h à 16h",
+  "Ouvert du lundi au jeudi de 9h à 13h et de 14h à 17h, et le vendredi de 9h à 13h."
+ ],
+ "https://www.assdesas.fr/permanences/": [
+  "L’association organise une permanence sur Lille le 1er jeudi de chaque mois de 14h à 17h sur rendez-vous au:",
+  "L’association organise une permanence sur Saint-Martin-Lez-Tatinghem le 2ème jeudi de chaque mois de 14h à 17h sur rendez-vous au:"
+ ],
+ "https://www.tourcoing.fr/solidarite-et-social/j-ai-besoin-d-aide/": [
+  "Service Accueil, 26 rue de la Bienfaisance – 03 20 11 34 34 . Ouvert du lundi au vendredi de 8h30 à 11h45 et de 13h30 à 17h",
+  "Ouvert du lundi au vendredi de 8h30 à 11h45 et de 13h30 à 17h",
+  "du lundi au vendredi de 9h à 12h",
+  "Permanences les lundis après-midi de 13h30 à 16h30 et jeudis matins de 8h30 à 16h30 : 30 rue des Ursulines – 03 20 28 01 50",
+  "ou CCAS, 30 rue des Ursulines à Tourcoing, ouvert du lundi au vendredi de 8h30 à 12h et de 13h30 à 17h. Tél : 03 20 28 01 50",
+  "Ouvert du lundi au vendredi de 8h à 12h",
+  "Ouvert du lundi au vendredi de 8h30 à 12h (accès du public jusqu’à 11h45) et de 13h30 à 17h15 (accès du public jusqu’à 17h)",
+  "Du lundi au vendredi: 08:00 – 17:30",
+  "Fermé le samedi et le dimanche"
+ ],
+ "https://abej-solidarite.fr/structure/accueil-solferino/": [
+  "Du lundi au vendredi de 8h à 18h",
+  "Dimanche de 8h à 12h",
+  "Fermé le mardi matin"
+ ],
+ "https://prod.eole-asso.fr/actions/accueil-de-jour-femmes-familles": [
+  "• Ouverture 7j/7 de 7h30 à 17h du lundi au vendredi et de 8h30 à 17h les week-ends"
+ ],
+ "https://magdala.asso.fr/accompagnement-social/nos-lieux/accueil-de-jour/": [
+  "L’Accueil de Jour de MAGDALA est ouvert de 9h00 à 11h45 du lundi au vendredi"
+ ],
+ "https://abej-solidarite.fr/structure/point-de-repere-caarud/": [
+  "Lundi et mardi de 9h à 12h et de 13h à 17h",
+  "Mercredi de 9h à 11h30 accueil réservé aux femmes",
+  "Jeudi de 9h à 17h",
+  "Vendredi de 9h à 12h l'après-midi est ouvert pour le matériel et le courrier"
+ ],
+ "https://www.csjacquard.fr/": [
+  "Lundi, Mercredi, Jeudi ,Vendredi : 8h30 à 12h30 et de 13h30 à 18h30",
+  "Le Mardi : 13h30 à 18h00 (fermé le matin)",
+  "Il se peut qu’exceptionnellement les horaires soient modifiés : de 9h00 à 12h30 et de 13h30 à 17h00 certains jours."
+ ],
+ "https://www.csjacquard.fr/ecrivain-public/": [
+  "Le Mardi de 14h00 à 15h30"
+ ],
+ "https://solidarites.lille.fr/acteur/411/4812-centre-social-albert-jacquard.htm": [
+  "VIE FAMILIALE / Les accueils de loisirs les mercredis et pendant les vacances scolaires",
+  "LOISIRS - VACANCES - SPORT - CULTURE - AIDE AUX PROJETS / Les accueils de loisirs les mercredis et pendant les vacances scolaires"
+ ],
+ "https://solidarites.lille.fr/acteur/421/4812-centre-social-et-culturel-lazare-garreau.htm": [
+  "VIE FAMILIALE / Les accueils de loisirs les mercredis et pendant les vacances scolaires",
+  "LOISIRS - VACANCES - SPORT - CULTURE - AIDE AUX PROJETS / Les accueils de loisirs les mercredis et pendant les vacances scolaires"
+ ],
+ "https://www.lille.fr/Senior2/Avantages-et-loisirs/Les-espaces-seniors": [
+  "Également lieux de rencontres, ils sont ouverts tous les jours de 13h30 à 17h."
  ]
 }
