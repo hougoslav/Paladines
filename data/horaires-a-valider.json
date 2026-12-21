@@ -1,6 +1,43 @@
 {
- "date": "2026-12-14",
+ "date": "2026-12-21",
  "changements": [
+  {
+   "id": "l37",
+   "horaires": {
+    "jeu": [
+     [
+      "14:30",
+      "17:30"
+     ]
+    ]
+   },
+   "extrait": "Permanence d’accueil collectif au local : Jeudi de 14h30 à 17h30",
+   "preuve": "https://itineraires.asso.fr/entractes-reduction-des-risques-lies-a-la-prostitution/"
+  },
+  {
+   "id": "l03",
+   "note": "Pour le week-end : appelez le samedi à 9h. La réservation du samedi vaut pour tout le week-end.",
+   "extrait": "La réservation se fait par téléphone chaque jour à 9h (sauf le dimanche ; la réservation du samedi vaut pour la totalité du week-end).",
+   "preuve": "https://www.cedragir.fr/CAARUD"
+  },
+  {
+   "id": "l22",
+   "note": "Pour prendre rendez-vous par téléphone : de 8h30 à 12h et de 12h30 à 17h. Pour une échographie : 03 20 44 63 07.",
+   "extrait": "Pour les consultations au 03 20 44 69 08 de 8h30-12h et 12h30-17h",
+   "preuve": "https://maternite.chru-lille.fr/ma-grossesse/inscription-maternite-3/"
+  },
+  {
+   "id": "l219",
+   "tel": "08 05 04 00 23",
+   "extrait": "Contact : 08 05 04 00 23",
+   "preuve": "https://roubaixxl.fr/?p=35126"
+  },
+  {
+   "id": "l118",
+   "note": "Prochaines réunions à Lille : jeudi 14 janvier et jeudi 4 février 2027, de 14h à 16h30. Adresse sur le site.",
+   "extrait": "Jeu 14 Jan 2027 14:00 à 16:30",
+   "preuve": "https://www.lllfrance.org/reunions/trouver-une-reunion?view=reunion&dept=59"
+  },
   {
    "id": "l57",
    "tel": "09 70 19 88 78",
