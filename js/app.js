@@ -17,6 +17,8 @@
    * 1. Réglages et état
    * ===================================================================== */
   const D = window.PALADINES_DATA;
+  D.lieux = D.lieux.filter((l) => !l.hommes); // lieux réservés aux hommes : gardés dans les données, jamais montrés
+  const CODES = window.PALADINES_FICHES || {};
   const TR = window.PALADINES_I18N;
   const LANGUES = ["fr", "facile", "en", "ar", "es", "it", "ro", "uk", "fa", "ps", "ti"];
   const DROITE_A_GAUCHE = ["ar", "fa", "ps"]; // arabe, dari, pachto
@@ -185,24 +187,48 @@
     return l._texte + " " + sansAccents(cats.map((c) => t("cat_" + c) + " " + t("catd_" + c)).join(" "));
   }
 
+  /* ---------- Qui peut venir, comment, et ce qu'on y trouve (codes de data/fiches.js, traduits) ---------- */
+  function codes(l, i) {
+    const f = CODES[l.id];
+    return f && f[i] ? f[i].split(" ") : [];
+  }
+
+  function nomPublic(c) {
+    const age = /^j(\d*)-(\d+)$/.exec(c);
+    if (!age) return t("pu_" + c);
+    return age[1] ? t("pu_jeunes", { a: age[1], b: age[2] }) : t("pu_min");
+  }
+
+  // On n'y entre pas en se présentant : il faut être envoyée, ou avoir fait un dossier
+  function surDossier(l) {
+    return l.entree === "orientation" || codes(l, 1).some((c) => c === "ori" || c === "dos");
+  }
+
+  // Réservé à un public précis, que l'appli ne peut pas reconnaître (étudiantes, personnes âgées, addictions…)
+  function publicPrecis(l) {
+    return codes(l, 0).some((c) => /^(dro|pro|lgb|sen|han|etu|ele|exi|j\d*-\d+)$/.test(c));
+  }
+
   // Les mots d'une phrase qui ne disent pas le besoin (« je cherche une douche » → « douche »)
-  const MOTS_VIDES = new Set("je ai suis veux voudrais voudrai cherche chercher besoin faut il me moi un une des de du la le les pour ou avec et au aux en dans mon ma mes trouver lieu lieux endroit est ici svp stp need want looking for where the an to my me can".split(" "));
+  const MOTS_VIDES = new Set("je ai suis veux voudrais voudrai cherche chercher besoin faut il me moi un une des de du la le les pour ou avec et au aux en dans mon ma mes trouver lieu lieux endroit est ici svp stp need want looking for where the an to my me can ce soir aujourd hui maintenant demain vite proche pres tonight now today near nearby tout suite".split(" "));
+
+  // Mots courants qui ne sont écrits tels quels dans aucune fiche
+  const SYNONYMES = { wc: "toilette", chiotte: "toilette", bouffe: "repas", bouffer: "repas", docteur: "medecin", toubib: "medecin", fringue: "vetement", habit: "vetement", chargeur: "recharger", batterie: "recharger" };
 
   function motsRecherche(q) {
-    return sansAccents(q).split(/[^\p{L}\p{N}]+/u).filter((m) => (m.length > 2 || /\d/.test(m)) && !MOTS_VIDES.has(m))
+    return sansAccents(q).split(/[^\p{L}\p{N}]+/u).map((m) => SYNONYMES[m] || SYNONYMES[m.replace(/s$/, "")] || m).join(" ").split(/[^\p{L}\p{N}]+/u).filter((m) => (m.length > 2 || /\d/.test(m)) && !MOTS_VIDES.has(m))
       .map((m) => (m.length > 3 ? m.replace(/[sx]$/, "") : m));
   }
 
   // Les lieux qui ont tous les mots ; sinon ceux qui en ont le plus (une faute ou un mot inconnu ne vide pas la liste)
   function chercher(q) {
     const mots = motsRecherche(q);
-    if (!mots.length) return [];
     const notes = D.lieux.map((l) => {
       const txt = texteRecherche(l);
       return { l: l, n: mots.filter((m) => txt.indexOf(m) !== -1).length };
     });
     const max = Math.max.apply(null, notes.map((x) => x.n));
-    if (max) return notes.filter((x) => x.n === max).map((x) => x.l);
+    if (mots.length && max) return notes.filter((x) => x.n === max).map((x) => x.l);
     // « j'ai faim », « I'm hungry » : les mots de l'assistant (vueTrouver) donnent le besoin
     const besoin = comprendre(q).besoin;
     return besoin ? D.lieux.filter((l) => dansCat(l, besoin)) : [];
@@ -227,10 +253,17 @@
   }
 
   function formatDate(iso) {
+    return dateEcrite(new Date(iso + "T12:00:00"), { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  // Les téléphones n'écrivent pas bien les dates en pachto ni en tigrinya : les mois sont alors dans js/i18n.js
+  function dateEcrite(d, format) {
+    const mois = (TR[etat.langue] || {}).mois;
+    if (mois) return (format.weekday ? t("jours")[JOURS[d.getDay()]] + (etat.langue === "ps" ? "، " : "፡ ") : "") + d.getDate() + " " + mois[d.getMonth()] + (format.year ? " " + d.getFullYear() : "");
     try {
-      return new Intl.DateTimeFormat(LOCALES[etat.langue], { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso + "T12:00:00"));
+      return new Intl.DateTimeFormat(LOCALES[etat.langue], format).format(d);
     } catch (e) {
-      return iso;
+      return "";
     }
   }
 
@@ -244,7 +277,7 @@
     const p = hm.split(":");
     const h = String(Number(p[0]));
     // Espaces insécables : « 20 h 30 » ne se coupe jamais en fin de ligne
-    if (etat.langue === "fr") return p[1] === "00" ? h + "\u00a0h" : h + "\u00a0h\u00a0" + p[1];
+    if (etat.langue === "fr" || allege()) return p[1] === "00" ? h + "\u00a0h" : h + "\u00a0h\u00a0" + p[1];
     return h + ":" + p[1];
   }
 
@@ -267,20 +300,21 @@
     if (fermeEnCeMoment(l)) {
       return { ouvert: false, classe: "ferme", texte: t("fermeTemp") + (l.fermeTemp.jusqu ? " · " + t("jusquau", { date: formatDate(l.fermeTemp.jusqu) }) : "") };
     }
+    // Un lit jour et nuit, mais on n'y entre que si un service social y envoie
+    if (l.horaires === "24/7" && surDossier(l)) return { ouvert: null, classe: "inconnu", texte: t("entree_orientation") };
     if (l.horaires === "24/7") return { ouvert: true, classe: "ouvert", texte: t("h24") };
     if (!l.horaires) return { ouvert: null, classe: "inconnu", texte: t(l.entree ? "entree_" + l.entree : "horairesInconnus") }; // sans heures d'ouverture : comment on y accède
 
     const jour = maintenant.getDay();
     const m = maintenant.getHours() * 60 + maintenant.getMinutes();
-    const hier = JOURS[(jour + 6) % 7];
-    const auj = JOURS[jour];
 
-    for (const p of plages(l, hier)) {
+    for (const p of plagesDu(l, jourPlus(maintenant, -1))) {
       const d = enMinutes(p[0]);
       const f = enMinutes(p[1]);
       if (f <= d && m < f) return statutOuvert(p[1], f - m);
     }
-    for (const p of plages(l, auj)) {
+    if (!l.feries && estFerie(maintenant)) return { ouvert: null, classe: "inconnu", texte: t("ferie") };
+    for (const p of plagesDu(l, maintenant)) {
       const d = enMinutes(p[0]);
       const f = enMinutes(p[1]);
       if (f > d && m >= d && m < f) return statutOuvert(p[1], f - m);
@@ -290,7 +324,7 @@
     // Fermé : chercher la prochaine ouverture (jusqu'au même jour la semaine suivante)
     for (let i = 0; i <= 7; i++) {
       const cle = JOURS[(jour + i) % 7];
-      const debuts = plages(l, cle)
+      const debuts = plagesDu(l, jourPlus(maintenant, i))
         .map((p) => p[0])
         .filter((d) => i > 0 || enMinutes(d) > m)
         .sort((a, b) => enMinutes(a) - enMinutes(b));
@@ -552,6 +586,12 @@
     return s.ouvert === true ? 0 : s.ouvert === null ? 1 : 2;
   }
 
+  // 0 : ouvert à toutes ; 1 : ouvert à un public précis ; 2 et 3 : pareil, fermé ou horaires inconnus ; 4 : sur dossier
+  function rangAcces(x) {
+    if (surDossier(x.l)) return 4;
+    return (x.s.ouvert === true ? 0 : 2) + (publicPrecis(x.l) ? 1 : 0);
+  }
+
   function preparer(liste, forcerOuvert) {
     const maintenant = new Date();
     const ref = etat.triDistance ? etat.position : null;
@@ -565,8 +605,10 @@
         return true;
       })
       .sort((a, b) => {
-        // Position connue : du plus proche au plus loin (les lieux sans adresse à la fin).
-        // Sinon : les lieux ouverts d'abord. Le filtre « Ouvert maintenant » garde seulement les ouverts.
+        // D'abord ce qui sert tout de suite (rangAcces) ; à rang égal, du plus proche au plus loin si la
+        // position est connue. Le filtre « Ouvert maintenant » garde seulement les ouverts.
+        const ra = rangAcces(a) - rangAcces(b);
+        if (ra) return ra;
         if (ref) {
           const da = distanceTri(a);
           const db = distanceTri(b);
@@ -623,16 +665,36 @@
       .catch(() => { /* pas de météo : les autres infos restent */ });
   }
 
+  // Jours fériés en France : dates fixes, puis lundi de Pâques, Ascension et lundi de Pentecôte
+  function estFerie(d) {
+    if (/^(1-1|5-1|5-8|7-14|8-15|11-1|11-11|12-25)$/.test(d.getMonth() + 1 + "-" + d.getDate())) return true;
+    const a = d.getFullYear(), g = a % 19, c = Math.floor(a / 100);
+    const h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30;
+    const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+    const j = (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7; // calcul de Gauss
+    const paques = Date.UTC(a, 2, 28 + i - j);
+    const jours = (Date.UTC(a, d.getMonth(), d.getDate()) - paques) / 864e5;
+    return jours === 1 || jours === 39 || jours === 50;
+  }
+
+  // Un jour férié, les horaires habituels ne valent plus, sauf lieu qui dit ouvrir tous les jours de l'année (« feries »)
+  function plagesDu(l, d) {
+    return !l.feries && estFerie(d) ? [] : plages(l, JOURS[d.getDay()]);
+  }
+
+  function jourPlus(d, n) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  }
+
   // Ouvert maintenant ({ ouvert: true, fin }) ou prochaine ouverture aujourd'hui ({ ouvert: false, debut, dans } en minutes)
   function momentLieu(l, maintenant) {
     if (!l.horaires || l.horaires === "24/7") return null;
-    const jour = maintenant.getDay();
     const m = maintenant.getHours() * 60 + maintenant.getMinutes();
-    for (const p of plages(l, JOURS[(jour + 6) % 7])) {
+    for (const p of plagesDu(l, jourPlus(maintenant, -1))) {
       if (enMinutes(p[1]) <= enMinutes(p[0]) && m < enMinutes(p[1])) return { ouvert: true, fin: p[1] };
     }
     let prochain = null;
-    for (const p of plages(l, JOURS[jour])) {
+    for (const p of plagesDu(l, maintenant)) {
       const d = enMinutes(p[0]);
       const f = enMinutes(p[1]);
       if ((f > d && m >= d && m < f) || (f <= d && m >= d)) return { ouvert: true, fin: p[1] };
@@ -688,6 +750,7 @@
         erreurs++;
         if (erreurs >= 2 && !etat.fondEnErreur) {
           etat.fondEnErreur = true;
+          montrerRues();
           majMsgCarte();
         }
       },
@@ -695,10 +758,58 @@
         erreurs = 0;
         if (etat.fondEnErreur) {
           etat.fondEnErreur = false;
+          if (etat.rues) etat.rues.remove();
           majMsgCarte();
         }
       }
     };
+  }
+
+  /* Sans internet : les rues du plan gardé pour le guidage (data/chemins.json), dessinées sur le téléphone.
+   * shortcut: rues seules, sans nom ni parc ni eau ; à compléter si les femmes s'y perdent. */
+  function montrerRues() {
+    if (dansUnCadre()) return;
+    chargerPlan().then((plan) => {
+      if (!etat.fondEnErreur || !etat.carte) return;
+      if (!etat.rues) etat.rues = coucheRues(plan);
+      etat.rues.addTo(etat.carte);
+    }).catch(() => { /* plan pas encore gardé : fond gris, les lieux restent */ });
+  }
+
+  function coucheRues(plan) {
+    const Z = 14, T = 256; // les rues sont rangées par tuile du zoom 14
+    const cases = new Map();
+    plan.troncons.forEach((tr) => {
+      const pts = tr.geo.map((p) => L.CRS.EPSG3857.latLngToPoint(L.latLng(p[0], p[1]), Z));
+      new Set(pts.map((p) => Math.floor(p.x / T) + "," + Math.floor(p.y / T))).forEach((c) => {
+        if (!cases.has(c)) cases.set(c, []);
+        cases.get(c).push(pts);
+      });
+    });
+    const Rues = L.GridLayer.extend({
+      createTile(coord) {
+        const tuile = document.createElement("canvas");
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        tuile.width = tuile.height = T * dpr;
+        const x = tuile.getContext("2d");
+        const e = Math.pow(2, coord.z - Z); // échelle entre le zoom 14 et cette tuile
+        x.scale(dpr, dpr);
+        x.strokeStyle = "#c3cdd8";
+        x.lineWidth = Math.max(0.6, Math.min(6, 1.4 * Math.sqrt(e)));
+        x.lineCap = x.lineJoin = "round";
+        x.beginPath();
+        // Une case de plus autour : une rue qui traverse la tuile sans y avoir de point y est aussi
+        for (let i = Math.floor(coord.x / e) - 1; i <= Math.floor((coord.x + 1) / e) + 1; i++) {
+          for (let j = Math.floor(coord.y / e) - 1; j <= Math.floor((coord.y + 1) / e) + 1; j++) {
+            (cases.get(i + "," + j) || []).forEach((pts) => pts.forEach((p, k) =>
+              x[k ? "lineTo" : "moveTo"](p.x * e - coord.x * T, p.y * e - coord.y * T)));
+          }
+        }
+        x.stroke();
+        return tuile;
+      }
+    });
+    return new Rues({ minZoom: 9, maxZoom: 19 });
   }
 
   function ajouterFond(carte) {
@@ -925,11 +1036,25 @@
     return (EQ[groupe] || []).map((_, i) => equip("eq" + groupe + i));
   }
 
-  // Les lieux sûrs ouverts jour et nuit, du plus proche au plus loin
+  /* Lieux sûrs où l'on peut entrer jour et nuit, vérifiés un par un le 30/12/2026 (sante.fr, ghicl.fr, chu-lille.fr) :
+   * urgences 24 h/24, et l'hôtel de police de Lille. Les autres commissariats ferment souvent la nuit et les urgences
+   * de Wattrelos ne sont pas confirmées : ils restent sur la carte, jamais proposés ici. */
+  const URGENCES_SURES = [
+    [/Saint-Vincent/, "Boulevard de Belfort, Lille"],
+    [/Universitaire de Lille/, "Hôpital Roger Salengro, avenue du Professeur Émile Laine, Lille"],
+    [/Philibert/, "Rue du Grand But, Lomme"],
+    [/de Roubaix/, "11 boulevard Lacordaire, Roubaix"],
+    [/de Tourcoing/, "155 rue du Président Coty, Tourcoing"]
+  ];
+
   function lieuxSursProches(n) {
-    const liste = listeEquip("s");
-    if (!etat.position) return liste.slice(0, n);
-    return liste.map((x) => ({ x: x, d: distanceM(etat.position, x) })).sort((a, b) => a.d - b.d).slice(0, n).map((y) => y.x);
+    const police = lieu("l36");
+    const liste = listeEquip("s").map((x) => {
+      const u = x.type === "urgences" && URGENCES_SURES.find((y) => y[0].test(x.nom));
+      return u ? Object.assign(x, { adresse: u[1] }) : null;
+    }).filter(Boolean).concat(police && aCoord(police) ? [Object.assign({}, police, { type: "police" })] : []);
+    const ref = etat.position || D.ville; // sans position : les plus proches du centre de Lille
+    return liste.map((x) => ({ x: x, d: distanceM(ref, x) })).sort((a, b) => a.d - b.d).slice(0, n).map((y) => y.x);
   }
 
   /* ---------- Guidage à pied, comme une appli GPS, sans internet ----------
@@ -1189,6 +1314,19 @@
     speechSynthesis.speak(u);
   }
 
+  // Pas de guidage possible : les réglages à toucher, l'adresse et l'arrêt le plus proche
+  function htmlSansGuide(g) {
+    const l = lieu(g.id);
+    const adresse = l && !l.adresseMasquee ? l.adresse : "";
+    const arret = g.dest && arretsProches(g.dest, 1)[0];
+    const etapes = g.erreur === "guideSansGps" ? etapesPosition() : "";
+    return (
+      (etapes ? '<p class="aide">' + esc(etapes) + "</p>" : "") +
+      (adresse ? '<p class="aide">' + esc(t("sansGuide")) + '<br><strong class="adresse-txt" dir="ltr">' + esc(adresse) + "</strong></p>" : "") +
+      (arret ? '<p class="aide guide-arret">' + icone("i-bus") + htmlLignes(arret.lignes) + "<span>" + esc(arret.nom) + " · " + esc(t("arretMinutes", { m: Math.max(1, Math.round(arret.d / 75)) })) + "</span></p>" : "")
+    );
+  }
+
   function rendreGuide() {
     const g = etat.guide;
     const haut = document.getElementById("guide-haut");
@@ -1207,7 +1345,7 @@
     if (g.etat === "erreur") {
       haut.innerHTML = '<p class="guide-msg">' + icone("i-alerte") + esc(t(g.erreur)) + "</p>";
       bas.innerHTML =
-        '<p class="guide-dest">' + esc(g.nomLieu) + "</p>" +
+        '<p class="guide-dest">' + esc(g.nomLieu) + "</p>" + htmlSansGuide(g) +
         '<div class="guide-boutons">' +
         (g.erreur !== "guideSansLieu" ? '<button type="button" class="btn" data-action="guide-reessayer">' + esc(t("guideReessayer")) + "</button>" : "") +
         (g.tel ? '<a class="btn btn--appel" href="' + telLien(g.tel) + '">' + icone("i-tel") + esc(t("appeler")) + "</a>" : "") +
@@ -1427,8 +1565,9 @@
     return f.cats.length === 1 ? "#cat-" + f.cats[0] : "#rubrique-" + f.id;
   }
 
+  // Les lieux où l'on peut entrer maintenant : ni numéro à appeler, ni dossier, ni public précis
   function nbOuverts(lieux, maintenant) {
-    return lieux.filter((l) => statut(l, maintenant).ouvert === true).length;
+    return lieux.filter((l) => (l.adresse || l.adresseMasquee) && rangAcces({ l: l, s: statut(l, maintenant) }) === 0).length;
   }
 
   // « 3 ouverts », « Appeler avant » (horaires inconnus) ou « Fermé », en court et en long
@@ -1511,10 +1650,7 @@
   function vueAccueil() {
     if (allege()) return vueAccueilFacile();
     const maintenant = new Date();
-    let date = "";
-    try {
-      date = new Intl.DateTimeFormat(LOCALES[etat.langue], { weekday: "long", day: "numeric", month: "long" }).format(maintenant);
-    } catch (e) { /* pas de date, ce n'est pas grave */ }
+    const date = dateEcrite(maintenant, { weekday: "long", day: "numeric", month: "long" });
     const nbLille = nbOuverts(D.lieux, maintenant);
 
     const haut =
@@ -1526,9 +1662,7 @@
       htmlRecherche() +
       '<a class="proche" href="#proche"><span class="proche-ic">' + icone("i-position") + "</span>" +
       '<span class="proche-txt"><strong>' + esc(t("procheCta")) + "</strong><small>" + esc(t(nbLille === 0 ? "liveLille0" : nbLille === 1 ? "liveLille1" : "liveLilleN", { n: nbLille })) + "</small></span>" +
-      icone("i-chevron", "chevron") + "</a>" +
-      '<a class="proche" href="#trouver"><span class="proche-ic">' + icone("i-sms") + "</span>" +
-      '<span class="proche-txt"><strong>' + esc(t("asTitre")) + "</strong><small>" + esc(t("asSous")) + "</small></span>" + icone("i-chevron", "chevron") + "</a>";
+      icone("i-chevron", "chevron") + "</a>";
 
     const femmes = resumeOuverts(D.lieux.filter(pourFemmes), maintenant);
     const tuiles = D.familles.map((f) => {
@@ -1544,14 +1678,15 @@
     return (
       bandeau(haut, "bande--accueil") +
       '<div class="feuille">' +
-      htmlMoment(maintenant) +
       '<div class="accueil-grille">' +
-      '<a class="carte-femmes" href="#pourvous"><span class="carte-femmes-ic">' + icone("i-coeur") + "</span>" +
-      '<span class="carte-femmes-txt"><span class="etiquette">' + esc(t("femmesTitre")) + "</span><strong>" + esc(femmes.long) + "</strong><small>" + esc(t("femmesSous")) + "</small></span>" +
-      icone("i-chevron", "chevron") + "</a>" +
       '<section class="besoins" aria-labelledby="h-besoins"><h2 id="h-besoins" class="visuellement-cache">' + esc(t("jeCherche")) + "</h2>" +
       '<ul class="grille">' + tuiles + "</ul>" +
       '<a class="lien-toutes" href="#rubrique-toutes">' + esc(t("fam_toutes")) + icone("i-chevron", "chevron") + "</a></section>" +
+      '<a class="carte lien-ligne" href="#trouver">' + icone("i-sms") + "<span>" + esc(t("asTitre")) + '<small class="aide">' + esc(t("asSous")) + "</small></span>" + icone("i-chevron", "chevron") + "</a>" +
+      htmlMoment(maintenant) +
+      '<a class="carte-femmes" href="#pourvous"><span class="carte-femmes-ic">' + icone("i-coeur") + "</span>" +
+      '<span class="carte-femmes-txt"><span class="etiquette">' + esc(t("femmesTitre")) + "</span><strong>" + esc(femmes.long) + "</strong><small>" + esc(t("femmesSous")) + "</small></span>" +
+      icone("i-chevron", "chevron") + "</a>" +
       "</div>" +
       '<p class="note-bas">' + esc(t("prototype")) + "<br>" + esc(t("donneesDu", { date: formatDate(D.majDonnees) })) + "</p>" +
       "</div>"
@@ -1607,7 +1742,7 @@
 
     // Les lieux : le plus proche d'abord si la position est connue
     const proche = (a, b) => (etat.position && aCoord(a.l) && aCoord(b.l) ? distanceM(etat.position, a.l) - distanceM(etat.position, b.l) : 0);
-    const candidats = (filtre) => D.lieux.filter(filtre).map((l) => ({ l: l, mo: momentLieu(l, maintenant) })).filter((x) => x.mo);
+    const candidats = (filtre) => D.lieux.filter((l) => filtre(l) && !surDossier(l) && !publicPrecis(l)).map((l) => ({ l: l, mo: momentLieu(l, maintenant) })).filter((x) => x.mo);
     const ouvertDabord = (liste) => liste.filter((x) => x.mo.ouvert).sort(proche)[0];
     const bientot = (liste, max) => liste.filter((x) => !x.mo.ouvert && x.mo.dans <= max).sort((a, b) => a.mo.dans - b.mo.dans)[0];
     const carteLieu = (type, eti, ic, cle, x, heure) => ({ type: type, eti: eti, icone: ic, texte: t(cle, { nom: x.l.nom, h: formatHeure(heure) }), lien: "#lieu-" + x.l.id, action: t("voirFiche") });
@@ -1624,7 +1759,7 @@
     if (mOuvert) infos.push(carteLieu("manger", t("imEtiMaintenant"), "i-bol", "im_mangerOuvert", mOuvert, mOuvert.mo.fin));
     else if (mBientot) infos.push(carteLieu("manger", t("imEtiBientot"), "i-bol", "im_mangerBientot", mBientot, mBientot.mo.debut));
 
-    const laver = D.lieux.filter((l) => dansCat(l, "hygiene") && statut(l, maintenant).ouvert === true).length;
+    const laver = nbOuverts(D.lieux.filter((l) => dansCat(l, "hygiene")), maintenant);
     if (laver) infos.push({ type: "laver", eti: t("imEtiMaintenant"), icone: "i-goutte", texte: t(laver === 1 ? "im_laver1" : "im_laver", { n: laver }), lien: "#cat-hygiene", action: t("voirLieux") });
 
     const femmes = ouvertDabord(candidats((l) => { const f = pourFemmes(l); return f && f.niveau !== "specialise"; }));
@@ -1632,7 +1767,7 @@
 
     // La nuit : combien de lieux restent ouverts
     if (h >= 21 || h < 7) {
-      const n = D.lieux.filter((l) => (l.adresse || l.adresseMasquee) && statut(l, maintenant).ouvert === true).length;
+      const n = nbOuverts(D.lieux, maintenant);
       if (n) infos.push({ type: "nuit", eti: t("imEtiSoir"), icone: "i-lune", texte: t("im_nuit", { n: n }), lien: "#proche", action: t("voirLieux") });
     }
 
@@ -1857,6 +1992,11 @@
   }
 
   /* ---------- Listes de lieux ---------- */
+  // Position bloquée : où la rallumer, selon le téléphone
+  function etapesPosition() {
+    return estIOS() ? t("posIphone") : estAndroid() ? t("posAndroid") : "";
+  }
+
   function htmlFiltres(o) {
     const p = etat.position;
     const actif = !!(p && etat.triDistance);
@@ -1864,7 +2004,7 @@
     let msg = "";
     if (etat.positionMessage === "positionEnCours") msg = t("positionEnCours");
     else if (etat.positionMessage === "gpsGarde" && p) msg = t("gpsGarde", { nom: p.nom || t("positionAffiche") });
-    else if (etat.positionMessage) msg = t(etat.positionMessage);
+    else if (etat.positionMessage) msg = t(etat.positionMessage) + (etat.positionMessage === "gpsRefuse" ? " " + etapesPosition() : "");
     else if (actif) msg = p.source === "gps" ? t("positionOk") + " " + t("positionPrive") : t("positionQR", { nom: p.nom || t("positionAffiche") });
     return (
       '<div class="puces">' +
@@ -1885,6 +2025,10 @@
     );
   }
 
+  function quiPeutVenir(l) {
+    return codes(l, 0).map(nomPublic).join(" · ");
+  }
+
   function htmlLigne(x, avecCat, avecFemmes) {
     const l = x.l;
     const cat = categorie(l.cat);
@@ -1895,7 +2039,7 @@
       '<span class="ligne-corps">' +
       (avecCat ? '<span class="ligne-cat">' + esc(t("cat_" + l.cat)) + "</span>" : "") +
       '<span class="ligne-nom">' + esc(l.nom) + "</span>" + badgeFemmes(l) +
-      (f && f.texte ? '<span class="ligne-femmes">' + esc(f.texte) + "</span>" : "") +
+      (f && f.texte && etat.langue === "fr" ? '<span class="ligne-femmes">' + esc(f.texte) + "</span>" : publicPrecis(l) ? '<span class="ligne-femmes">' + esc(quiPeutVenir(l)) + "</span>" : "") +
       '<span class="ligne-meta"><span class="statut statut--' + x.s.classe + '">' + esc(x.s.texte) + "</span>" +
       (x.d !== null ? '<span class="ligne-dist" dir="ltr">' + esc(distanceCourte(x.d)) + "</span>" : "") +
       "</span></span>" + icone("i-chevron", "chevron") + "</a>" +
@@ -1922,11 +2066,19 @@
     );
   }
 
+  function lienToilettes() {
+    return '<a class="carte lien-ligne" href="#carte-toilettes">' + icone("i-wc") + "<span>" + esc(t("eq_voirCarte")) + "</span>" + icone("i-chevron", "chevron") + "</a>";
+  }
+
   function vueCategorie(id) {
     const c = categorie(id);
     if (!c) return vueAccueil();
-    const rappel = id === "dormir" || id === "ecoute" ? '<p class="carte rappel">' + icone("i-tel") + "<span>" + esc(t("rappel_" + id)) + "</span></p>" : "";
-    const eq = id === "hygiene" ? '<a class="carte lien-ligne" href="#carte-toilettes">' + icone("i-wc") + "<span>" + esc(t("eq_voirCarte")) + "</span>" + icone("i-chevron", "chevron") + "</a>" : "";
+    const numero = (n) => '<a class="bouton bouton--vert" href="' + telLien(n) + '">' + icone("i-tel") + esc(t("appeler")) + ' <span dir="ltr">' + n + "</span></a>";
+    const boutons = id === "dormir" ? numero("115") : id === "ecoute"
+      ? numero("17") + numero("3919") + '<a class="bouton bouton--nuit" href="' + esc("sms:114?&body=" + encodeURIComponent(t("aideSmsTexte"))) + '">' + icone("i-sms") + 'SMS <span dir="ltr">114</span></a>'
+      : "";
+    const rappel = boutons ? '<div class="carte rappel-appels"><p>' + esc(t("rappel_" + id)) + '</p><div class="boutons">' + boutons + "</div></div>" : "";
+    const eq = id === "hygiene" ? lienToilettes() : "";
     return pageListe({ titre: t("cat_" + id), sous: t("catd_" + id), icone: c.icone, lieux: D.lieux.filter((l) => dansCat(l, id)), avant: rappel + eq });
   }
 
@@ -1989,8 +2141,10 @@
     if (!etat.recherche.trim()) return '<p class="vide">' + esc(t("rechVide")) + "</p>";
     const mots = motsRecherche(etat.recherche);
     const prepares = preparer(chercher(etat.recherche)).sort((a, b) => pertinence(a.l, mots) - pertinence(b.l, mots));
-    if (!prepares.length) return '<p class="vide">' + esc(t("rechAucun")) + "</p>";
-    return htmlListe(prepares, true);
+    // « toilettes », « wc » : les toilettes publiques sont sur la carte, pas dans les listes
+    const wc = mots.some((m) => /^toilette/.test(m)) ? lienToilettes() : "";
+    if (!prepares.length) return wc || '<p class="vide">' + esc(t("rechAucun")) + "</p>";
+    return wc + htmlListe(prepares, true);
   }
 
   function vueRecherche() {
@@ -2004,6 +2158,24 @@
   }
 
   /* ---------- Fiche d'un lieu ---------- */
+  /* Sur place et conditions. En français : le texte complet. Dans les autres langues : l'essentiel traduit
+   * (data/fiches.js), puis le texte français, replié. En français facile : l'essentiel seulement. */
+  function htmlSurPlace(l, femmes) {
+    const liste = (cle, prefixe, i, ic) => codes(l, i).length
+      ? '<section class="carte bloc"><h2>' + esc(t(cle)) + '</h2><ul class="criteres">' + codes(l, i).map((c) => "<li>" + icone(ic) + esc(t(prefixe + c)) + "</li>").join("") + "</ul></section>"
+      : "";
+    const traduit = liste("commentVenir", "ac_", 1, "i-info") + liste("surPlace", "se_", 2, "i-check");
+    if (allege()) return traduit;
+    const services = '<ul class="puces-txt">' + l.services.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    if (etat.langue === "fr") {
+      return '<section class="carte bloc"><h2>' + esc(t("surPlace")) + "</h2>" + services + "</section>" +
+        (l.conditions ? '<section class="carte bloc"><h2>' + esc(t("conditions")) + "</h2><p>" + esc(l.conditions) + "</p></section>" : "");
+    }
+    return traduit +
+      '<details class="carte signaler"' + (traduit ? "" : " open") + "><summary>" + icone("i-info") + esc(t("detailsFr")) + icone("i-chevron", "chevron") + "</summary>" +
+      '<div class="details-fr" lang="fr" dir="ltr">' + (femmes && femmes.texte ? "<p>" + esc(femmes.texte) + "</p>" : "") + services + (l.conditions ? "<p>" + esc(l.conditions) + "</p>" : "") + "</div></details>";
+  }
+
   function vueLieu(id) {
     const l = lieu(id);
     if (!l) return bandeauPage({ titre: t("introuvable") }) + '<div class="feuille"></div>';
@@ -2020,7 +2192,7 @@
     let horaires;
     if (l.horaires === "24/7") horaires = "<p>" + esc(t("h24")) + "</p>";
     else if (!l.horaires) {
-      horaires = "<p>" + esc(t(l.entree ? "entree_" + l.entree : "horairesInconnus")) + "</p>" + (l.horairesTexte ? '<p class="aide">' + esc(t("horairesSource")) + " : " + esc(l.horairesTexte) + "</p>" : "");
+      horaires = "<p>" + esc(t(l.entree ? "entree_" + l.entree : "horairesInconnus")) + "</p>" + (l.horairesTexte ? '<p class="aide">' + esc(t("horairesSource")) + " : " + '<span lang="fr">' + esc(l.horairesTexte) + "</span></p>" : "");
     } else {
       horaires = '<table class="horaires"><tbody>' + SEMAINE.map((j) =>
         "<tr" + (j === aujourdhui ? ' class="auj"' : "") + '><th scope="row">' + esc(t("jours")[j]) + (j === aujourdhui ? " · " + esc(t("aujourdhui")) : "") +
@@ -2062,6 +2234,7 @@
         '<p class="fiche-cat">' + esc(t("cat_" + l.cat)) + (allege() ? "" : " · " + esc(t("fictif"))) + "</p>" +
         '<h1 class="fiche-nom">' + esc(l.nom) + "</h1>" +
         '<p class="pastille-statut statut--' + s.classe + '"><i aria-hidden="true"></i>' + esc(s.texte) + "</p>" +
+        (codes(l, 0).length ? '<p class="fiche-qui"><span>' + esc(t("quiPeut")) + "</span> " + esc(quiPeutVenir(l)) + "</p>" : "") +
         actions,
         "bande--page bande--fiche"
       ) +
@@ -2071,12 +2244,11 @@
         (placesDuJour(l) ? '<p class="carte note">' + icone("i-lit") + "<span>" + esc(t("placesLibres", { n: l.places.n })) + "</span></p>" : "") +
         (l.noteEquipe ? '<p class="carte note">' + icone("i-info") + "<span><strong>" + esc(t("noteEquipe")) + '</strong> <span lang="fr">' + esc(l.noteEquipe) + "</span></span></p>" : "") +
         adresse +
-        (allege() ? '<section class="carte bloc"><h2>' + esc(t("horaires")) + "</h2>" + horaires + "</section>" : "") +
+        (allege() ? '<section class="carte bloc"><h2>' + esc(t("horaires")) + "</h2>" + horaires + "</section>" + htmlSurPlace(l) : "") +
         (allege() ? "" :
-        (femmes && femmes.texte ? '<section class="carte bloc-femmes"><h2>' + icone("i-coeur") + esc(t("encartFemmes")) + "</h2>" + badgeFemmes(l) + "<p>" + esc(femmes.texte) + "</p></section>" : "") +
+        (femmes && femmes.texte && etat.langue === "fr" ? '<section class="carte bloc-femmes"><h2>' + icone("i-coeur") + esc(t("encartFemmes")) + "</h2>" + badgeFemmes(l) + "<p>" + esc(femmes.texte) + "</p></section>" : "") +
         '<section class="carte bloc"><h2>' + esc(t("horaires")) + "</h2>" + horaires + "</section>" +
-        '<section class="carte bloc"><h2>' + esc(t("surPlace")) + '</h2><ul class="puces-txt">' + l.services.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></section>" +
-        (l.conditions ? '<section class="carte bloc"><h2>' + esc(t("conditions")) + "</h2><p>" + esc(l.conditions) + "</p></section>" : "") +
+        htmlSurPlace(l, femmes) +
         htmlArretsLieu(l) +
         (criteres.length ? '<section class="carte bloc"><h2>' + esc(t("bonASavoir")) + '</h2><ul class="criteres">' + criteres.map((c) => "<li>" + icone("i-check") + esc(t("f_" + c)) + "</li>").join("") + "</ul></section>" : "") +
         (langues.length ? '<section class="carte bloc"><h2>' + esc(t("languesParlees")) + "</h2><p>" + esc(langues.join(", ")) + "</p></section>" : "") +
@@ -2160,14 +2332,15 @@
       (surs.length
         ? '<ul class="surs">' + surs.map((x) =>
             '<li><span class="ligne-ic">' + icone(ICONE_EQ[x.type]) + '</span><span class="surs-txt"><strong>' + esc(x.nom) + "</strong>" +
-            "<small>" + esc(t("eq_" + x.type)) + (etat.position ? ' · <span dir="ltr">' + esc(distanceCourte(distanceM(etat.position, x))) + "</span>" : "") + "</small></span>" +
+            "<small>" + esc(t("eq_" + x.type)) + '<br><span class="adresse-txt" dir="ltr">' + esc(x.adresse) + "</span>" + (etat.position ? ' · <span dir="ltr">' + esc(distanceCourte(distanceM(etat.position, x))) + "</span>" : "") + "</small></span>" +
             '<a class="bouton bouton--bleu bouton--petit" href="#guide-' + x.id + '">' + icone("i-itineraire") + esc(t("yAller")) + "</a></li>"
           ).join("") + "</ul>"
         : "") +
       (etat.position ? "" : '<button type="button" class="bouton bouton--gris" data-action="proche-aide">' + icone("i-position") + esc(t("aidePlusProche")) + "</button>") +
       "</li>" +
       '<li class="carte etape"><h2>' + esc(t("aideCommerce")) + "</h2><p>" + esc(t("aideCommerceExplique")) + "</p>" +
-      '<a class="bouton bouton--vert" href="' + telLien("3237") + '">' + icone("i-tel") + esc(t("aidePharmacie")) + ' <span dir="ltr">3237</span></a></li>' +
+      '<a class="bouton bouton--vert" href="' + telLien("3237") + '">' + icone("i-tel") + esc(t("aidePharmacie")) + ' <span dir="ltr">3237</span></a>' +
+      '<p class="aide">' + esc(t("pharmaPrix")) + ' <a href="https://www.3237.fr" target="_blank" rel="noopener noreferrer" dir="ltr">3237.fr</a></p></li>' +
       '<li class="carte etape"><h2>' + esc(t("aideEcoute")) + "</h2><p>" + esc(t("urg_3919")) + "</p>" +
       '<a class="bouton bouton--vert" href="' + telLien("3919") + '">' + icone("i-tel") + esc(t("appeler")) + ' <span dir="ltr">3919</span></a></li>' +
       "</ol></div>"
@@ -2185,7 +2358,7 @@
     suicide: "suicid|me tuer|en finir|envie de mourir|veux mourir|plus envie de vivre|kill myself|want to die|suizid|matarme|quiero morir|uccidermi|voglio morire|ma omor|vreau sa mor|вбити себе|хочу померти|انتحار|اريد ان اموت|أريد أن أموت|خودکشی|ځان وژن",
     medical: "saigne|respire pas|respire mal|overdose|inconscien|accouche|infarctus|bleeding|can't breathe|unconscious|sangrando|no respira|no puedo respirar|sanguin|non respir|sanger|nu pot respira|кровотеч|не можу дихати|نزيف|لا استطيع التنفس|خونریزی|وينه بهيږي",
     ecoute: "страшно|кривд|ፈሪህ|ፈሪሀ|ይጎድኣ|ዝጎድኣ|peur|fait du mal|font du mal|hurts me|hurting me|frapp|battue|bat |me bat|violen|viol|agress|menac|harcel|mari me|danger|insecurite|afraid|scared|hit me|hits me|beat|rape|abuse|threat|miedo|me pega|golpea|agred|paura|picchia|stupr|frica|ma bate|lovit|боюсь|насил|б'є|бʼє|خائف|خوف|عنف|يضرب|اغتصاب|میترس|ترس|خشونت|ویره|وېر|تاوتریخ|ፍርሒ|ዓመጽ",
-    manger: "faim|ጠም|resto|mange|repas|nourriture|bouffe|soupe|petit dej|colis|hungry|food|eat|meal|hambre|comer|comida|fame|mangiare|cibo|foame|mananc|mancare|голод|їсти|їжа|поїсти|جوع|جائع|اكل|أكل|طعام|گرسنه|غذا|نان|وږی|وږې|ډوډۍ|خواړه|ጥሜት|መግቢ|ምብላዕ",
+    manger: "faim|kebab|sandwich|pizza|ጠም|resto|mange|repas|nourriture|bouffe|soupe|petit dej|colis|hungry|food|eat|meal|hambre|comer|comida|fame|mangiare|cibo|foame|mananc|mancare|голод|їсти|їжа|поїсти|جوع|جائع|اكل|أكل|طعام|گرسنه|غذا|نان|وږی|وږې|ډوډۍ|خواړه|ጥሜት|መግቢ|ምብላዕ",
     dormir: "sa dorm|ዝድቅስ|ክድቅስ|dormir|dors|dormi|coucher|hebergement|logement|abri|nuit|toit|lit |a la rue|dehors|sleep|shelter|bed|homeless|tonight|alojamiento|refugio|techo|dormire|alloggio|letto|cazare|adapost|спати|ночув|ночліг|житло|نوم|انام|أنام|مأوى|ماوى|خواب|سرپناه|ویده|ምድቃስ|መዕቆቢ",
     hygiene: "ستحم|بشوی|ومینځ|مينځ|ክሕጸብ|ሕጸብ|douche|laver|toilette|hygiene|savon|regles|serviette|tampon|lessive|laverie|linge|shower|wash|period|pads|laundry|ducha|lavar|asearme|doccia|lavarmi|lavare|dus |spal|душ|помити|прати|استحم|حمام|دوش|شستشو|تشناب|مینځل|ምሕጻብ",
     sante: "ሓሚመ|ተጎዲአ|malade|mal au|mal a |medecin|docteur|soign|sante|hopital|blesse|enceinte|medicament|grossesse|avort|contracep|sick|doctor|hospital|hurt|pregnan|medic|enferm|embaraz|herida|malat|incinta|ospedale|bolnav|insarcinat|хвор|лікар|вагітн|مريض|طبيب|حامل|مستشفى|مریض|داکتر|حامله|ناروغ|ډاکټر|امیندواره|ሕሙም|ሓኪም|ጥንስ",
@@ -2235,7 +2408,7 @@
 
   // Il faut passer par un médecin ou un service social : jamais proposé pour manger, dormir ou se soigner, ni pour un service secondaire du lieu
   function surOrientation(l, besoin) {
-    return (l.entree === "orientation" || /orientation|orientée par/i.test((l.conditions || "").replace(/sans orientation/i, ""))) &&
+    return (surDossier(l) || /orientation|orientée par/i.test((l.conditions || "").replace(/sans orientation/i, ""))) &&
       (l.cat !== besoin || ["dormir", "manger", "sante"].indexOf(besoin) !== -1);
   }
 
@@ -2246,13 +2419,13 @@
     return D.lieux
       .filter((l) => dansCat(l, r.besoin) && l.tel !== "115" && !surOrientation(l, r.besoin) && !(r.besoin === "dormir" && l.entree === "rdv") &&
         !(r.besoin !== "ecoute" && /victimes de violences/i.test(l.nom)) && // places à garder pour celles qui en ont besoin
-        !/réservée? aux hommes/i.test(l.conditions || "") && !fermeEnCeMoment(l))
+        !fermeEnCeMoment(l))
       .map((l) => {
         const s = statut(l, maintenant);
         const c = l.criteres || {};
         const d = ref && aCoord(l) ? distanceM(ref, l) : null;
         let note = s.ouvert ? 0 : s.ouvert === null ? 3 : 1 + attente(l, maintenant) / 8;
-        if (/étudiant|exilé|60 ans|de 30 ans|jeunes|seniors?|dossier|habiter|consomm|musée|réservation|s'inscrire|après inscription|entretien|adhérer/i.test(l.nom + " " + (l.conditions || ""))) note += 4;
+        if (publicPrecis(l) || /étudiant|exilé|60 ans|de 30 ans|jeunes|seniors?|dossier|habiter|consomm|musée|réservation|s'inscrire|après inscription|entretien|adhérer/i.test(l.nom + " " + (l.conditions || ""))) note += 4;
         if (r.besoin === "sante") {
           // Un médecin pour toutes d'abord, les soins très précis ensuite
           if (/dépistage|dentaire|auditif|opticien|allaitement|maternité|prostitution/i.test(l.nom)) note += 4;
@@ -2538,18 +2711,14 @@
   /* ---------- À propos ---------- */
   function vueApropos() {
     return (
-      bandeauPage({ titre: "À propos de Paladines", icone: "i-info" }) +
-      '<div class="feuille feuille--etroite"><article class="carte texte apropos" lang="fr" dir="ltr">' +
-      "<p><strong>Paladines est faite pour les femmes à la rue à Lille</strong> : trouver vite un lieu ouvert et sûr près d'elles, repérer les lieux réservés aux femmes, les créneaux rien que pour elles, la santé des femmes et l'écoute en cas de violences.</p>" +
-      "<p>C'est un prototype, fait pour en discuter. Les 213 lieux sont de vrais lieux de Lille, Lomme et Hellemmes, relevés sur internet et sur les sites officiels : ils doivent encore être confirmés par téléphone avant un vrai lancement. Les numéros d'urgence sont nationaux.</p>" +
-      "<h2>Le principe</h2>" +
-      "<p>Une femme scanne un QR code (affiche, carte remise par une maraude) et arrive ici, sans compte et sans rien installer. Elle voit tout de suite les lieux ouverts près d'elle, les infos du moment (froid, plan hiver…), et peut être guidée à pied jusqu'au lieu, même sans internet. Sa position ne quitte jamais son téléphone.</p>" +
-      "<h2>Outils</h2>" +
-      '<div class="boutons"><a class="bouton bouton--nuit" href="affiche.html">' + icone("i-qr") + "Créer une affiche avec QR code</a>" +
+      bandeauPage({ titre: t("apTitre"), icone: "i-info" }) +
+      '<div class="feuille feuille--etroite"><article class="carte texte apropos">' +
+      "<p><strong>" + esc(t("apBut")) + "</strong></p><p>" + esc(t("apPrive")) + "</p><p>" + esc(t("apVerif", { n: D.lieux.length })) + "</p></article>" +
+      // Outils de l'équipe : en français, comme les pages qu'ils ouvrent
+      '<section class="carte bloc"><h2>' + esc(t("apOutils")) + '</h2><div class="boutons" lang="fr" dir="ltr">' +
       '<a class="bouton bouton--gris" href="pro.html">' + icone("i-info") + "Guide pour les professionnelles</a>" +
-      '<a class="bouton bouton--gris" href="/equipe">' + icone("i-drapeau") + "Espace de l'équipe</a></div>" +
-      "<p class=\"aide\">Espace de l'équipe : signalements, corrections des lieux, statistiques (mot de passe demandé). Les questions à trancher et la feuille de route sont dans <code>docs/IDEES.md</code> ; la liste des lieux et leurs sources dans <code>docs/LIEUX-LILLE.md</code>.</p>" +
-      "</article></div>"
+      '<a class="bouton bouton--gris" href="affiche.html">' + icone("i-qr") + "Créer une affiche avec QR code</a>" +
+      '<a class="bouton bouton--gris" href="/equipe">' + icone("i-drapeau") + "Espace de l'équipe</a></div></section></div>"
     );
   }
 
@@ -2666,7 +2835,7 @@
     if (!msg) return;
     let txt = "";
     if (!D.lieux.some(aCoord)) txt = t("carteSansPositions");
-    else if (etat.fondEnErreur) txt = t(dansUnCadre() ? "fondApercu" : "fondIndispo");
+    else if (etat.fondEnErreur && navigator.onLine !== false) txt = t(dansUnCadre() ? "fondApercu" : "fondIndispo");
     else if (etat.carteEq.a && etat.carte && etat.carte.getZoom() < 14 && !etat.guide) txt = t("zoomArrets");
     msg.textContent = txt;
     msg.hidden = !txt;
@@ -2849,6 +3018,7 @@
       '<div class="pl-titre">' + (x.nom !== t("eq_" + x.type) ? '<p class="ligne-cat">' + esc(t("eq_" + x.type)) + "</p>" : "") + "<h2>" + esc(x.nom) + "</h2></div>" +
       '<button type="button" class="pl-fermer" data-action="fermer-fiche-carte" aria-label="' + esc(t("fermer")) + '">' + SVG_FERMER + "</button></div>" +
       (x.type === "urgences" ? '<p class="statut statut--ouvert">' + esc(t("h24")) + "</p>" : "") +
+      (x.type === "police" ? '<p class="statut statut--inconnu">' + esc(t("policeHoraires")) + "</p>" : "") +
       (details.length ? '<p class="aide">' + esc(details.join(" · ")) + "</p>" : "") +
       (x.lignes.length ? "<p>" + htmlLignes(x.lignes) + "</p>" : "") +
       (etat.position ? '<p class="aide">' + esc(formatDistance(distanceM(etat.position, x))) + "</p>" : "") +
@@ -3412,7 +3582,9 @@
   }
 
   function majHorsLigne() {
-    document.getElementById("bandeau-horsligne").hidden = navigator.onLine !== false;
+    const coupe = navigator.onLine === false;
+    document.getElementById("bandeau-horsligne").hidden = !coupe;
+    document.body.classList.toggle("hors-ligne", coupe); // la page se décale d'autant : rien n'est caché
   }
 
   function majResultats() {
@@ -3547,12 +3719,17 @@
         window.scrollBy(0, -1);
       }, 300));
     }
+    // La première visite reste libre : le message d'installation attend une autre visite, et jamais en scannant une affiche
+    const premiere = stock.lire("premiereVisite", 0);
+    if (!premiere) stock.ecrire("premiereVisite", Date.now());
+    const autreVisite = !!premiere && Date.now() - premiere > 36e5 && !/[?&](pres|nom)=/.test(location.search);
+    document.title = "Paladines"; // discrétion : le titre long d'index.html ne sert qu'aux moteurs de recherche
     lirePositionQR();
     chargerCorrections();
     appliquerCoordonnees();
     appliquerReglages();
     // Le message d'installation s'affiche en même temps que l'accueil, sans attendre
-    etat.avisInstaller = Date.now() - stock.lire("avisInstallerLe", 0) > 7 * 864e5;
+    etat.avisInstaller = autreVisite && Date.now() - stock.lire("avisInstallerLe", 0) > 7 * 864e5;
     route();
 
     const defilements = {};

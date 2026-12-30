@@ -8,6 +8,20 @@
  */
 export const VERSIONS = [
   {
+    v: 59,
+    date: "2026-12-30",
+    titre: "Plus sûre, plus claire",
+    nouveautes: [
+      "Les lieux où l'on peut entrer tout de suite passent en premier ; ceux où il faut être envoyée par un service passent à la fin.",
+      "Les jours fériés, l'appli écrit « Jour férié : appelez avant » au lieu d'annoncer des lieux ouverts.",
+      "Fiches des lieux : qui peut venir, comment venir et ce qu'on y trouve, dans toutes les langues.",
+      "« Je ne me sens pas en sécurité » ne propose que des lieux vérifiés, ouverts jour et nuit, avec leur adresse.",
+      "Accueil : les besoins sont en haut. Le message d'installation attend la deuxième visite.",
+      "Sans internet, la carte dessine les rues et le bandeau ne cache plus rien.",
+      "Les trois lieux réservés aux hommes ne s'affichent plus."
+    ]
+  },
+  {
     v: 58,
     date: "2026-12-17",
     titre: "Recherche plus juste",

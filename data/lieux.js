@@ -248,6 +248,7 @@ window.PALADINES_DATA = {
     },
     {
       "id": "l02",
+      "feries": true,
       "cat": "dormir",
       "autresCats": [
         "hygiene",
@@ -4447,6 +4448,7 @@ window.PALADINES_DATA = {
     },
     {
       "id": "l80",
+      "hommes": true,
       "cat": "dormir",
       "autresCats": [],
       "nom": "Résidence du Pont Bleu (Eole) – foyer d'hébergement pour hommes seuls",
@@ -5725,6 +5727,7 @@ window.PALADINES_DATA = {
     },
     {
       "id": "l112",
+      "hommes": true,
       "cat": "dormir",
       "autresCats": [],
       "nom": "Hébergement d'urgence hommes – Eole (par le 115)",
@@ -6545,6 +6548,7 @@ window.PALADINES_DATA = {
     },
     {
       "id": "l135",
+      "entree": "orientation",
       "cat": "sante",
       "autresCats": [
         "dormir"
@@ -6582,6 +6586,7 @@ window.PALADINES_DATA = {
     },
     {
       "id": "l136",
+      "hommes": true,
       "cat": "sante",
       "autresCats": [
         "dormir"
@@ -6614,6 +6619,7 @@ window.PALADINES_DATA = {
     },
     {
       "id": "l137",
+      "entree": "orientation",
       "cat": "sante",
       "autresCats": [
         "dormir"
@@ -10347,6 +10353,7 @@ window.PALADINES_DATA = {
     },
     {
       "id": "l221",
+      "feries": true,
       "cat": "dormir",
       "autresCats": [],
       "nom": "SIAO de Roubaix-Tourcoing (hébergement)",

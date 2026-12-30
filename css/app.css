@@ -23,7 +23,7 @@
   --separateur: rgb(60 60 67 / 0.16);
   --gris-plein: rgb(118 118 128 / 0.12);
   --tuile: #eef2f9;
-  --vert: #248a3d;
+  --vert: #20813a;
   --femmes: #a21f6b; /* onglet et page « Femmes » : magenta, contraste AA avec le blanc */
   --vert-texte: #1e7a35;
   --rouge: #d70015;
@@ -253,19 +253,24 @@ button {
 .horsligne {
   position: fixed;
   z-index: 50;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0;
+  inset-inline: 0;
+  height: calc(env(safe-area-inset-top, 0px) + 28px);
   margin: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgb(11 27 54 / 0.85);
+  padding: calc(env(safe-area-inset-top, 0px) + 4px) 10px 4px;
+  overflow: hidden;
+  background: #283548;
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 600;
-  box-shadow: var(--ombre-flottante);
-  -webkit-backdrop-filter: var(--flou);
-  backdrop-filter: var(--flou);
+  line-height: 20px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Toute la page descend de la hauteur de la ligne « Sans internet » : elle ne cache rien */
+body.hors-ligne {
+  --ligne-haut: 28px;
 }
 .statut,
 .ligne-dist,
@@ -489,7 +494,7 @@ button {
 /* ============ 4. Bandeau ============ */
 .bande {
   position: relative;
-  padding: calc(env(safe-area-inset-top, 0px) + 8px) var(--gouttiere) 54px;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--ligne-haut, 0px) + 8px) var(--gouttiere) 54px;
   color: #fff;
   /* Le plan monte jusqu'en haut, avec un léger fondu sur les 24 premiers pixels */
   background:
@@ -665,8 +670,7 @@ button {
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
 }
 .page-sous {
   margin-top: 4px;
@@ -909,13 +913,12 @@ button {
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.2;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
 }
 .tuile-nb {
   margin-top: -3px;
   color: var(--texte-2);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 .tuile-nb--ouvert {
@@ -1854,7 +1857,7 @@ textarea {
   min-width: 0;
   border-radius: 26px;
   color: #3c4350;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0;
   text-decoration: none;
@@ -1967,7 +1970,7 @@ textarea {
 .carte-haut {
   position: absolute;
   z-index: 500;
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--ligne-haut, 0px) + 12px);
   left: 12px;
   right: 12px;
   display: flex;
@@ -2101,9 +2104,9 @@ textarea {
 .carte-msg {
   position: absolute;
   z-index: 500;
-  top: calc(env(safe-area-inset-top, 0px) + 112px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--ligne-haut, 0px) + 112px);
   left: 12px;
-  right: 12px;
+  right: 70px; /* laisse libres les boutons ronds */
   max-width: 28rem;
   margin: 0 auto;
   padding: 10px 14px;
@@ -2452,7 +2455,7 @@ body.en-guide .onglets,
   box-shadow: var(--ombre-flottante);
 }
 .guide-haut {
-  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--ligne-haut, 0px) + 10px);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -2749,7 +2752,7 @@ body.en-guide .onglets,
   }
   /* Les onglets passent en haut à droite, en capsule de verre sombre */
   .onglets {
-    top: 16px;
+    top: calc(16px + var(--ligne-haut, 0px));
     bottom: auto;
     left: auto;
     inset-inline-end: 24px;
@@ -3682,4 +3685,81 @@ body.allege .recherche {
 .trouver-urgences .ic {
   width: 16px;
   height: 16px;
+}
+
+/* ============ v59 : audit d'usage ============ */
+/* Fiche : qui peut venir, dès le bandeau */
+.fiche-qui {
+  margin-top: 10px;
+  color: #fff;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.fiche-qui span {
+  color: var(--sur-nuit-2);
+}
+.fiche-qui span::after {
+  content: ":";
+}
+html[lang="fr"] .fiche-qui span::after {
+  content: "\a0:";
+}
+.details-fr {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px 16px;
+  font-size: 0.9375rem;
+}
+/* Dormir et Écoute : les numéros à appeler, en vrais boutons */
+.rappel-appels {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: 0.9375rem;
+}
+.rappel-appels .bouton {
+  flex: 1 1 auto;
+}
+.guide-bas .aide {
+  flex: 1 1 100%;
+}
+.guide-arret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* Page « Rechercher » : de l'air entre le titre et le champ */
+.page-tete + .recherche {
+  margin-top: 16px;
+}
+#resultats > .lien-ligne {
+  margin-bottom: 12px;
+}
+.lien-ligne small {
+  display: block;
+  font-weight: 400;
+}
+/* Petits écrans : le menu de la carte laisse voir les boutons du haut */
+@media (max-width: 359px) {
+  .onglets a {
+    font-size: 0.6875rem;
+  }
+  .tuile-nb {
+    font-size: 0.75rem;
+  }
+  .panneau-carte--choix {
+    gap: 8px;
+    max-height: calc(100dvh - var(--onglets-h) - var(--onglets-bas) - var(--ligne-haut, 0px) - 196px);
+    padding: 10px;
+  }
+  .choix-ic {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  .choix-cat {
+    gap: 3px;
+    padding: 4px 1px;
+  }
 }
