@@ -18,7 +18,8 @@ export const VERSIONS = [
       "« Je ne me sens pas en sécurité » ne propose que des lieux vérifiés, ouverts jour et nuit, avec leur adresse.",
       "Accueil : les besoins sont en haut. Le message d'installation attend la deuxième visite.",
       "Sans internet, la carte dessine les rues et le bandeau ne cache plus rien.",
-      "Les trois lieux réservés aux hommes ne s'affichent plus."
+      "Les trois lieux réservés aux hommes ne s'affichent plus.",
+      "v59.1 : tous les téléphones rechargent les bons fichiers après la mise en ligne."
     ]
   },
   {

@@ -13,7 +13,7 @@
  * on la recopie donc sans redirection avant de la garder, et /index.html partage
  * l'entrée de /.
  */
-const VERSION = "paladines-v59.0";
+const VERSION = "paladines-v59.1";
 const CACHE_TUILES = "paladines-tuiles-2"; // nouveau nom : efface les tuiles CARTO refusées gardées en cache
 const MAX_TUILES = 600;
 // Plan des rues pour le guidage (≈ 1 Mo) : gardé à part, pour ne pas le retélécharger à chaque
@@ -59,9 +59,14 @@ async function precharger() {
   const cache = await caches.open(VERSION);
   await Promise.all(FICHIERS.map(async (f) => {
     const rep = await fetch(f, { cache: "reload" });
-    if (!rep.ok) throw new Error("Impossible de garder " + f);
+    if (!aGarder(rep, f)) throw new Error("Impossible de garder " + f);
     await cache.put(f, await sansRedirection(rep));
   }));
+}
+
+// Pendant une mise en ligne, Cloudflare peut répondre par la page d'accueil à la place d'un fichier : ne pas la garder
+function aGarder(rep, chemin) {
+  return rep.ok && !(/\.(js|css)$/.test(chemin) && /text\/html/.test(rep.headers.get("content-type") || ""));
 }
 
 async function garderPlan() {
@@ -169,7 +174,7 @@ self.addEventListener("fetch", (e) => {
       cache.match(cle).then((enCache) => {
         const reseau = fetch(req)
           .then((rep) => {
-            if (rep.ok) sansRedirection(rep.clone()).then((copie) => cache.put(cle, copie));
+            if (aGarder(rep, url.pathname)) sansRedirection(rep.clone()).then((copie) => cache.put(cle, copie));
             return rep;
           })
           .catch(() => enCache || (req.mode === "navigate" ? cache.match("./") : Response.error()));
